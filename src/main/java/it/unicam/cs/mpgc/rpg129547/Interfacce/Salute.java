@@ -1,7 +1,8 @@
 package it.unicam.cs.mpgc.rpg129547.Interfacce;
 
-public interface Salute
+public interface Salute extends Statistiche
 {
-    public void prendeDanno(int quantita);
-    public void siCura(int quantita);
+    int getSalute();                // Comando per "leggere" la salute
+
+    void setSalute(int valore);     // Comando per cambiare il valore della salute
 }

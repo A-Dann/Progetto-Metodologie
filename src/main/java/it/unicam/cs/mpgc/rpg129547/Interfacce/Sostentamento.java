@@ -1,9 +1,10 @@
 package it.unicam.cs.mpgc.rpg129547.Interfacce;
 
-public interface Sostentamento
+public interface Sostentamento extends Statistiche
 {
-    void mangia(int quantita);
-    void perdiFame(int quantita);
-    void beve(int quantita);
-    void disidrata(int quantita);
+    int getSazieta();
+    void setSazieta(int valore);
+
+    int getIdratazione();
+    void setIdratazione(int valore);
 }

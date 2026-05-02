@@ -2,12 +2,12 @@ package it.unicam.cs.mpgc.rpg129547.Modello;
 
 import java.util.*;
 
-public class Mazzo_di_Carte
+public class MazzoDiCarte
 {
     private final List<Carta> mazzo;
     private final int numeroDiMazzi;
 
-    public Mazzo_di_Carte(int NumeroDiMazzi){
+    public MazzoDiCarte(int NumeroDiMazzi){
         this.mazzo = new ArrayList<Carta>();
         this.numeroDiMazzi = NumeroDiMazzi;
         generaMazzo();

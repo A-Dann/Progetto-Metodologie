@@ -1,14 +1,15 @@
 package it.unicam.cs.mpgc.rpg129547.Modello;
 
+import it.unicam.cs.mpgc.rpg129547.Interfacce.Economia;
 import it.unicam.cs.mpgc.rpg129547.Interfacce.Salute;
 import it.unicam.cs.mpgc.rpg129547.Interfacce.Sostentamento;
 
 /**
  * Rappresenta il personaggio controllabile
- * La classe gestisce la salute, la fame, la sete e i soldi.
+ * La classe contiene i parametri del personaggio.
  */
 
-public class Gambler implements Salute, Sostentamento
+public class Gambler implements Salute, Sostentamento, Economia
 {
     //Indicano il massimo e minimo delle variabili di stato.
     private static final int MAX_STAT = 100;
@@ -16,72 +17,58 @@ public class Gambler implements Salute, Sostentamento
     private static final int MAX_TOLLERANCE = 125;
 
     private int salute;
-    private int fame;
-    private int sete;
+    private int sazieta;
+    private int idratazione;
     private int chips;
 
-    public Gambler(){
+    public Gambler() {
         this.salute = MAX_STAT;
-        this.fame = MAX_STAT;
-        this.sete = MAX_STAT;
+        this.sazieta = MAX_STAT;
+        this.idratazione = MAX_STAT;
         this.chips = 50;
     }
-    public int getSalute(){
+
+    public int getMaxStat() {
+        return MAX_STAT;
+    }
+
+    public int getMinStat() {
+        return MIN_STAT;
+    }
+
+    public int getMaxTollerance() {
+        return MAX_TOLLERANCE;
+    }
+
+    public int getSalute() {
         return this.salute;
     }
 
-    public int getFame(){
-        return this.fame;
+    public void setSalute(int salute) {
+        this.salute = salute;
     }
 
-    public int getSete(){
-        return this.sete;
+    public int getSazieta() {
+        return this.sazieta;
     }
 
-    public void siCura(int quantita){
-        salute +=  quantita;
-        if(salute > MAX_STAT){
-            salute = MAX_STAT;
-        }
+    public void setSazieta(int sazieta) {
+        this.sazieta = sazieta;
     }
 
-    public void prendeDanno(int quantita){
-        salute -= quantita;
-        if(salute < MIN_STAT){
-            salute = MIN_STAT;
-            //implementa morto
-        }
+    public int getIdratazione() {
+        return this.idratazione;
     }
 
-    public void mangia(int quantita) {
-        fame += quantita;
-        if(fame > MAX_TOLLERANCE){
-            fame = MAX_STAT;
-            this.prendeDanno(50);
-        }
+    public void setIdratazione(int idratazione) {
+        this.idratazione = idratazione;
     }
 
-    public void perdiFame(int quantita) {
-        fame -= quantita;
-        if(fame < MIN_STAT){
-            fame = MIN_STAT;
-            this.prendeDanno(10);
-        }
+    public int getChips() {
+        return this.chips;
     }
 
-    public void beve(int quantita) {
-        sete += quantita;
-        if(sete > MAX_TOLLERANCE){
-            sete = MAX_STAT;
-            this.prendeDanno(20);
-        }
-    }
-
-    public void disidrata(int quantita) {
-        sete -= quantita;
-        if(sete < MIN_STAT){
-            sete = MIN_STAT;
-            this.prendeDanno(20);
-        }
+    public void setChips(int chips) {
+        this.chips = chips;
     }
 }
