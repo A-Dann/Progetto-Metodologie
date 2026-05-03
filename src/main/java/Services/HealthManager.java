@@ -6,7 +6,7 @@ import it.unicam.cs.mpgc.rpg129547.Interfaces.Health;
  * This class handles updating the health of any entity.
  * It applies potential side effects if the limits set by the game rules are exceeded.
  */
-public class HealthManager
+public class HealthManager extends CoreManager
 {
     /**
      * Increases an entity's health, ensuring it does not exceed the maximum allowed value.
@@ -16,7 +16,7 @@ public class HealthManager
     public void increaseHealth(Health entity, int value) {
         int newHealth = entity.getHealth() + value;
 
-        if (exceedsMaxHealth(entity, newHealth))
+        if (isOverMax(newHealth, entity.getMaxStatValue()))
         {
             applyMaxHealth(entity);
         } else
@@ -31,7 +31,7 @@ public class HealthManager
      * @param entity The entity taking damage.
      * @param value The amount of health to subtract.
      */
-    public void decreaseMaxHealth(Health entity, int value) {
+    public void decreaseHealth(Health entity, int value) {
         int newHealth = entity.getHealth() - value;
 
         if (isDead(entity, newHealth))
@@ -42,19 +42,12 @@ public class HealthManager
             entity.setHealth(newHealth);
         }
     }
-
-
-
-    private boolean exceedsMaxHealth(Health entity, int health) {
-        return health > entity.getMaxStatValue();
-    }
-
     private void applyMaxHealth(Health entity) {
         entity.setHealth(entity.getMaxStatValue());
     }
 
     private boolean isDead(Health entity, int health) {
-        return health <= entity.getMinStatValue();
+        return isUnderMin(health, entity.getMinStatValue());
     }
 
 
