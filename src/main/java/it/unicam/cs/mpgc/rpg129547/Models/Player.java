@@ -1,12 +1,12 @@
 package it.unicam.cs.mpgc.rpg129547.Models;
 
-import it.unicam.cs.mpgc.rpg129547.Interfaces.Player;
+import it.unicam.cs.mpgc.rpg129547.Interfaces.IPlayer;
 
 /**
  * Represents the playable character.
  * This class contains the character's attributes and parameters.
  */
-public class Gambler implements Player
+public class Player implements IPlayer
 {
     /**
      * Defines the minimum and maximum ranges for the state variables.
@@ -14,6 +14,10 @@ public class Gambler implements Player
     private static final int MAX_STAT = 100;
     private static final int MIN_STAT = 0;
     private static final int MAX_TOLLERANCE = 125;
+    private static final int numberOfSlots = 3;
+
+
+    private final Inventory inventory;
 
     private int health;
     private int hunger;
@@ -21,12 +25,13 @@ public class Gambler implements Player
     private int chips;
     private int luck;
 
-    public Gambler() {
+    public Player() {
         this.health = MAX_STAT;
         this.hunger = MAX_STAT;
         this.thirst = MAX_STAT;
         this.chips = 50;
         this.luck = MIN_STAT;
+        this.inventory = new Inventory(numberOfSlots);
     }
 
 
@@ -68,6 +73,9 @@ public class Gambler implements Player
         return this.luck;
     }
 
+    public Inventory getInventory() {
+        return this.inventory;
+    }
     /* ---------------------------------------------------------------------------------
      * SETTER METHODS
      * These methods allow updating the player's attributes.

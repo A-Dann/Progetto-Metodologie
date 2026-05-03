@@ -2,7 +2,7 @@ package it.unicam.cs.mpgc.rpg129547.Items;
 
 import Services.CoreManager; // Usiamo il base se non serve un manager specifico
 import it.unicam.cs.mpgc.rpg129547.CoreItems.GenericObject;
-import it.unicam.cs.mpgc.rpg129547.Models.Gambler;
+import it.unicam.cs.mpgc.rpg129547.Models.Player;
 import java.util.Objects;
 
 /**
@@ -16,7 +16,7 @@ public class VictoryObject extends GenericObject<CoreManager>
     }
 
     @Override
-    public void use(Gambler target, CoreManager manager) {
+    public void use(Player target, CoreManager manager) {
         Objects.requireNonNull(target, "Impossibile usare l'oggetto senza un giocatore");
         Objects.requireNonNull(manager, "Impossibile usare l'oggetto senza un gestore");
 

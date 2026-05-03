@@ -58,7 +58,7 @@ public class GamblingManager extends CoreManager
 
 
     /* ---------------------------------------------------------
-     * LUCK LOGIC (Modifying odds)
+     * LUCK LOGIC
      * --------------------------------------------------------- */
 
     public static boolean hasLuckCharm() {

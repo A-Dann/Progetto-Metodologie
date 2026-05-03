@@ -1,7 +1,7 @@
 package it.unicam.cs.mpgc.rpg129547.CoreItems;
 
 import Services.CoreManager;
-import it.unicam.cs.mpgc.rpg129547.Models.Gambler;
+import it.unicam.cs.mpgc.rpg129547.Models.Player;
 
 import java.util.Objects;
 
@@ -30,7 +30,7 @@ public abstract class GenericObject<GenericManager extends CoreManager>
      * @param target The specific target of the object's effect.
      * @param manager The specific manager assigned to handle this object's logic.
      */
-    public abstract void use(Gambler target, GenericManager manager);
+    public abstract void use(Player target, GenericManager manager);
 
     public String getName() {
         return name;
