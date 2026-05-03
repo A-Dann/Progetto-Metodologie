@@ -1,12 +1,11 @@
-package it.unicam.cs.mpgc.rpg129547.Modello;
+package it.unicam.cs.mpgc.rpg129547.Models;
 
-import Servizi.GestoreSalute;
-import Servizi.GestoreStatistiche;
-import it.unicam.cs.mpgc.rpg129547.Interfacce.Giocatore;
+import Services.HealthManager;
+import it.unicam.cs.mpgc.rpg129547.Interfaces.Player;
 
 import java.util.Objects;
 
-public class Medicine extends OggettoGenerico
+public class Medicine extends GenericObject
 {
     private final int puntiSalute;
 
@@ -26,11 +25,11 @@ public class Medicine extends OggettoGenerico
     }
 
     @Override
-    public void usa(Giocatore giocatore, GestoreSalute gestoreSalute) {
-        Objects.requireNonNull(giocatore, "Impossibile usare l'oggetto senza un giocatore");
+    public void use(Player player, HealthManager healthManager) {
+        Objects.requireNonNull(player, "Impossibile usare l'oggetto senza un giocatore");
         Objects.requireNonNull(gestoreStatistiche, "Impossibile usare l'oggetto senza un gestore");
 
         // Chiamiamo il metodo specifico del gestore per la salute
-        gestoreStatistiche.aumentaSalute(giocatore, puntiSalute);
+        gestoreStatistiche.aumentaSalute(player, puntiSalute);
     }
 }
