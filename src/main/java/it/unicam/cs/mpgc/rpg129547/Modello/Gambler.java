@@ -1,20 +1,18 @@
 package it.unicam.cs.mpgc.rpg129547.Modello;
 
-import it.unicam.cs.mpgc.rpg129547.Interfacce.Economia;
-import it.unicam.cs.mpgc.rpg129547.Interfacce.Salute;
-import it.unicam.cs.mpgc.rpg129547.Interfacce.Sostentamento;
+import it.unicam.cs.mpgc.rpg129547.Interfacce.Giocatore;
 
 /**
  * Rappresenta il personaggio controllabile
  * La classe contiene i parametri del personaggio.
  */
 
-public class Gambler implements Salute, Sostentamento, Economia
+public class Gambler implements Giocatore
 {
     //Indicano il massimo e minimo delle variabili di stato.
-    private static final int MAX_STAT = 100;
-    private static final int MIN_STAT = 0;
-    private static final int MAX_TOLLERANCE = 125;
+    private static final int VALORE_MASSIMO = 100;
+    private static final int VALORE_MINIMO = 0;
+    private static final int TOLLERANZA_MASSIMA = 125;
 
     private int salute;
     private int sazieta;
@@ -22,22 +20,22 @@ public class Gambler implements Salute, Sostentamento, Economia
     private int chips;
 
     public Gambler() {
-        this.salute = MAX_STAT;
-        this.sazieta = MAX_STAT;
-        this.idratazione = MAX_STAT;
+        this.salute = VALORE_MASSIMO;
+        this.sazieta = VALORE_MASSIMO;
+        this.idratazione = VALORE_MASSIMO;
         this.chips = 50;
     }
 
-    public int getMaxStat() {
-        return MAX_STAT;
+    public int getValoreMassimo() {
+        return VALORE_MASSIMO;
     }
 
-    public int getMinStat() {
-        return MIN_STAT;
+    public int getValoreMinimo() {
+        return VALORE_MINIMO;
     }
 
-    public int getMaxTollerance() {
-        return MAX_TOLLERANCE;
+    public int getTolleranzaMassima() {
+        return TOLLERANZA_MASSIMA;
     }
 
     public int getSalute() {
