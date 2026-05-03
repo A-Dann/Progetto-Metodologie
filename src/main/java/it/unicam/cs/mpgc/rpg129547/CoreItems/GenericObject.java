@@ -10,7 +10,7 @@ import java.util.Objects;
  * Uses Generics to ensure each object it's managed by its respective Manager.
  * @param <GenericManager>> The specific type of Manager that operates the effects of the object.
  */
-public abstract class GenericObject<GenericManager extends CoreManager> implements Obejct
+public abstract class GenericObject<GenericManager extends CoreManager>
 {
     protected final String name;
     protected final String description;
