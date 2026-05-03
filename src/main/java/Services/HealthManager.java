@@ -13,7 +13,7 @@ public class HealthManager extends CoreManager
      * @param entity The entity receiving the health boost.
      * @param value The amount of health to add.
      */
-    public void increaseHealth(Health entity, int value) {
+    public static void increaseHealth(Health entity, int value) {
         int newHealth = entity.getHealth() + value;
 
         if (isOverMax(newHealth, entity.getMaxStatValue()))
@@ -31,7 +31,7 @@ public class HealthManager extends CoreManager
      * @param entity The entity taking damage.
      * @param value The amount of health to subtract.
      */
-    public void decreaseHealth(Health entity, int value) {
+    public static void decreaseHealth(Health entity, int value) {
         int newHealth = entity.getHealth() - value;
 
         if (isDead(entity, newHealth))
@@ -42,11 +42,11 @@ public class HealthManager extends CoreManager
             entity.setHealth(newHealth);
         }
     }
-    private void applyMaxHealth(Health entity) {
+    private static void applyMaxHealth(Health entity) {
         entity.setHealth(entity.getMaxStatValue());
     }
 
-    private boolean isDead(Health entity, int health) {
+    private static boolean isDead(Health entity, int health) {
         return isUnderMin(health, entity.getMinStatValue());
     }
 

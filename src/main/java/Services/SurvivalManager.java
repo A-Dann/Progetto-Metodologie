@@ -20,7 +20,7 @@ public class SurvivalManager extends CoreManager
      * @param entity The entity that gains hunger points.
      * @param amount The amount of hunger points to add.
      */
-    public void increaseEntityHunger(Survival entity, int amount) {
+    public static void increaseEntityHunger(Survival entity, int amount) {
         int newHunger = entity.getHunger() + amount;
 
         if (exceedsMaxHunger(entity, newHunger)) {
@@ -37,7 +37,7 @@ public class SurvivalManager extends CoreManager
      * @param entity The entity that loses hunger points.
      * @param amount The amount of hunger points to subtract.
      */
-    public void decreaseEntityHunger(Survival entity, int amount) {
+    public static void decreaseEntityHunger(Survival entity, int amount) {
         int newHunger = entity.getHunger() - amount;
 
         if (isStarving(entity, newHunger)) {
@@ -54,7 +54,7 @@ public class SurvivalManager extends CoreManager
      * @param entity The entity that gains thirst points.
      * @param amount The amount of thirst points to add.
      */
-    public void increaseEntityThirst(Survival entity, int amount) {
+    public static void increaseEntityThirst(Survival entity, int amount) {
         int newHydration = entity.getThirst() + amount;
 
         if (exceedsMaxThirst(entity, newHydration)) {
@@ -71,7 +71,7 @@ public class SurvivalManager extends CoreManager
      * @param entity The entity that loses thirst points.
      * @param amount The amount of thirst points to subtract.
      */
-    public void decreaseEntityThirst(Survival entity, int amount) {
+    public static void decreaseEntityThirst(Survival entity, int amount) {
         int newThirst = entity.getThirst() - amount;
 
         if (isDehydrated(entity, newThirst)) {
@@ -88,19 +88,19 @@ public class SurvivalManager extends CoreManager
      * These methods isolate the decision-making logic.
      * ---------------------------------------------------------------------------------- */
 
-    private boolean exceedsMaxHunger(Survival entity, int hunger) {
+    private static boolean exceedsMaxHunger(Survival entity, int hunger) {
         return isOverMax(hunger, entity.getMaxTolleranceValue());
     }
 
-    private boolean isStarving(Survival entity, int hunger) {
+    private static boolean isStarving(Survival entity, int hunger) {
         return isUnderMin(hunger, entity.getMinStatValue());
     }
 
-    private boolean exceedsMaxThirst(Survival entity, int thirst) {
+    private static boolean exceedsMaxThirst(Survival entity, int thirst) {
         return isOverMax(thirst, entity.getMaxTolleranceValue());
     }
 
-    private boolean isDehydrated(Survival entity, int thirst) {
+    private static boolean isDehydrated(Survival entity, int thirst) {
         return isUnderMin(thirst, entity.getMinStatValue());
     }
 
@@ -110,20 +110,20 @@ public class SurvivalManager extends CoreManager
      * These methods apply specific damage types.
      * ------------------------------------------------------------------------------------- */
 
-    private void applyOverEatingDamage(Survival entity) {
-        decreaseMaxHealth(entity, OVEREATING_DAMAGE);
+    private static void applyOverEatingDamage(Survival entity) {
+        HealthManager.decreaseHealth(entity, OVEREATING_DAMAGE);
     }
 
-    private void applyStarvationDamage(Survival entity) {
-        decreaseMaxHealth(entity, STARVATION_DAMAGE);
+    private static void applyStarvationDamage(Survival entity) {
+        HealthManager.decreaseHealth(entity, STARVATION_DAMAGE);
     }
 
-    private void applyOverDrinkingDamage(Survival entity) {
-        decreaseMaxHealth(entity, OVERDRINKING_DAMAGE);
+    private static void applyOverDrinkingDamage(Survival entity) {
+        HealthManager.decreaseHealth(entity, OVERDRINKING_DAMAGE);
     }
 
-    private void applyDehydrationDamage(Survival entity) {
-        decreaseMaxHealth(entity, DEHYDRATION_DAMAGE);
+    private static void applyDehydrationDamage(Survival entity) {
+        HealthManager.decreaseHealth(entity, DEHYDRATION_DAMAGE);
     }
 
 
@@ -132,19 +132,19 @@ public class SurvivalManager extends CoreManager
      * These methods ensure stats stay within defined limits.
      * ------------------------------------------------------------------------------------- */
 
-    private void setHungerToMaxValue(Survival entity) {
+    private static void setHungerToMaxValue(Survival entity) {
         entity.setHunger(entity.getMaxStatValue());
     }
 
-    private void setHungerToMinValue(Survival entity) {
+    private static void setHungerToMinValue(Survival entity) {
         entity.setHunger(entity.getMinStatValue());
     }
 
-    private void setThirstToMaxValue(Survival entity) {
+    private static void setThirstToMaxValue(Survival entity) {
         entity.setThirst(entity.getMaxStatValue());
     }
 
-    private void setThirstToMinValue(Survival entity) {
+    private static void setThirstToMinValue(Survival entity) {
         entity.setThirst(entity.getMinStatValue());
     }
 }

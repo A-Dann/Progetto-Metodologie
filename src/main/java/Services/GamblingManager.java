@@ -37,7 +37,7 @@ public class GamblingManager extends CoreManager
     /**
      * @return true if the transaction was successful.
      */
-    public boolean removeChips(Gambling entity, int amount) {
+    public static boolean removeChips(Gambling entity, int amount) {
         int newAmount = entity.getChips() - amount;
 
         if (notEnoughMoney(newAmount)) {
@@ -48,11 +48,11 @@ public class GamblingManager extends CoreManager
         return true;
     }
 
-    private boolean exceedsMaxChips(int amount) {
+    private static boolean exceedsMaxChips(int amount) {
         return isOverMax(amount, MAX_CHIPS);
     }
 
-    public boolean notEnoughMoney(int amount) {
+    public static boolean notEnoughMoney(int amount) {
         return isUnderMin(amount, MIN_CHIPS);
     }
 
@@ -61,7 +61,7 @@ public class GamblingManager extends CoreManager
      * LUCK LOGIC (Modifying odds)
      * --------------------------------------------------------- */
 
-    public boolean hasLuckCharm() {
+    public static boolean hasLuckCharm() {
         return true;
     }
 }
