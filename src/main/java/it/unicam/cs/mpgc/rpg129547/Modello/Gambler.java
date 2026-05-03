@@ -18,13 +18,21 @@ public class Gambler implements Giocatore
     private int sazieta;
     private int idratazione;
     private int chips;
+    private int fortuna;
 
     public Gambler() {
         this.salute = VALORE_MASSIMO;
         this.sazieta = VALORE_MASSIMO;
         this.idratazione = VALORE_MASSIMO;
         this.chips = 50;
+        this.fortuna = VALORE_MINIMO;
     }
+
+
+    /* ---------------------------------------------------------------------------------
+     * METODI GETTER
+     * Questi metodi permettono di leggere i parametri del giocatore.
+     * ---------------------------------------------------------------------------------- */
 
     public int getValoreMassimo() {
         return VALORE_MASSIMO;
@@ -42,31 +50,45 @@ public class Gambler implements Giocatore
         return this.salute;
     }
 
-    public void setSalute(int salute) {
-        this.salute = salute;
-    }
 
     public int getSazieta() {
         return this.sazieta;
-    }
-
-    public void setSazieta(int sazieta) {
-        this.sazieta = sazieta;
     }
 
     public int getIdratazione() {
         return this.idratazione;
     }
 
-    public void setIdratazione(int idratazione) {
-        this.idratazione = idratazione;
-    }
-
     public int getChips() {
         return this.chips;
     }
 
+    public int getFortuna() {
+        return this.fortuna;
+    }
+
+    /* ---------------------------------------------------------------------------------
+     * METODI SETTER
+     * Questi metodi permettono di scrivere i parametri del giocatore.
+     * ---------------------------------------------------------------------------------- */
+
+    public void setSalute(int salute) {
+        this.salute = salute;
+    }
+
+    public void setSazieta(int sazieta) {
+        this.sazieta = sazieta;
+    }
+
+    public void setIdratazione(int idratazione) {
+        this.idratazione = idratazione;
+    }
+
     public void setChips(int chips) {
         this.chips = chips;
+    }
+
+    public void setFortuna(int fortuna) {
+        this.fortuna = fortuna;
     }
 }
