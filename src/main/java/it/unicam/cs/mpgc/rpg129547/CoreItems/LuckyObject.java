@@ -11,8 +11,8 @@ public abstract class LuckyObject extends GenericObject<GamblingManager>
 {
     private final int luckPoints;
 
-    public LuckyObject(String name, String description, int luckPoints) {
-        super(name, description);
+    public LuckyObject(String name, String description, int price, int luckPoints) {
+        super(name, description, price);
 
         if (luckPoints <= 0)
         {

@@ -16,7 +16,6 @@ public class Player implements IPlayer
     private static final int MAX_TOLLERANCE = 125;
     private static final int numberOfSlots = 3;
 
-
     private final Inventory inventory;
 
     private int health;

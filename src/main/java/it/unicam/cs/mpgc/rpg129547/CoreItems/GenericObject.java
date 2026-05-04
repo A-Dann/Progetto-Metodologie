@@ -14,15 +14,20 @@ public abstract class GenericObject<GenericManager extends CoreManager>
 {
     protected final String name;
     protected final String description;
+    protected final int price;
 
     /**
      * Constructs a new GenericObject with a name and description.
      * * @param name The name of the object.
      * @param description A description of the object.
      */
-    public GenericObject(String name, String description) {
+    public GenericObject(String name, String description, int price) {
         this.name = Objects.requireNonNull(name, "Object's name must not be null");
         this.description = Objects.requireNonNull(description, "Object's description must not be null");
+        if (price <= 0) {
+            throw new IllegalArgumentException("Object's price must be greater than 0");
+        }
+        this.price = price;
     }
 
     /**

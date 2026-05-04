@@ -10,11 +10,12 @@ public class Food extends EdibleObject
 {
 
     /**
-     * @param name The name of the item.
+     * @param name The name of the Food.
      * @param description The description of the item.
+     * @param price The price of the Food.
      * @param hungerPoints The numerical value for hunger restoration.
      */
-    public Food(String name, String description, int hungerPoints) {
-        super(name, description, hungerPoints);
+    public Food(String name, String description, int price, int hungerPoints) {
+        super(name, description, price, hungerPoints);
     }
 }

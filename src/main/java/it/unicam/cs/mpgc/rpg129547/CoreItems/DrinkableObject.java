@@ -6,8 +6,8 @@ import it.unicam.cs.mpgc.rpg129547.Models.Player;
 public abstract class DrinkableObject extends GenericObject<SurvivalManager> {
     protected final int thirstPoints;
 
-    public DrinkableObject(String name, String description, int amountOfPoints) {
-        super(name, description);
+    public DrinkableObject(String name, String description, int price, int amountOfPoints) {
+        super(name, description, price);
 
         if(amountOfPoints <= 0)
             throw new IllegalArgumentException("Amount must be positive");

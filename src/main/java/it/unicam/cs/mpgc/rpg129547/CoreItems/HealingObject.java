@@ -6,8 +6,8 @@ import it.unicam.cs.mpgc.rpg129547.Models.Player;
 public abstract class HealingObject extends GenericObject<HealthManager> {
     protected final int healthPoints;
 
-    public HealingObject(String name, String description, int healthPoints) {
-        super(name, description);
+    public HealingObject(String name, String description, int price, int healthPoints) {
+        super(name, description, price);
 
         if(healthPoints <= 0)
             throw new IllegalArgumentException("healthPoints must be positive");

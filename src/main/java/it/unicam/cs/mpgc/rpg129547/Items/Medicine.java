@@ -4,8 +4,15 @@ import it.unicam.cs.mpgc.rpg129547.CoreItems.HealingObject;
 
 public class Medicine extends HealingObject
 {
-    public Medicine(String name, String description, int healthPoints)
+
+    /**
+     * @param name The name of the Medicine.
+     * @param description The description of the item.
+     * @param price The price of the Medicine.
+     * @param healthPoints The numerical value for hunger restoration.
+     */
+    public Medicine(String name, String description, int price, int healthPoints)
     {
-        super(name, description, healthPoints);
+        super(name, description, price, healthPoints);
     }
 }
