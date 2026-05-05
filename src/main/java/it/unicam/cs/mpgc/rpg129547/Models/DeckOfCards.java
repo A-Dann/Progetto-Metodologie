@@ -24,10 +24,10 @@ public class DeckOfCards
         // Loop to create multiple decks
         for (int i = 0; i < numberOfDecks; i++) {
             // Loops through the suits
-            for (Suits s : Suits.values()) {
+            for (Card.Suits suit : Card.Suits.values()) {
                 // Loops through the ranks
-                for (Ranks r : Ranks.values()) {
-                    deck.add(new Card(s, r));
+                for (Card.Ranks rank : Card.Ranks.values()) {
+                    deck.add(new Card(suit, rank));
                 }
             }
         }
@@ -46,7 +46,7 @@ public class DeckOfCards
     public Card estraiCarta(){
 
         if(deck.isEmpty()) {
-            // If the deck is empty, regenerate and reshuffle            generateDeck();
+            generateDeck(numberOfDecks);
             shuffleDeck();
         }
 

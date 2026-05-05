@@ -2,6 +2,7 @@ package Services;
 
 import it.unicam.cs.mpgc.rpg129547.Interfaces.Gambling;
 import it.unicam.cs.mpgc.rpg129547.Interfaces.Survival;
+import it.unicam.cs.mpgc.rpg129547.Models.Player;
 
 /**
  * Handles currency (Chips) and luck modifications.
@@ -9,42 +10,55 @@ import it.unicam.cs.mpgc.rpg129547.Interfaces.Survival;
 public class GamblingManager extends CoreManager
 {
     private static final int MIN_CHIPS = 0;
-    private static final int MAX_CHIPS = 9999;
+    private static final int MAX_CHIPS = 1000000;
 
     /* ---------------------------------------------------------
      * CHIPS LOGIC
      * --------------------------------------------------------- */
 
     /**
-     * @return true if the transaction was successful.
+     * Adds the specified positive amount of chips to the entity.
+     * Prevents overflow by capping the total chips at the maximum limit.
+     * @param player The gambling entity receiving the chips.
+     * @param amount The number of chips to add. Must be positive.
+     * @return true if the transaction was successful, false otherwise.
      */
-    public boolean addChips(Gambling entity, int amount) {
+    public static boolean addChips(Player player, int amount) {
         if (amount <= 0) {
             return false;
         }
 
-        int newAmount = entity.getChips() + amount;
+        int newAmount = player.getChips() + amount;
 
         if(exceedsMaxChips(newAmount)) {
-            entity.setChips(MAX_CHIPS);
+            player.setChips(MAX_CHIPS);
         } else {
-            entity.setChips(newAmount);
+            player.setChips(newAmount);
         }
 
         return true;
     }
 
     /**
-     * @return true if the transaction was successful.
+     * Removes a specified positive amount of chips from the entity.
+     * Verifies that the amount is positive and that the entity has
+     * sufficient chips before performing the subtraction.
+     * @param player The gambling entity losing the chips.
+     * @param amount The number of chips to remove. Must be positive.
+     * @return true if the chips were successfully removed, false otherwise.
      */
-    public static boolean removeChips(Gambling entity, int amount) {
-        int newAmount = entity.getChips() - amount;
+    public static boolean removeChips(Player player, int amount) {
+        if (player == null || amount <= 0) {
+            return false;
+        }
+
+        int newAmount = player.getChips() - amount;
 
         if (notEnoughMoney(newAmount)) {
             return false;
         }
 
-        entity.setChips(newAmount);
+        player.setChips(newAmount);
         return true;
     }
 
@@ -61,7 +75,19 @@ public class GamblingManager extends CoreManager
      * LUCK LOGIC
      * --------------------------------------------------------- */
 
-    public static boolean hasLuckCharm() {
-        return true;
+    /**
+     * Gets the total luck bonus of the entity.
+     * @param player The gambling entity. Must be Not Null
+     * @return The luck bonus value from the equipped lucky object, or 0 if none.
+     */
+    public static int getLuckBonus(Player player) {
+        if(player == null) {
+            return 0;
+        }
+
+        if (player.getInventory().hasLuckyObject()) {
+            return player.getInventory().getEquippedLuckyObject().getLuckPoints();
+        }
+        return 0; // Fortuna base
     }
 }
