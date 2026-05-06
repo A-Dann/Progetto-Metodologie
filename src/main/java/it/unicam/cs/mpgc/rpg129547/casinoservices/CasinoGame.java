@@ -1,7 +1,7 @@
 package it.unicam.cs.mpgc.rpg129547.casinoservices;
 
 import it.unicam.cs.mpgc.rpg129547.models.Player;
-import services.GamblingManager;
+import it.unicam.cs.mpgc.rpg129547.services.GamblingManager;
 
 public abstract class CasinoGame implements PlayableGame {
 

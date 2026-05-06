@@ -1,6 +1,6 @@
 package it.unicam.cs.mpgc.rpg129547.items;
 
-import services.CoreManager; // Usiamo il base se non serve un manager specifico
+import it.unicam.cs.mpgc.rpg129547.services.CoreManager; // Usiamo il base se non serve un manager specifico
 import it.unicam.cs.mpgc.rpg129547.coreItems.GenericObject;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 import java.util.Objects;

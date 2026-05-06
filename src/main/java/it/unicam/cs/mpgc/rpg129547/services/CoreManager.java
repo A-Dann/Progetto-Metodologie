@@ -1,4 +1,4 @@
-package services;
+package it.unicam.cs.mpgc.rpg129547.services;
 
 public abstract class CoreManager {
     protected static boolean isOverMax(int current, int max) {

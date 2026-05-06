@@ -1,6 +1,6 @@
 package it.unicam.cs.mpgc.rpg129547.coreItems;
 
-import services.HealthManager;
+import it.unicam.cs.mpgc.rpg129547.services.HealthManager;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 
 public abstract class HealingObject extends GenericObject<HealthManager> {

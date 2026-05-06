@@ -1,4 +1,4 @@
-package services;
+package it.unicam.cs.mpgc.rpg129547.services;
 
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 

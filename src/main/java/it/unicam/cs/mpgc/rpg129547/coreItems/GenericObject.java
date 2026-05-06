@@ -1,6 +1,6 @@
 package it.unicam.cs.mpgc.rpg129547.coreItems;
 
-import services.CoreManager;
+import it.unicam.cs.mpgc.rpg129547.services.CoreManager;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 
 import java.util.Objects;
