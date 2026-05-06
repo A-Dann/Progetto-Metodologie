@@ -1,6 +1,7 @@
 package it.unicam.cs.mpgc.rpg129547.casinoservices;
 
 import it.unicam.cs.mpgc.rpg129547.models.Player;
+import it.unicam.cs.mpgc.rpg129547.services.LuckManager;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -80,8 +81,7 @@ public class SlotMachine extends CasinoGame
     public SlotMachine(SlotTier tier, Paytable<SpinResult> paytable) {
         super(
                 tier.name() + " Slot Machine",
-                tier.getMinBet(),
-                tier.getMaxBet());
+                tier.getMinBet());
         this.tier = tier;
         this.paytable = paytable;
     }
@@ -91,8 +91,8 @@ public class SlotMachine extends CasinoGame
      * and returns the final payout and description to the parent class.
      */
     @Override
-    protected PlayableGame.GameResult runGameLogic(Player player, int betAmount) {
-        SpinResult spinResult = this.spin();
+    protected PlayableGame.GameResult runGameLogic(Player player, int betAmount, LuckManager.LuckOutcome luck) {
+        SpinResult spinResult = this.spin(luck);
 
         // Let the Paytable evaluate the spin result to get the multiplier
         int multiplier = paytable.getMultiplier(spinResult);
@@ -116,6 +116,15 @@ public class SlotMachine extends CasinoGame
         return new PlayableGame.GameResult(payoutAmount, description);
     }
 
+    @Override
+    protected int getHungerCost() {
+        return 1;
+    }
+
+    @Override
+    protected int getThirstCost() {
+        return 1;
+    }
 
     // ====================================================================================
     // 2. HELPER FUNCTIONS (INTEGER SPIN ENGINE)
@@ -145,20 +154,56 @@ public class SlotMachine extends CasinoGame
     }
 
     /**
+     * Dynamically alters the base symbol probabilities depending on the player's luck.
+     * Shift weight away from low-tier symbols and injects it directly into high-tier symbols.
+     */
+    private Map<Symbols, Integer> generateLuckAlteredBaseProbability(LuckManager.LuckOutcome luck) {
+        Map<Symbols, Integer> alteredMap = new EnumMap<>(BASE_PROBABILITY);
+
+        switch (luck) {
+            case HIGH:
+                alteredMap.put(Symbols.CHERRY, BASE_PROBABILITY.get(Symbols.CHERRY) - 8);
+                alteredMap.put(Symbols.LEMON,  BASE_PROBABILITY.get(Symbols.LEMON) - 8);
+                alteredMap.put(Symbols.BAR,    BASE_PROBABILITY.get(Symbols.BAR) + 6);
+                alteredMap.put(Symbols.SEVEN,  BASE_PROBABILITY.get(Symbols.SEVEN) + 10);
+                break;
+            case MEDIUM:
+                alteredMap.put(Symbols.CHERRY, BASE_PROBABILITY.get(Symbols.CHERRY) - 4);
+                alteredMap.put(Symbols.LEMON,  BASE_PROBABILITY.get(Symbols.LEMON) - 4);
+                alteredMap.put(Symbols.BAR,    BASE_PROBABILITY.get(Symbols.BAR) + 3);
+                alteredMap.put(Symbols.SEVEN,  BASE_PROBABILITY.get(Symbols.SEVEN) + 5);
+                break;
+            case LOW:
+                alteredMap.put(Symbols.CHERRY, BASE_PROBABILITY.get(Symbols.CHERRY) - 2);
+                alteredMap.put(Symbols.LEMON,  BASE_PROBABILITY.get(Symbols.LEMON) - 2);
+                alteredMap.put(Symbols.BAR,    BASE_PROBABILITY.get(Symbols.BAR) + 2);
+                alteredMap.put(Symbols.SEVEN,  BASE_PROBABILITY.get(Symbols.SEVEN) + 2);
+                break;
+            case NONE:
+            default:
+                break;
+        }
+
+        return alteredMap;
+    }
+
+    /**
      * Dynamically scales the probability distribution of the slot machine's symbols by applying
      * a temporary boost to a target symbol and proportionally shrinking the rest.
+     * @param sourceMap     the base probability map altered by luck.
      * @param boostedSymbol the {@link Symbols} receiving the probability boost.
      * @param boostValue    the integer value representing the percentage boost.
      * @return a complete probability map guaranteed to sum up to exactly TOTAL_PROBABILITY_RANGE.
      */
-    private Map<Symbols, Integer> generateBoostedMap(Symbols boostedSymbol, int boostValue) {
+    private Map<Symbols, Integer> generateBoostedMap(Map<Symbols, Integer> sourceMap, Symbols boostedSymbol, int boostValue) {
         Map<Symbols, Integer> boostedMap = new EnumMap<>(Symbols.class);
 
         // Assigns the Boosted Weight to the Boosted Symbol
-        int newBoostedWeight = applyBoost(boostedMap, boostedSymbol, boostValue);
+        int newBoostedWeight = Math.min(sourceMap.get(boostedSymbol) + boostValue, TOTAL_PROBABILITY_RANGE - 1);
+        boostedMap.put(boostedSymbol, newBoostedWeight);
 
         // Distributes the remaining space proportionally among the non-boosted symbols
-        int totalWeight = distributeRemainingProbability(boostedMap, boostedSymbol, newBoostedWeight);
+        int totalWeight = distributeRemainingProbability(boostedMap, sourceMap, boostedSymbol, newBoostedWeight);
 
         // Phase 3: Force-adjust any discrepancy to ensure the sum is EXACTLY TOTAL_PROBABILITY_RANGE
         adjustRoundingDiscrepancies(boostedMap, boostedSymbol, totalWeight);
@@ -171,29 +216,19 @@ public class SlotMachine extends CasinoGame
     // ====================================================================================
 
     /**
-     * Calculates and stores the newly boosted weight for the target symbol.
-     * The boost is capped at TOTAL_PROBABILITY_RANGE - 1 to prevent guaranteed wins.
-     */
-    private int applyBoost(Map<Symbols, Integer> map, Symbols boostedSymbol, int boostValue) {
-        int newBoostedWeight = Math.min(BASE_PROBABILITY.get(boostedSymbol) + boostValue, TOTAL_PROBABILITY_RANGE - 1);
-        map.put(boostedSymbol, newBoostedWeight);
-        return newBoostedWeight;
-    }
-
-    /**
      * Scales and distributes the remaining probability space proportionally among non-boosted symbols.
      * @return the total weight sum of all symbols.
      */
-    private int distributeRemainingProbability(Map<Symbols, Integer> map, Symbols boostedSymbol, int newBoostedWeight) {
+    private int distributeRemainingProbability(Map<Symbols, Integer> map, Map<Symbols, Integer> sourceMap, Symbols boostedSymbol, int newBoostedWeight) {
         // The combined original weight of all non-boosted symbols
-        int weightSumOfNonBoostedSymbols = TOTAL_PROBABILITY_RANGE - BASE_PROBABILITY.get(boostedSymbol);
+        int weightSumOfNonBoostedSymbols = TOTAL_PROBABILITY_RANGE - sourceMap.get(boostedSymbol);
 
         // The new total capacity available for all non-boosted symbols
         int remainingSpace = TOTAL_PROBABILITY_RANGE - newBoostedWeight;
 
         int totalWeight = newBoostedWeight;
 
-        for (Map.Entry<Symbols, Integer> symbolProbability : BASE_PROBABILITY.entrySet()) {
+        for (Map.Entry<Symbols, Integer> symbolProbability : sourceMap.entrySet()) {
             Symbols symbol = symbolProbability.getKey();
 
             // Skip the boosted symbol as its weight has already been set
@@ -236,23 +271,46 @@ public class SlotMachine extends CasinoGame
     // 3. CORE GAME LOOP (THE SPIN)
     // ====================================================================================
 
-    public SpinResult spin() {
+    public SpinResult spin(LuckManager.LuckOutcome luck) {
+        // Adjust dynamic probabilities and boosts based on luck
+        Map<Symbols, Integer> activeBaseProbability = generateLuckAlteredBaseProbability(luck);
+        int activeReel2Boost = REEL_2_BOOST;
+        int activeReel3Boost = REEL_3_BOOST;
+
+        switch (luck) {
+            case HIGH:
+                activeReel2Boost += 24;
+                activeReel3Boost += 24;
+                break;
+            case MEDIUM:
+                activeReel2Boost += 14;
+                activeReel3Boost += 14;
+                break;
+            case LOW:
+                activeReel2Boost += 6;
+                activeReel3Boost += 6;
+                break;
+            case NONE:
+            default:
+                break;
+        }
+
         // Spin Reel 1 (random selection from the base pool)
-        Symbols reel1 = getSymbolFromSpin(BASE_PROBABILITY);
+        Symbols reel1 = getSymbolFromSpin(activeBaseProbability);
 
         // Spin Reel 2 (apply boost to the same symbol that appeared on Reel 1 spin)
-        Map<Symbols, Integer> reel2Map = generateBoostedMap(reel1, REEL_2_BOOST);
+        Map<Symbols, Integer> reel2Map = generateBoostedMap(activeBaseProbability, reel1, activeReel2Boost);
         Symbols reel2 = getSymbolFromSpin(reel2Map);
 
         // Spin Reel 3
         Symbols reel3;
         if (reel1 == reel2) {
             // If Reel 1 and Reel 2 match, applies a boost to the same symbol in Reel 3.
-            Map<Symbols, Integer> reel3Map = generateBoostedMap(reel1, REEL_3_BOOST);
+            Map<Symbols, Integer> reel3Map = generateBoostedMap(activeBaseProbability, reel1, activeReel3Boost);
             reel3 = getSymbolFromSpin(reel3Map);
         } else {
             // If they don't match, Reel 3 spins normally without any boost
-            reel3 = getSymbolFromSpin(BASE_PROBABILITY);
+            reel3 = getSymbolFromSpin(activeBaseProbability);
         }
 
         // Check if the player won (all three reels must display the same symbol)
