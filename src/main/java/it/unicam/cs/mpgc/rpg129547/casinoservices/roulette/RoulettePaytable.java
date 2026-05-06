@@ -1,4 +1,7 @@
-package it.unicam.cs.mpgc.rpg129547.casinoservices;
+package it.unicam.cs.mpgc.rpg129547.casinoservices.roulette;
+
+import it.unicam.cs.mpgc.rpg129547.casinoservices.core.Bet;
+import it.unicam.cs.mpgc.rpg129547.casinoservices.core.Paytable;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -7,7 +10,8 @@ import java.util.Map;
  * Handles the payout rules and multipliers for the Roulette game.
  * Implements the Paytable interface tailored for generic roulette Bets using RouletteBetOption.
  */
-public class RoulettePaytable implements Paytable<Bet<RouletteBetOption>> {
+public class RoulettePaytable implements Paytable<Bet<RouletteBetOption>>
+{
 
     /**
      * The single static instance of the paytable (Singleton Pattern).

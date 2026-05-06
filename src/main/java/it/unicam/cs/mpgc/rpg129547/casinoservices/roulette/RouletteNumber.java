@@ -1,4 +1,4 @@
-package it.unicam.cs.mpgc.rpg129547.casinoservices;
+package it.unicam.cs.mpgc.rpg129547.casinoservices.roulette;
 
 import java.util.Set;
 

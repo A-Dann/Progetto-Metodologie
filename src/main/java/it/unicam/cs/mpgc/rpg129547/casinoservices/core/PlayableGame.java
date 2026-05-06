@@ -1,4 +1,4 @@
-package it.unicam.cs.mpgc.rpg129547.casinoservices;
+package it.unicam.cs.mpgc.rpg129547.casinoservices.core;
 
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 

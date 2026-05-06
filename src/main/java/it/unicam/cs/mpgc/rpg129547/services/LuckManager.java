@@ -7,13 +7,13 @@ import java.util.Random;
 /**
  * This class applies luck from the player's LuckyObject to the game he is playing.
  * Evaluates whether a player possesses a lucky charm in their inventory
- * and rolls a dice to determine the quality of the luck intervention.
+ * and randomly determines the quality of the luck's influence.
  */
 public class LuckManager extends CoreManager{
     private static final Random random = new Random();
 
     /**
-     * Represents the strength of the luck intervention for the current round.
+     * Represents the strength of the luck influence for the current round.
      */
     public enum LuckOutcome {
         NONE,   // Normal game, standard probabilities.
@@ -41,7 +41,7 @@ public class LuckManager extends CoreManager{
 
 
     /**
-     * This class randmly choses if the LuckyObject is active and how much boosts luck in the game.
+     * This class randomly chooses if the LuckyObject is active and how much boosts luck in the game.
      * The luckPoints are directly used as the activation percentage, capped at 90%.
      *
      * @param luckPoints the power of the equipped lucky object (1 to 100).
@@ -67,7 +67,7 @@ public class LuckManager extends CoreManager{
         }
 
         // ====================================================================================
-        // DICE ROLL 2: QUALITY (Roll 1-100 + bonus proportional to the points)
+        // DICE ROLL 2: QUALITY (Roll 1-100 + bonus proportional to the LuckPoints)
         // ====================================================================================
 
         int qualityRoll = random.nextInt(100) + 1;

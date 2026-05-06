@@ -1,4 +1,4 @@
-package it.unicam.cs.mpgc.rpg129547.casinoservices;
+package it.unicam.cs.mpgc.rpg129547.casinoservices.core;
 
 public enum SlotTier {
     ROOKIE("Rookie", 10, "rookie_skin"),

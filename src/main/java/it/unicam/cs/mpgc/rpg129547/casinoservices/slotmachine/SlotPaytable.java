@@ -1,4 +1,6 @@
-package it.unicam.cs.mpgc.rpg129547.casinoservices;
+package it.unicam.cs.mpgc.rpg129547.casinoservices.slotmachine;
+
+import it.unicam.cs.mpgc.rpg129547.casinoservices.core.Paytable;
 
 import java.util.EnumMap;
 import java.util.Map;

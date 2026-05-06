@@ -1,4 +1,4 @@
-package it.unicam.cs.mpgc.rpg129547.casinoservices;
+package it.unicam.cs.mpgc.rpg129547.casinoservices.core;
 
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 import it.unicam.cs.mpgc.rpg129547.services.GamblingManager;
@@ -9,7 +9,8 @@ import it.unicam.cs.mpgc.rpg129547.services.SurvivalManager;
  * Abstract class representing a playable casino game in the RPG.
  * Coordinates bet validation, chip transaction, hunger/thirst modifications, luck evaluation, and payout distribution.
  */
-public abstract class CasinoGame implements PlayableGame {
+public abstract class CasinoGame implements PlayableGame
+{
 
     private final String gameName;
     private final int minBet;
