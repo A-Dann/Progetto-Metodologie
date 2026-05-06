@@ -1,6 +1,5 @@
 package it.unicam.cs.mpgc.rpg129547.services;
 
-import it.unicam.cs.mpgc.rpg129547.coreItems.LuckyObject;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 
 import java.util.Random;
@@ -10,7 +9,7 @@ import java.util.Random;
  * Evaluates whether a player possesses a lucky charm in their inventory
  * and rolls a dice to determine the quality of the luck intervention.
  */
-public class LuckManager {
+public class LuckManager extends CoreManager{
     private static final Random random = new Random();
 
     /**
@@ -29,7 +28,7 @@ public class LuckManager {
      * @return the evaluated LuckOutcome for this game's round, NONE if the player is null or doesn't have any luckyObject.
      */
     public static LuckOutcome evaluateLuck(Player player) {
-        if (player == null || ! player.hasLuckyObject()) {
+        if (player == null || ! player.getInventory().hasLuckyObject()) {
             return LuckOutcome.NONE;
         }
 

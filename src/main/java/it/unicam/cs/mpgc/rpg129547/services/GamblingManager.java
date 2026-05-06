@@ -67,25 +67,4 @@ public class GamblingManager extends CoreManager
     public static boolean notEnoughMoney(int amount) {
         return isUnderMin(amount, MIN_CHIPS);
     }
-
-
-    /* ----------------------------------------------------------*
-     * LUCK LOGIC
-     * --------------------------------------------------------- */
-
-    /**
-     * Gets the total luck bonus of the entity.
-     * @param player The gambling entity. Must be Not Null
-     * @return The luck bonus value from the equipped lucky object, or 0 if none.
-     */
-    public static int getLuckBonus(Player player) {
-        if(player == null) {
-            return 0;
-        }
-
-        if (player.getInventory().hasLuckyObject()) {
-            return player.getInventory().getEquippedLuckyObject().getLuckPoints();
-        }
-        return 0;
-    }
 }

@@ -6,10 +6,10 @@ public class LuckyCharm extends LuckyObject
 {
 
     /**
-     * @param name The name of the LuckyCharm.
+     * @param name        The name of the LuckyCharm.
      * @param description The description of the item.
-     * @param price The price of the LuckyCharm.
-     * @param luckPoints The numerical value for hunger restoration.
+     * @param price       The price of the LuckyCharm.
+     * @param luckPoints  The value of luckPoints.
      */
     public LuckyCharm(String name, String description, int price, int luckPoints) {
         super(name, description, price, luckPoints);

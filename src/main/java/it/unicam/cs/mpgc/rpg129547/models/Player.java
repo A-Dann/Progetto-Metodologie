@@ -76,11 +76,6 @@ public class Player implements IPlayer
         return this.inventory;
     }
 
-    @Override
-    public boolean hasLuckyObject() {
-        return inventory.hasLuckyObject();
-    }
-
     /* ---------------------------------------------------------------------------------
      * SETTER METHODS
      * These methods allow updating the player's attributes.

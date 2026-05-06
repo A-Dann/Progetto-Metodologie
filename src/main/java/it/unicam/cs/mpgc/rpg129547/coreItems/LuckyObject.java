@@ -1,13 +1,13 @@
 package it.unicam.cs.mpgc.rpg129547.coreItems;
 
-import it.unicam.cs.mpgc.rpg129547.services.GamblingManager;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
+import it.unicam.cs.mpgc.rpg129547.services.LuckManager;
 
 /**
  * Special item that increases the player's luck.
  * Useful for improving the success rate during games.
  */
-public abstract class LuckyObject extends GenericObject<GamblingManager>
+public abstract class LuckyObject extends GenericObject<LuckManager>
 {
     private final int luckPoints;
 
@@ -26,8 +26,9 @@ public abstract class LuckyObject extends GenericObject<GamblingManager>
     }
 
     @Override
-    public void use(Player target, GamblingManager gamblingManager) {
-        //da implementare
-        GamblingManager.activateDoubleLuck(this.luckPoints);
+    public void use(Player target, LuckManager luckManager) {
+        // TODO: Future implementation.
+        // Currently, LuckyObjects are passive items equipped in the inventory
+        // and do not have an active 'use' effect.
     }
 }
