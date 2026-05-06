@@ -6,6 +6,10 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Random;
 
+/**
+ * 3-Reeled Slot Machine with weighted probabilities and progressive reels boost.
+ * Implements CasinoGame with an injected Paytable.
+ */
 public class SlotMachine extends CasinoGame
 {
     public enum Symbols {
@@ -29,8 +33,11 @@ public class SlotMachine extends CasinoGame
     }
 
     // ====================================================================================
-    // 1. GAME CONFIGURATION (INTEGER 1-100)
+    // 1. GAME CONFIGURATION
     // ====================================================================================
+
+    // Costante che definisce il range totale della scala di probabilità (100%)
+    private static final int TOTAL_PROBABILITY_RANGE = 100;
 
     private static final Map<Symbols, Integer> BASE_PROBABILITY = new EnumMap<>(Symbols.class);
     static {
@@ -80,30 +87,33 @@ public class SlotMachine extends CasinoGame
     }
 
     /**
-     * Executes the physical reel spin, matches outcomes with the Paytable,
-     * and returns the final multiplier and description to the parent class.
+     * Executes the reel spin, matches outcomes with the Paytable,
+     * and returns the final payout and description to the parent class.
      */
     @Override
     protected PlayableGame.GameResult runGameLogic(Player player, int betAmount) {
-        SpinResult spin = this.spin();
+        SpinResult spinResult = this.spin();
 
-        // 1. Let the injected Paytable evaluate the spin result to get the multiplier
-        int multiplier = paytable.getMultiplier(spin);
+        // Let the Paytable evaluate the spin result to get the multiplier
+        int multiplier = paytable.getMultiplier(spinResult);
 
-        // 2. Declare the description with a default "loss" message
-        String description = "Reels: [" + spin.reelSnapshot()[0].getSymbol() + "]"
-                + "[" + spin.reelSnapshot()[1].getSymbol() + "]"
-                + "[" + spin.reelSnapshot()[2].getSymbol() + "] - Better luck next time!";
+        // Calculates the payout
+        int payoutAmount = betAmount * multiplier;
 
-        // 3. If the spin is a win, update the description
-        if (spin.isWin()) {
-            Symbols winner = spin.winningSymbol();
-            description = "Reels: [" + spin.reelSnapshot()[0].getSymbol() + "]"
-                    + "[" + spin.reelSnapshot()[1].getSymbol() + "]"
-                    + "[" + spin.reelSnapshot()[2].getSymbol() + "] - YOU WIN! " + winner.name() + " (" + multiplier + "x)";
+        // Declare the description with a default "loss" message
+        String description = "Reels: [" + spinResult.reelSnapshot()[0].getSymbol() + "]"
+                + "[" + spinResult.reelSnapshot()[1].getSymbol() + "]"
+                + "[" + spinResult.reelSnapshot()[2].getSymbol() + "] - Better luck next time!";
+
+        // If the spinResult is a win, updates the description
+        if (spinResult.isWin()) {
+            Symbols winner = spinResult.winningSymbol();
+            description = "Reels: [" + spinResult.reelSnapshot()[0].getSymbol() + "]"
+                    + "[" + spinResult.reelSnapshot()[1].getSymbol() + "]"
+                    + "[" + spinResult.reelSnapshot()[2].getSymbol() + "] - YOU WIN! " + winner.name() + " (" + multiplier + "x)";
         }
 
-        return new PlayableGame.GameResult(multiplier, description);
+        return new PlayableGame.GameResult(payoutAmount, description);
     }
 
 
@@ -113,15 +123,15 @@ public class SlotMachine extends CasinoGame
 
     /**
      * Selects a single symbol from a probability map using a weighted random distribution.
-     * The Symbols weight are aligned on a scale form 1 to 100 (ordered from the most common to the least).
+     * The Symbols weight are aligned on a scale form 1 to TOTAL_PROBABILITY_RANGE.
      * A random number is then generated and mapped to its corresponding symbol on the scale.
      *
-     * @param probabilityMap a map containing the symbols and their respective integer weights (1-100)
+     * @param probabilityMap a map containing the symbols and their respective integer weights
      * @return the randomly selected {@link Symbols}.
      */
     private Symbols getSymbolFromSpin(Map<Symbols, Integer> probabilityMap) {
-        // Generates an integer between 1 and 100
-        int randomValue = random.nextInt(100) + 1;
+        // Generates an integer between 1 and TOTAL_PROBABILITY_RANGE
+        int randomValue = random.nextInt(TOTAL_PROBABILITY_RANGE) + 1;
         int weightSum = 0;
 
         for (Map.Entry<Symbols, Integer> entry : probabilityMap.entrySet()) {
@@ -131,18 +141,15 @@ public class SlotMachine extends CasinoGame
             }
         }
 
-        // Safety line in case for some reason the number selected is outOfScale
-        // Kind of difficult since there is a check while generating the boostedMap that makes sure
-        // that the totalWeight is 100.
         return Symbols.values()[0];
     }
 
     /**
      * Dynamically scales the probability distribution of the slot machine's symbols by applying
      * a temporary boost to a target symbol and proportionally shrinking the rest.
-     * * @param boostedSymbol the {@link Symbols} receiving the probability boost.
+     * @param boostedSymbol the {@link Symbols} receiving the probability boost.
      * @param boostValue    the integer value representing the percentage boost.
-     * @return a complete probability map guaranteed to sum up to exactly 100.
+     * @return a complete probability map guaranteed to sum up to exactly TOTAL_PROBABILITY_RANGE.
      */
     private Map<Symbols, Integer> generateBoostedMap(Symbols boostedSymbol, int boostValue) {
         Map<Symbols, Integer> boostedMap = new EnumMap<>(Symbols.class);
@@ -153,7 +160,7 @@ public class SlotMachine extends CasinoGame
         // Distributes the remaining space proportionally among the non-boosted symbols
         int totalWeight = distributeRemainingProbability(boostedMap, boostedSymbol, newBoostedWeight);
 
-        // Phase 3: Force-adjust any discrepancy to ensure the sum is EXACTLY 100
+        // Phase 3: Force-adjust any discrepancy to ensure the sum is EXACTLY TOTAL_PROBABILITY_RANGE
         adjustRoundingDiscrepancies(boostedMap, boostedSymbol, totalWeight);
 
         return boostedMap;
@@ -165,10 +172,10 @@ public class SlotMachine extends CasinoGame
 
     /**
      * Calculates and stores the newly boosted weight for the target symbol.
-     * The boost is capped at 99% to prevent guaranteed wins.
+     * The boost is capped at TOTAL_PROBABILITY_RANGE - 1 to prevent guaranteed wins.
      */
     private int applyBoost(Map<Symbols, Integer> map, Symbols boostedSymbol, int boostValue) {
-        int newBoostedWeight = Math.min(BASE_PROBABILITY.get(boostedSymbol) + boostValue, 99);
+        int newBoostedWeight = Math.min(BASE_PROBABILITY.get(boostedSymbol) + boostValue, TOTAL_PROBABILITY_RANGE - 1);
         map.put(boostedSymbol, newBoostedWeight);
         return newBoostedWeight;
     }
@@ -179,10 +186,10 @@ public class SlotMachine extends CasinoGame
      */
     private int distributeRemainingProbability(Map<Symbols, Integer> map, Symbols boostedSymbol, int newBoostedWeight) {
         // The combined original weight of all non-boosted symbols
-        int weightSumOfNonBoostedSymbols = 100 - BASE_PROBABILITY.get(boostedSymbol);
+        int weightSumOfNonBoostedSymbols = TOTAL_PROBABILITY_RANGE - BASE_PROBABILITY.get(boostedSymbol);
 
         // The new total capacity available for all non-boosted symbols
-        int remainingSpace = 100 - newBoostedWeight;
+        int remainingSpace = TOTAL_PROBABILITY_RANGE - newBoostedWeight;
 
         int totalWeight = newBoostedWeight;
 
@@ -209,11 +216,11 @@ public class SlotMachine extends CasinoGame
     }
 
     /**
-     * Fixes minor discrepancies (+1% or -1%) caused by integer rounding.
+     * Fixes minor discrepancies caused by integer rounding.
      * The difference is absorbed by the first available non-boosted symbol.
      */
     private void adjustRoundingDiscrepancies(Map<Symbols, Integer> map, Symbols boostedSymbol, int totalWeight) {
-        int difference = 100 - totalWeight;
+        int difference = TOTAL_PROBABILITY_RANGE - totalWeight;
         if (difference != 0) {
             for (Symbols symbol : Symbols.values()) {
                 if (symbol != boostedSymbol && map.containsKey(symbol)) {

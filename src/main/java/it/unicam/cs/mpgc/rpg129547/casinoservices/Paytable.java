@@ -10,5 +10,5 @@ public interface Paytable<T> {
      * @param outcome The outcome of the game round.
      * @return the winning multiplier (0 if lost).
      */
-    int getMultiplier(T outcome);
+    int getMultiplier   (T outcome);
 }

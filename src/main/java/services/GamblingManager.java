@@ -8,7 +8,7 @@ import it.unicam.cs.mpgc.rpg129547.models.Player;
 public class GamblingManager extends CoreManager
 {
     private static final int MIN_CHIPS = 0;
-    private static final int MAX_CHIPS = 1000000;
+    private static final int MAX_CHIPS = 10000000;
 
     /* ---------------------------------------------------------
      * CHIPS LOGIC
@@ -69,7 +69,7 @@ public class GamblingManager extends CoreManager
     }
 
 
-    /* ---------------------------------------------------------
+    /* ----------------------------------------------------------*
      * LUCK LOGIC
      * --------------------------------------------------------- */
 
@@ -86,6 +86,6 @@ public class GamblingManager extends CoreManager
         if (player.getInventory().hasLuckyObject()) {
             return player.getInventory().getEquippedLuckyObject().getLuckPoints();
         }
-        return 0; // Fortuna base
+        return 0;
     }
 }

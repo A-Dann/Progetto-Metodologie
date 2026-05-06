@@ -38,8 +38,9 @@ public abstract class CasinoGame implements PlayableGame {
 
         PlayableGame.GameResult result = runGameLogic(player, betAmount);
 
-        if (result.multiplier() > 0) {
-            int payout = betAmount * result.multiplier();
+        // MODIFICA QUI: Accreditiamo direttamente il payout calcolato dal gioco!
+        int payout = result.payoutAmount(); // Cambiato da multiplier() a payoutAmount()
+        if (payout > 0) {
             GamblingManager.addChips(player, payout);
         }
 

@@ -7,7 +7,7 @@ public interface PlayableGame {
     /**
      * Represents the generic outcome of any playable casino game.
      */
-    public record GameResult(int multiplier, String outcomeDescription) {}
+    record GameResult(int payoutAmount, String outcomeDescription) {}
 
     /**
      * Starts the game for the player with a specified bet.

@@ -30,6 +30,11 @@ public class SlotPaytable implements Paytable<SlotMachine.SpinResult>
     }
 
     /**
+     * Private constructor to prevent external instantiation.
+     */
+    private SlotPaytable() {}
+
+    /**
      * Provides global access to the single instance of this class.
      * @return the SlotPaytable instance.
      */
