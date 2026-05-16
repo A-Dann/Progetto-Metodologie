@@ -34,7 +34,10 @@ public enum SlotTier {
         return baseBet * 3;
     }
 
-    public int getMediumBet() {
+    /**
+     * Renamed to match the SingleBetCasinoGame constructor expectation (midBet)
+     */
+    public int getMidBet() {
         return baseBet * 2;
     }
 }

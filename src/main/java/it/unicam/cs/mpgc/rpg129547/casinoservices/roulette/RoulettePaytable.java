@@ -1,7 +1,7 @@
 package it.unicam.cs.mpgc.rpg129547.casinoservices.roulette;
 
 import it.unicam.cs.mpgc.rpg129547.casinoservices.core.Bet;
-import it.unicam.cs.mpgc.rpg129547.casinoservices.core.Paytable;
+import it.unicam.cs.mpgc.rpg129547.casinoservices.casinointefaces.Paytable;
 
 import java.util.EnumMap;
 import java.util.Map;

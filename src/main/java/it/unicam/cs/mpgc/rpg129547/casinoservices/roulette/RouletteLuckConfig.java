@@ -1,6 +1,6 @@
 package it.unicam.cs.mpgc.rpg129547.casinoservices.roulette;
 
-import it.unicam.cs.mpgc.rpg129547.casinoservices.core.GameLuckModifier;
+import it.unicam.cs.mpgc.rpg129547.casinoservices.casinointefaces.GameLuckModifier;
 
 /**
  * Read-only configuration container holding the luck parameters

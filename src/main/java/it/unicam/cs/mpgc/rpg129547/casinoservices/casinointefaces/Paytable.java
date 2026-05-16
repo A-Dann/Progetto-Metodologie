@@ -1,4 +1,4 @@
-package it.unicam.cs.mpgc.rpg129547.casinoservices.core;
+package it.unicam.cs.mpgc.rpg129547.casinoservices.casinointefaces;
 
 /**
  * A generic Paytable interface for any casino game.

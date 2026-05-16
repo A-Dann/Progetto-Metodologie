@@ -1,4 +1,4 @@
-package it.unicam.cs.mpgc.rpg129547.casinoservices.core;
+package it.unicam.cs.mpgc.rpg129547.casinoservices.casinointefaces;
 
 /**
  * Marker interface for game-specific luck configurations.

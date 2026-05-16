@@ -1,10 +1,7 @@
 package it.unicam.cs.mpgc.rpg129547.casinoservices.slotmachine;
 
-import it.unicam.cs.mpgc.rpg129547.casinoservices.core.Paytable;
-import it.unicam.cs.mpgc.rpg129547.casinoservices.core.CasinoGame;
-import it.unicam.cs.mpgc.rpg129547.casinoservices.core.PlayableGame;
-import it.unicam.cs.mpgc.rpg129547.casinoservices.core.SlotTier;
-import it.unicam.cs.mpgc.rpg129547.casinoservices.core.CasinoLuckEngine;
+import it.unicam.cs.mpgc.rpg129547.casinoservices.casinointefaces.Paytable;
+import it.unicam.cs.mpgc.rpg129547.casinoservices.core.*;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 import it.unicam.cs.mpgc.rpg129547.services.LuckManager;
 
@@ -16,7 +13,7 @@ import java.util.Random;
  * 3-Reeled Slot Machine with weighted probabilities and progressive reels boost.
  * Implements CasinoGame with an injected Paytable and delegates luck to CasinoLuckEngine.
  */
-public class SlotMachine extends CasinoGame {
+public class SlotMachine extends SingleBetCasinoGame {
 
     public enum Symbols {
         CHERRY("🍒"),
@@ -73,9 +70,13 @@ public class SlotMachine extends CasinoGame {
      * its dedicated external paytable, and the centralized luck engine.
      */
     public SlotMachine(SlotTier tier, Paytable<SpinResult> paytable, CasinoLuckEngine luckEngine) {
+        // Aligned with the new 4-parameter constructor of SingleBetCasinoGame
         super(
                 tier.name() + " Slot Machine",
-                tier.getMinBet());
+                tier.getMinBet(),
+                tier.getMidBet(),   // Added to support the mid button
+                tier.getMaxBet()    // Added to support the max button
+        );
         this.tier = tier;
         this.paytable = paytable;
         this.luckEngine = luckEngine;
@@ -86,19 +87,24 @@ public class SlotMachine extends CasinoGame {
      * and returns the final payout and description to the parent class.
      */
     @Override
-    protected PlayableGame.GameResult runGameLogic(Player player, int betAmount, LuckManager.LuckOutcome luck) {
+    protected GameResult runGameLogic(Player player, LuckManager.LuckOutcome luck) {
         SpinResult spinResult = this.spin(luck);
 
         // Let the Paytable evaluate the spin result to get the multiplier
         int multiplier = paytable.getMultiplier(spinResult);
 
-        // Calculates the payout
-        int payoutAmount = betAmount * multiplier;
+        // Calculates the payout using the standardized roundBet parameter
+        int payoutAmount = getCurrentSelectedBet() * multiplier;
 
-        // Default "loss" message
-        String description = "Reels: [" + spinResult.reelSnapshot()[0].getSymbol() + "]"
-                + "[" + spinResult.reelSnapshot()[1].getSymbol() + "]"
-                + "[" + spinResult.reelSnapshot()[2].getSymbol() + "] - Better luck next time!";
+        // Generates a win/loss description depending on the result.
+        String description = generateDescription(spinResult, multiplier);
+
+        // Returns the core record type defined in CasinoGame
+        return new GameResult(payoutAmount, description);
+    }
+
+    private static String generateDescription(SpinResult spinResult, int multiplier) {
+        String description;
 
         // If won, update description
         if (spinResult.isWin()) {
@@ -107,17 +113,23 @@ public class SlotMachine extends CasinoGame {
                     + "[" + spinResult.reelSnapshot()[1].getSymbol() + "]"
                     + "[" + spinResult.reelSnapshot()[2].getSymbol() + "] - YOU WIN! " + winner.name() + " (" + multiplier + "x)";
         }
+        else // In case of a loss
+        {
+            description = "Reels: [" + spinResult.reelSnapshot()[0].getSymbol() + "]"
+                    + "[" + spinResult.reelSnapshot()[1].getSymbol() + "]"
+                    + "[" + spinResult.reelSnapshot()[2].getSymbol() + "] - Better luck next time!";
+        }
 
-        return new PlayableGame.GameResult(payoutAmount, description);
+            return description;
     }
 
     @Override
-    protected int getHungerCost() {
+    public int getHungerCost() {
         return 1;
     }
 
     @Override
-    protected int getThirstCost() {
+    public int getThirstCost() {
         return 1;
     }
 

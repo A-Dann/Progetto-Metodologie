@@ -1,15 +1,12 @@
 package it.unicam.cs.mpgc.rpg129547.casinoservices.roulette;
 
-import it.unicam.cs.mpgc.rpg129547.casinoservices.core.Bet;
-import it.unicam.cs.mpgc.rpg129547.casinoservices.core.CasinoGame;
-import it.unicam.cs.mpgc.rpg129547.casinoservices.core.PlayableGame;
-import it.unicam.cs.mpgc.rpg129547.casinoservices.core.SlotTier;
-import it.unicam.cs.mpgc.rpg129547.casinoservices.core.CasinoLuckEngine;
+import it.unicam.cs.mpgc.rpg129547.casinoservices.core.*;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 import it.unicam.cs.mpgc.rpg129547.services.LuckManager;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 
 /**
@@ -17,7 +14,7 @@ import java.util.Random;
  * Acts solely as the core game engine, coordinating bets, spins, and payouts.
  * It is completely decoupled from concrete betting categories and delegates luck to CasinoLuckEngine.
  */
-public class Roulette extends CasinoGame {
+public class Roulette extends MultiBetCasinoGame {
 
     // ====================================================================================
     // 1. GAME CONFIGURATION & STATE
@@ -42,8 +39,8 @@ public class Roulette extends CasinoGame {
     public Roulette(SlotTier tier, RoulettePaytable paytable, CasinoLuckEngine luckEngine) {
         super(
                 tier.name() + " Roulette",
-                tier.getMinBet()
-        );
+                tier.getMinBet(),
+                tier.getMaxBet() );
         this.tier = tier;
         this.paytable = paytable;
         this.luckEngine = luckEngine;
@@ -54,14 +51,31 @@ public class Roulette extends CasinoGame {
     // ====================================================================================
 
     /**
+     * Registers a validated a bet on the active bets.
+     *
+     * @param betOption the betting option (must be an instance of RouletteBetOption).
+     * @param chips     the amount of chips allocated to this specific bet.
+     * @return true if the bet was successfully registered on the board, false otherwise.
+     */
+    @Override
+    protected boolean registerBetOnBoard(Object betOption, int chips) {
+        if (betOption instanceof RouletteBetOption bet) {
+            this.activeBets.add(new Bet<>(bet, chips));
+            return true;
+        }
+        return false;
+    }
+
+    /**
      * Adds a straight-up single number bet to the active round.
      * Uses the specialized constructor of RouletteBetOption (accepting only the chosen number).
      *
      * @param chosenNumber the specific number targeted (0-36).
      * @param chips        the amount of chips allocated to this bet.
      */
-    public void addBet(int chosenNumber, int chips) {
-        this.activeBets.add(new Bet<>(new RouletteBetOption(chosenNumber), chips));
+    public boolean createSingleNumberBet(Player player, int chosenNumber, int chips) {
+        RouletteBetOption betOption = new RouletteBetOption(chosenNumber);
+        return this.placeMultiBet(player, betOption, chips); // Passa dalla madre per scalare i soldi!
     }
 
     /**
@@ -71,14 +85,16 @@ public class Roulette extends CasinoGame {
      * @param betType the category of the group bet.
      * @param chips   the amount of chips allocated to this bet.
      */
-    public void addBet(RouletteBetOption.BetType betType, int chips) {
-        this.activeBets.add(new Bet<>(new RouletteBetOption(betType), chips));
+    public boolean createGroupBet(Player player, RouletteBetOption.BetType betType, int chips) {
+        RouletteBetOption betOption = new RouletteBetOption(betType);
+        return this.placeMultiBet(player, betOption, chips);
     }
 
     /**
      * Clears all currently placed bets from the table.
      */
-    public void clearBets() {
+    @Override
+    public void clearRegisteredBets() {
         this.activeBets.clear();
     }
 
@@ -91,10 +107,10 @@ public class Roulette extends CasinoGame {
      * and outputs the final combined result to the parent class.
      */
     @Override
-    protected PlayableGame.GameResult runGameLogic(Player player, int totalBetAmount, LuckManager.LuckOutcome luck) {
+    protected GameResult runGameLogic(Player player, LuckManager.LuckOutcome luck) {
         // Check to ensure that bets are placed
         if (activeBets.isEmpty()) {
-            return new PlayableGame.GameResult(0, "Error: No bets were placed on the table!");
+            return new GameResult(0, "Error: No bets were placed on the table!");
         }
 
         // Spin the wheel using the luck modifier
@@ -136,9 +152,9 @@ public class Roulette extends CasinoGame {
             }
         }
 
-        clearBets();
+        clearRegisteredBets();
 
-        return new PlayableGame.GameResult(totalPayout, summary.toString().trim());
+        return new GameResult(totalPayout, summary.toString().trim());
     }
 
     /**
@@ -224,12 +240,12 @@ public class Roulette extends CasinoGame {
     // ====================================================================================
 
     @Override
-    protected int getHungerCost() {
+    public int getHungerCost() {
         return 3;
     }
 
     @Override
-    protected int getThirstCost() {
+    public int getThirstCost() {
         return 2;
     }
 }

@@ -1,4 +1,4 @@
-package it.unicam.cs.mpgc.rpg129547.models;
+package it.unicam.cs.mpgc.rpg129547.casinoservices.casinomodels;
 
 import java.util.*;
 
@@ -8,7 +8,7 @@ public class DeckOfCards
     private final int numberOfDecks;
 
     public DeckOfCards(int numberOfDecks){
-        this.deck = new ArrayList<Card>();
+        this.deck = new ArrayList<>();
         this.numberOfDecks = numberOfDecks;
         generateDeck(this.numberOfDecks);
         shuffleDeck();
