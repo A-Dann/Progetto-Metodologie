@@ -40,18 +40,6 @@ public abstract class CasinoGame
     }
 
     /**
-     * Enforces safety boundaries by ensuring the bet falls within the legal table limits.
-     * Prevents exploits such as negative bets or balance overflows.
-     */
-    protected final boolean isValidBetTier(int amount) {
-        if (amount >= minBet && amount <= maxBet) {
-            return true;
-        }
-        System.out.println("[" + gameName + "] Bet Rejection: Wager (" + amount + ") must be between " + minBet + " and " + maxBet);
-        return false;
-    }
-
-    /**
      * Core execution of a single game round.
      *
      * @param player        The active playing entity executing the round.

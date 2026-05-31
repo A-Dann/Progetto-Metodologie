@@ -2,7 +2,6 @@ package it.unicam.cs.mpgc.rpg129547.casinoservices.core;
 
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 import it.unicam.cs.mpgc.rpg129547.services.GamblingManager;
-import it.unicam.cs.mpgc.rpg129547.services.LuckManager;
 
 /**
  * Base class for games with multiple bets (Roulette, Blackjack, etc).
@@ -22,18 +21,22 @@ public abstract class MultiBetCasinoGame extends CasinoGame {
      * Deducts chips from wallet. If the layout rejects the placement, refunds the player instantly.
      */
     public final boolean placeMultiBet(Player player, Object betOption, int chips) {
-        // Stop if the chip value breaks table limits or player is broke.
-        if (!isValidBetTier(chips) || !GamblingManager.removeChips(player, chips)) {
+        // Stop if the player is broke.
+        if (!GamblingManager.removeChips(player, chips)) {
             return false;
         }
 
         // Tells the game to register the bet.
-        boolean registered = this.registerBetOnBoard(betOption, chips);
+        int chipsAccepted = this.registerBetOnBoard(betOption, chips);
 
         // ROLLBACK: If the game can't register the bet, refunds the player immediately.
-        if (!registered) {
+        if (chipsAccepted <= 0) {
             GamblingManager.addChips(player, chips);
             return false;
+        } else if (chipsAccepted != chips)
+        {
+            int chipsNotAccepted = chips - chipsAccepted;
+            GamblingManager.addChips(player, chipsNotAccepted);
         }
 
         this.totalAccumulatedChipsOnTable += chips;
@@ -47,11 +50,15 @@ public abstract class MultiBetCasinoGame extends CasinoGame {
     public final void clearMultiBetsAndRefund(Player player) {
         // Refund only if there are actual chips on the board
         if (this.totalAccumulatedChipsOnTable > 0) {
-            GamblingManager.addChips(player, this.totalAccumulatedChipsOnTable);
+            refundPlayer(player,  this.totalAccumulatedChipsOnTable);
             this.totalAccumulatedChipsOnTable = 0;
         }
         // Clears the in-Game bets.
         this.clearRegisteredBets();
+    }
+
+    public void refundPlayer(Player player, int amount) {
+        GamblingManager.addChips(player, amount);
     }
 
     /**
@@ -81,7 +88,7 @@ public abstract class MultiBetCasinoGame extends CasinoGame {
     /**
      * Tell the actual game to save this bet.
      */
-    protected abstract boolean registerBetOnBoard(Object betOption, int chips);
+    protected abstract int registerBetOnBoard(Object betOption, int chips);
 
     /**
      * Tell the actual game to clear its bets.

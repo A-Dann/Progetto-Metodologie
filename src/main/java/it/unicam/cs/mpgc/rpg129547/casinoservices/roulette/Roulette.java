@@ -6,7 +6,6 @@ import it.unicam.cs.mpgc.rpg129547.services.LuckManager;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Random;
 
 /**
@@ -24,7 +23,7 @@ public class Roulette extends MultiBetCasinoGame {
     private final SlotTier tier;
     private final RoulettePaytable paytable;
     private final CasinoLuckEngine luckEngine; // Injected Engine
-
+    
     // Container for active bets placed on the table
     private final List<Bet<RouletteBetOption>> activeBets = new ArrayList<>();
 
@@ -51,44 +50,116 @@ public class Roulette extends MultiBetCasinoGame {
     // ====================================================================================
 
     /**
-     * Registers a validated a bet on the active bets.
+     * Registers a validated bet on the active board, automatically handling table limit restrictions.
+     * This method wraps the raw bet info into standard RouletteBetOption records,
+     * checks if an identical bet already exists, and adds the chip bet to it.
+     * If the new total exceeds the maximum table limit allowed, the bet is clamped to the limit.
      *
-     * @param betOption the betting option (must be an instance of RouletteBetOption).
-     * @param chips     the amount of chips allocated to this specific bet.
-     * @return true if the bet was successfully registered on the board, false otherwise.
+     * @param rawBetData the raw data of the bet.
+     * @param chips      the amount of chips of this bet.
+     * @return the exact amount of chips successfully registered and accepted on the board (0 if rejected).
      */
     @Override
-    protected boolean registerBetOnBoard(Object betOption, int chips) {
-        if (betOption instanceof RouletteBetOption bet) {
-            this.activeBets.add(new Bet<>(bet, chips));
-            return true;
+    protected int registerBetOnBoard(Object rawBetData, int chips) {
+        // Wrap the data in the official RouletteBetOption
+        RouletteBetOption currentBetOption = wrapBetOption(rawBetData);
+
+        // Reject the bet if it couldn't bet wrapped (raw data was wrong)
+        if(currentBetOption == null)
+            return 0;
+
+        // Look if the BetOption is already among the active bets, if not create and add it.
+        Bet<RouletteBetOption> matchingBet = searchBet(currentBetOption);
+        if (matchingBet == null) {
+            matchingBet = createActiveBet(currentBetOption);
         }
-        return false;
+
+        int acceptedChips = calculateAcceptedChips(matchingBet, chips);
+        applyChipsToBet(matchingBet, acceptedChips);
+
+        return acceptedChips;
+    }
+
+    // ====================================================================================
+    // PRIVATE HELPER METHODS
+    // ====================================================================================
+
+    /**
+     * Validates and converts the raw data into a structured RouletteBetOption record.
+     * @return the BetOption type or Null in case of errors.
+     */
+    private RouletteBetOption wrapBetOption(Object rawBetData) {
+        // Validate if the data is a valid Roulette number
+        if (rawBetData instanceof Integer chosenNumber) {
+            try {
+                return new RouletteBetOption(chosenNumber);
+            } catch (IllegalArgumentException e) {
+                return null;
+            }
+        }
+        // Validate if the data is a valid Roulette group
+        if (rawBetData instanceof RouletteBetOption.BetType betType) {
+            try {
+                return new RouletteBetOption(betType);
+            } catch (IllegalArgumentException e) {
+                return null;
+            }
+        }
+        return null;
     }
 
     /**
-     * Adds a straight-up single number bet to the active round.
-     * Uses the specialized constructor of RouletteBetOption (accepting only the chosen number).
-     *
-     * @param chosenNumber the specific number targeted (0-36).
-     * @param chips        the amount of chips allocated to this bet.
+     * Searches for an active bet matching the BetOption
+     * @return the matching bet or null if there isn't one.
      */
-    public boolean createSingleNumberBet(Player player, int chosenNumber, int chips) {
-        RouletteBetOption betOption = new RouletteBetOption(chosenNumber);
-        return this.placeMultiBet(player, betOption, chips); // Passa dalla madre per scalare i soldi!
+    private Bet<RouletteBetOption> searchBet(RouletteBetOption betOption) {
+        for (Bet<RouletteBetOption> bet : this.activeBets)
+        {
+            if (bet.getGameType().equals(betOption))
+            {
+                return bet;
+            }
+        }
+        return null;
     }
 
     /**
-     * Adds a basic group bet to the active round (Colors, High/Low, Even/Odd, etc).
-     * Uses the specialized constructor of RouletteBetOption (accepting only the BetType).
-     *
-     * @param betType the category of the group bet.
-     * @param chips   the amount of chips allocated to this bet.
+     * Creates and returns a new empty bet.
      */
-    public boolean createGroupBet(Player player, RouletteBetOption.BetType betType, int chips) {
-        RouletteBetOption betOption = new RouletteBetOption(betType);
-        return this.placeMultiBet(player, betOption, chips);
+    private Bet<RouletteBetOption> createActiveBet(RouletteBetOption betOption) {
+        Bet<RouletteBetOption> newBet = new Bet<>(betOption, 0);
+        this.activeBets.add(newBet);
+        return newBet;
     }
+
+    /**
+     * Calculates how many of the chips bet can be accepted based on the table's max limit.
+     *
+     * @param activeBet the bet to update.
+     * @param chips     the amount of chips the player is trying to add.
+     * @return the exact amount of chips successfully accepted.
+     */
+    private int calculateAcceptedChips(Bet<RouletteBetOption> activeBet, int chips) {
+        int oldBetChips = activeBet.getChipsPlaced();
+        int currentChips = oldBetChips + chips;
+
+        // If the current total of chips surpasses the limit, clamp it and calculate the accepted amount of chips
+        if (currentChips > getMaxBet()) {
+            return getMaxBet() - oldBetChips;
+        }
+
+        // If it doesn't exceed the limit, we accept all the chips
+        return chips;
+    }
+
+    /**
+     * Updates the bet data structure, forcing a clamp if the limit is hit.
+     */
+    private void applyChipsToBet(Bet<RouletteBetOption> betSelected, int amount){
+        betSelected.addChips(amount);
+    }
+
+    //------------------------------------------------------------------------------//
 
     /**
      * Clears all currently placed bets from the table.
@@ -139,15 +210,15 @@ public class Roulette extends MultiBetCasinoGame {
 
             if (isWin) {
                 // Calculate the specific winning amount of this bet
-                int winAmount = bet.chipsPlaced() * paytable.getMultiplier(bet);
+                int winAmount = bet.getChipsPlaced() * paytable.getMultiplier(bet);
 
                 // Update the cumulative payout
                 totalPayout = addPayoutToTotal(bet, totalPayout);
 
-                summary.append("   -> WIN: ").append(bet.chipsPlaced()).append(" chips on [")
+                summary.append("   -> WIN: ").append(bet.getChipsPlaced()).append(" chips on [")
                         .append(betDetails).append("] paid ").append(winAmount).append(" chips!\n");
             } else {
-                summary.append("   -> LOSS: ").append(bet.chipsPlaced()).append(" chips on [")
+                summary.append("   -> LOSS: ").append(bet.getChipsPlaced()).append(" chips on [")
                         .append(betDetails).append("]\n");
             }
         }
@@ -166,7 +237,7 @@ public class Roulette extends MultiBetCasinoGame {
      */
     private int addPayoutToTotal(Bet<RouletteBetOption> bet, int totalPayout) {
         int multiplier = paytable.getMultiplier(bet);
-        int winAmount = bet.chipsPlaced() * multiplier;
+        int winAmount = bet.getChipsPlaced() * multiplier;
         return totalPayout + winAmount;
     }
 
@@ -176,11 +247,9 @@ public class Roulette extends MultiBetCasinoGame {
      * Croupier Intervention: Determines if the croupier attempts to nudge the ball.
      * Precision:             Determines if the nudge succeeds based on the bet type
      * (single numbers are harder to hit than group bets like Red/Black).
-     *
      * If the intervention succeeds, the croupier randomly targets one of the player's active bets.
      * This self-balancing mechanic ensures that players cannot guarantee massive wins by spamming
      * multiple different bets on the table.
-     *
      * If no bets are placed, or if any filter fails, a 100% fair random spin is executed.
      *
      * @param luck the player's luck outcome from {@link LuckManager}.

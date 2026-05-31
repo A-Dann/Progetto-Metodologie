@@ -10,7 +10,7 @@ import java.util.Objects;
 public class Bet<T> {
 
     private final T gameType;
-    private final int chipsPlaced;
+    private int chipsPlaced;
 
     /**
      * Creates a generic bet.
@@ -32,7 +32,19 @@ public class Bet<T> {
         return gameType;
     }
 
-    public int chipsPlaced() {
+    public int getChipsPlaced() {
         return chipsPlaced;
+    }
+
+    /**
+     * Adds a specific amount of chips into the existing bet.
+     *
+     * @param amount the number of chips to add (must be positive).
+     */
+    public void addChips(int amount) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Amount to add must be greater than zero!");
+        }
+        this.chipsPlaced += amount;
     }
 }
