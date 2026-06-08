@@ -1,16 +1,15 @@
 package it.unicam.cs.mpgc.rpg129547.models;
 
+import it.unicam.cs.mpgc.rpg129547.config.GameConfig;
 import it.unicam.cs.mpgc.rpg129547.coreItems.GenericObject;
 import it.unicam.cs.mpgc.rpg129547.coreItems.LuckyObject;
 
 public class Inventory {
-    private final int numberOfSlots;
     private final GenericObject<?>[] slots;
     private LuckyObject equippedLuckyObject;
 
-    public Inventory(int numberOfSlots) {
-        this.numberOfSlots = numberOfSlots;
-        this.slots = new GenericObject<?>[this.numberOfSlots];
+    public Inventory() {
+        this.slots = new GenericObject<?>[GameConfig.INVENTORY_SLOTS];
         this.equippedLuckyObject = null;
     }
 
@@ -48,7 +47,7 @@ public class Inventory {
      * @return The index of the first free slot, or -1 if the inventory is full.
      */
     public int firstFreeSlot() {
-        for(int i = 0; i < numberOfSlots; i++){
+        for(int i = 0; i < GameConfig.INVENTORY_SLOTS; i++){
             if(isSlotEmpty(i)){
                 return i;
             }
@@ -70,7 +69,7 @@ public class Inventory {
     }
 
     public boolean isValidIndex(int index) {
-        return index >= 0 && index < numberOfSlots;
+        return index >= 0 && index < GameConfig.INVENTORY_SLOTS;
     }
 
 

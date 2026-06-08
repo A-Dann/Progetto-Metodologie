@@ -1,6 +1,7 @@
 package it.unicam.cs.mpgc.rpg129547.services;
 
 import it.unicam.cs.mpgc.rpg129547.interfaces.Survival;
+import static it.unicam.cs.mpgc.rpg129547.config.GameConfig.*;
 
 /**
  * This class handles updating player survival statistics (Hunger and Thirst).
@@ -8,12 +9,6 @@ import it.unicam.cs.mpgc.rpg129547.interfaces.Survival;
  */
 public class SurvivalManager extends CoreManager
 {
-    private static final int OVEREATING_DAMAGE = 20;
-    private static final int OVERDRINKING_DAMAGE = 15;
-    private static final int STARVATION_DAMAGE = 40;
-    private static final int DEHYDRATION_DAMAGE = 50;
-
-
     /**
      * Increases an entity's satiety. If the maximum tolerance is exceeded,
      * sets the value to the maximum and the entity takes indigestion damage.
@@ -85,23 +80,23 @@ public class SurvivalManager extends CoreManager
 
     /* ---------------------------------------------------------------------------------
      * PRIVATE CONTROL METHODS
-     * These methods isolate the decision-making logic.
+     * These methods isolate the decision-making logic using GameConfig constants.
      * ---------------------------------------------------------------------------------- */
 
     private static boolean exceedsMaxHunger(Survival entity, int hunger) {
-        return isOverMax(hunger, entity.getMaxTolleranceValue());
+        return isOverMax(hunger, MAX_TOLERANCE);
     }
 
     private static boolean isStarving(Survival entity, int hunger) {
-        return isUnderMin(hunger, entity.getMinStatValue());
+        return isUnderMin(hunger, MIN_STAT);
     }
 
     private static boolean exceedsMaxThirst(Survival entity, int thirst) {
-        return isOverMax(thirst, entity.getMaxTolleranceValue());
+        return isOverMax(thirst, MAX_TOLERANCE);
     }
 
     private static boolean isDehydrated(Survival entity, int thirst) {
-        return isUnderMin(thirst, entity.getMinStatValue());
+        return isUnderMin(thirst, MIN_STAT);
     }
 
 
@@ -129,22 +124,22 @@ public class SurvivalManager extends CoreManager
 
     /* ------------------------------------------------------------------------------------
      * PRIVATE METHODS THAT RESET: HUNGER AND THIRST
-     * These methods ensure stats stay within defined limits.
+     * These methods ensure stats stay within defined GameConfig limits.
      * ------------------------------------------------------------------------------------- */
 
     private static void setHungerToMaxValue(Survival entity) {
-        entity.setHunger(entity.getMaxStatValue());
+        entity.setHunger(MAX_STAT);
     }
 
     private static void setHungerToMinValue(Survival entity) {
-        entity.setHunger(entity.getMinStatValue());
+        entity.setHunger(MIN_STAT);
     }
 
     private static void setThirstToMaxValue(Survival entity) {
-        entity.setThirst(entity.getMaxStatValue());
+        entity.setThirst(MAX_STAT);
     }
 
     private static void setThirstToMinValue(Survival entity) {
-        entity.setThirst(entity.getMinStatValue());
+        entity.setThirst(MIN_STAT);
     }
 }

@@ -1,6 +1,6 @@
 package it.unicam.cs.mpgc.rpg129547.interfaces;
 
-public interface Health extends StatLimits
+public interface Health
 {
     int getHealth();                // Returns the current health points
 

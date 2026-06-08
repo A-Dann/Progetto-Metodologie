@@ -4,7 +4,7 @@ package it.unicam.cs.mpgc.rpg129547.interfaces;
  * Interface for managing player sustenance needs.
  * Handles the logic for hunger and thirst consumption/replenishment.
  */
-public interface Survival extends StatLimits, Health
+public interface Survival extends Health
 {
     int getHunger();
     void setHunger(int valore);
