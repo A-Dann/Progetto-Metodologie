@@ -44,4 +44,8 @@ public abstract class GenericObject<GenericManager extends CoreManager>
     public String getDescription() {
         return description;
     }
+
+    public int getPrice() {
+        return price;
+    }
 }

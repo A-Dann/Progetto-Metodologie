@@ -1,315 +1,209 @@
 package it.unicam.cs.mpgc.rpg129547.services;
 
 import static it.unicam.cs.mpgc.rpg129547.config.GameConfig.*;
-
 import it.unicam.cs.mpgc.rpg129547.coreItems.GenericObject;
 import it.unicam.cs.mpgc.rpg129547.coreItems.LuckyObject;
 import it.unicam.cs.mpgc.rpg129547.models.Inventory;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 
 import java.io.File;
-import java.nio.file.Paths;
-
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.transform.Transformer;
-import javax.xml.transform.TransformerFactory;
-import javax.xml.transform.dom.DOMSource;
-import javax.xml.transform.stream.StreamResult;
-
 /**
- * Service manager responsible for orchestrating player data states.
- * It acts as a bridge between the presentation/game layer and the persistence layer.
- * Keeps track of active players currently in RAM to avoid redundant disk I/O operations.
+ * This manager handles all the information regarding the player currently active in the game.
  */
 public class PlayerProfileManager
 {
     private Player currentPlayer;
 
     public PlayerProfileManager() {
-        // Automatically ensures the directory structure exists at startup
+        // At startup, if the save folder doesn't exist, create it
         File folder = new File(PLAYER_PROFILES_FOLDER_PATH);
         if (!folder.exists()) {
-            folder.mkdirs();
+            boolean success = folder.mkdirs();
+            if (!success) {
+                System.err.println("[Warning] Failed to create profiles directory! Saves might not work.");
+            }
         }
     }
 
+    /**
+     * Creates a brand-new XML file for a new player.
+     * If the file already exists, it automatically loads it instead.
+     */
     public void createNewProfile(String playerId) {
         try {
-            // Using Paths.get to build the file destination cleanly
-            File file = Paths.get(PLAYER_PROFILES_FOLDER_PATH, playerId + ".xml").toFile();
+            File file = ProfileSerializer.getProfileFilePath(playerId);
 
             if (file.exists()) {
-                System.out.println("Existing profile found! Loading profile in progress...");
+                System.out.println("Profile already exists! Starting loading process...");
                 loadPlayerProfile(playerId);
                 return;
             }
 
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-            DocumentBuilder builder = factory.newDocumentBuilder();
-            Document document = builder.newDocument();
+            // Create an empty XML file using Profile Serializer
+            Document document = ProfileSerializer.createNewDocument();
 
-            // Root element <player id="name">
+            // Create the main tag: <player id="player_name">
             Element root = document.createElement("player");
             root.setAttribute("id", playerId);
             document.appendChild(root);
 
-            // ============================================================
-            // STRUCTURING THE FILE (Using constants from GameConfig)
-            // ============================================================
+            // Fill the file with default starting stats from GameConfig
+            root.appendChild(ProfileSerializer.createTextElement(document, "health", String.valueOf(STARTING_HEALTH)));
+            root.appendChild(ProfileSerializer.createTextElement(document, "hunger", String.valueOf(STARTING_HUNGER)));
+            root.appendChild(ProfileSerializer.createTextElement(document, "thirst", String.valueOf(STARTING_THIRST)));
+            root.appendChild(ProfileSerializer.createTextElement(document, "chips", String.valueOf(STARTING_CHIPS)));
+            root.appendChild(ProfileSerializer.buildInventoryElement(document, new Inventory()));
 
-            // tag <health>
-            Element health = document.createElement("health");
-            health.appendChild(document.createTextNode(String.valueOf(STARTING_HEALTH)));
-            root.appendChild(health);
+            // Tell the Serializer to save everything into the XML file
+            ProfileSerializer.writeDocument(document, file);
+            System.out.println("New XML profile successfully created for: " + playerId);
 
-            // tag <hunger>
-            Element hunger = document.createElement("hunger");
-            hunger.appendChild(document.createTextNode(String.valueOf(STARTING_HUNGER)));
-            root.appendChild(hunger);
-
-            // tag <thirst>
-            Element thirst = document.createElement("thirst");
-            thirst.appendChild(document.createTextNode(String.valueOf(STARTING_THIRST)));
-            root.appendChild(thirst);
-
-            // tag <chips>
-            Element chips = document.createElement("chips");
-            chips.appendChild(document.createTextNode(String.valueOf(STARTING_CHIPS)));
-            root.appendChild(chips);
-
-            // tag <inventory> dynamically structured based on configuration constants
-            Element inventory = document.createElement("inventory");
-
-            for (int i = 0; i < INVENTORY_SLOTS; i++) {
-                Element slot = document.createElement("slot");
-                slot.setAttribute("index", String.valueOf(i));
-                slot.setAttribute("item_name", "");
-                inventory.appendChild(slot);
-            }
-
-            // tag <equipped_lucky>
-            Element equippedLucky = document.createElement("equipped_lucky");
-            equippedLucky.setAttribute("item_name", "");
-            inventory.appendChild(equippedLucky);
-
-            root.appendChild(inventory);
-
-            // ============================================================
-            // CREATING THE FILE
-            // ============================================================
-
-            TransformerFactory transformerFactory = TransformerFactory.newInstance();
-            Transformer transformer = transformerFactory.newTransformer();
-
-            // Setup formatting and indentation
-            transformer.setOutputProperty(javax.xml.transform.OutputKeys.INDENT, "yes");
-            transformer.setOutputProperty("{https://xml.apache.org/xslt}indent-amount", "4");
-
-            DOMSource source = new DOMSource(document);
-            StreamResult result = new StreamResult(file);
-
-            // Save DOM structure to the XML file
-            transformer.transform(source, result);
-
-            System.out.println("Initial XML profile successfully created for: " + playerId);
-
-            // Load the newly created profile
+            // Loads the newly created player
             loadPlayerProfile(playerId);
 
         } catch (Exception e) {
-            System.err.println("Error during profile creation!");
+            System.err.println("Error while creating the profile!");
             e.printStackTrace();
         }
     }
 
+    /**
+     * Reads the XML file, extracts the data, and recreates the Player.
+     */
     public void loadPlayerProfile(String playerId) {
         try {
-            // 1. FIND AND OPEN THE PLAYER'S XML FILE
-            File file = Paths.get(PLAYER_PROFILES_FOLDER_PATH, playerId + ".xml").toFile();
+            File file = ProfileSerializer.getProfileFilePath(playerId);
+
             if (!file.exists()) {
-                System.err.println("[Load] Error: Profile file for player '" + playerId + "' not found!");
+                System.err.println("[Load] Error: The file for '" + playerId + "' does not exist!");
                 return;
             }
 
-            Document document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file);
-            document.getDocumentElement().normalize();
-
+            // Read the XML file and get the root tag
+            Document document = ProfileSerializer.readDocument(file);
             Element root = document.getDocumentElement();
 
-            // 2. INITIALIZE THE PLAYER WITH AN EMPTY INVENTORY FIRST
+            // Initialize the player session with an empty inventory
             this.currentPlayer = new Player(playerId, new Inventory());
 
-            // 3. LOAD ITEMS INTO SLOTS VIA ITEMLOADER
+            // 1. Loads items into the inventory
+            // Get all <slot> tags and use ItemLoader to reconstruct the actual game objects
             NodeList slots = root.getElementsByTagName("slot");
-
             for (int i = 0; i < slots.getLength(); i++) {
                 Element slot = (Element) slots.item(i);
                 String itemName = slot.getAttribute("item_name");
 
                 if (!itemName.isEmpty()) {
                     GenericObject<?> item = ItemLoader.findObjectByName(itemName);
-
                     if (item != null) {
                         InventoryManager.addObjectToSlot(currentPlayer, item);
-                        System.out.println("[Load] Successfully added '" + itemName + "' to player inventory.");
+                        System.out.println("[Load] Added '" + itemName + "' to inventory.");
                     } else {
-                        System.err.println("[Load] Warning: Skipping item '" + itemName + "' (not found in database).");
+                        System.err.println("[Load] Warning: Item '" + itemName + "' not found in database.");
                     }
                 }
             }
 
-            // 4. LOAD EQUIPPED LUCKY CHARM (WITH NULL SAFETY CHECK)
-            Node equippedLuckyNode = root.getElementsByTagName("equipped_lucky").item(0);
-            if (equippedLuckyNode != null) {
-                Element equippedLucky = (Element) equippedLuckyNode;
+            // 2. Loads the equipped lucky charm
+            // Check if there was an item equipped inside the <equipped_lucky> tag
+            Node luckyNode = root.getElementsByTagName("equipped_lucky").item(0);
+            if (luckyNode != null) {
+                Element equippedLucky = (Element) luckyNode;
                 String luckyCharmName = equippedLucky.getAttribute("item_name");
 
                 if (!luckyCharmName.isEmpty()) {
                     GenericObject<?> foundCharm = ItemLoader.findObjectByName(luckyCharmName);
-
                     if (foundCharm != null) {
                         InventoryManager.addLuckCharm(this.currentPlayer, (LuckyObject) foundCharm);
-                        System.out.println("[Load] Successfully equipped lucky charm '" + luckyCharmName + "'.");
+                        System.out.println("[Load] Equipped lucky charm '" + luckyCharmName + "'.");
                     }
                 }
             }
 
-            // 5. LOAD CHARACTER STATS AND CHIPS (WITH NULL SAFETY CHECKS & CONSTANT FALLBACKS)
-
-            // Health
+            // 3. Loads stats (Health, Hunger, Thirst, Chips)
+            // Read values from the XML. If a tag is missing, use default constants as a fallback
             Node healthNode = root.getElementsByTagName("health").item(0);
             int xmlHealth = (healthNode != null) ? Integer.parseInt(healthNode.getTextContent()) : STARTING_HEALTH;
             HealthManager.setHealth(this.currentPlayer, xmlHealth);
 
-            // Hunger
             Node hungerNode = root.getElementsByTagName("hunger").item(0);
             int xmlHunger = (hungerNode != null) ? Integer.parseInt(hungerNode.getTextContent()) : STARTING_HUNGER;
             SurvivalManager.setHunger(this.currentPlayer, xmlHunger);
 
-            // Thirst
             Node thirstNode = root.getElementsByTagName("thirst").item(0);
             int xmlThirst = (thirstNode != null) ? Integer.parseInt(thirstNode.getTextContent()) : STARTING_THIRST;
             SurvivalManager.setThirst(this.currentPlayer, xmlThirst);
 
-            // Chips
             Node chipsNode = root.getElementsByTagName("chips").item(0);
             int xmlChips = (chipsNode != null) ? Integer.parseInt(chipsNode.getTextContent()) : STARTING_CHIPS;
             GamblingManager.setChips(this.currentPlayer, xmlChips);
 
-            System.out.println("Profile for \"" + playerId + "\" successfully loaded and synchronized via Managers!");
+            System.out.println("Profile for \"" + playerId + "\" successfully loaded and synced via Managers!");
 
         } catch (Exception e) {
-            System.err.println("Critical error during profile loading!");
+            System.err.println("Critical error while loading the profile!");
             e.printStackTrace();
         }
     }
 
     /**
-     * Gathers the live player data from RAM and overwrites the existing XML file.
-     * Keeps stats and inventory completely synced.
+     * Takes the current player data and overwrites the XML file.
+     * This is used to save the game progress.
      */
     public void updatePlayerChanges() {
         if (this.currentPlayer == null) {
-            System.err.println("[Save] Error: No active player profile loaded to save changes!");
+            System.err.println("[Save] Error: No active player in RAM to save!");
             return;
         }
 
         String playerId = this.currentPlayer.getId();
 
         try {
-            File file = Paths.get(PLAYER_PROFILES_FOLDER_PATH, playerId + ".xml").toFile();
+            File file = ProfileSerializer.getProfileFilePath(playerId);
+            Document document = ProfileSerializer.createNewDocument();
 
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-            Document document = factory.newDocumentBuilder().newDocument();
-
-            // 1. CREATE ROOT
+            // Create the main structural root for the save file
             Element root = document.createElement("player");
             root.setAttribute("id", playerId);
             document.appendChild(root);
 
-            // 2. LIVE STATS
-            Element health = document.createElement("health");
-            health.appendChild(document.createTextNode(String.valueOf(this.currentPlayer.getHealth())));
-            root.appendChild(health);
+            // Get live values from the Player object in RAM and write them into the XML tags
+            root.appendChild(ProfileSerializer.createTextElement(document, "health", String.valueOf(currentPlayer.getHealth())));
+            root.appendChild(ProfileSerializer.createTextElement(document, "hunger", String.valueOf(currentPlayer.getHunger())));
+            root.appendChild(ProfileSerializer.createTextElement(document, "thirst", String.valueOf(currentPlayer.getThirst())));
+            root.appendChild(ProfileSerializer.createTextElement(document, "chips", String.valueOf(currentPlayer.getChips())));
+            root.appendChild(ProfileSerializer.buildInventoryElement(document, currentPlayer.getInventory()));
 
-            // 3. LIVE HUNGER
-            Element hunger = document.createElement("hunger");
-            hunger.appendChild(document.createTextNode(String.valueOf(this.currentPlayer.getHunger())));
-            root.appendChild(hunger);
-
-            // 4. LIVE THIRST
-            Element thirst = document.createElement("thirst");
-            thirst.appendChild(document.createTextNode(String.valueOf(this.currentPlayer.getThirst())));
-            root.appendChild(thirst);
-
-            // 5. LIVE CHIPS
-            Element chips = document.createElement("chips");
-            chips.appendChild(document.createTextNode(String.valueOf(this.currentPlayer.getChips())));
-            root.appendChild(chips);
-
-            // 6. LIVE INVENTORY
-            Element inventoryElement = document.createElement("inventory");
-            Inventory liveInventory = this.currentPlayer.getInventory();
-
-            GenericObject<?>[] currentSlots = liveInventory.getSlotsSnapshot();
-
-            // Save the item slots dynamically using the snapshot array
-            for (int i = 0; i < INVENTORY_SLOTS; i++) {
-                Element slot = document.createElement("slot");
-                slot.setAttribute("index", String.valueOf(i));
-
-                GenericObject<?> obj = (i < currentSlots.length) ? currentSlots[i] : null;
-
-                slot.setAttribute("item_name", obj != null ? obj.getName() : "");
-                inventoryElement.appendChild(slot);
-            }
-
-            // Save the equipped lucky charm slot dynamically using your real getter name
-            Element equippedLucky = document.createElement("equipped_lucky");
-            LuckyObject charm = liveInventory.getEquippedLuckyObject();
-            equippedLucky.setAttribute("item_name", charm != null ? charm.getName() : "");
-            inventoryElement.appendChild(equippedLucky);
-
-            root.appendChild(inventoryElement);
-
-            // 7. WRITE DOM STRUCTURE BACK TO VISUAL XML
-            TransformerFactory transformerFactory = TransformerFactory.newInstance();
-            Transformer transformer = transformerFactory.newTransformer();
-
-            transformer.setOutputProperty(javax.xml.transform.OutputKeys.INDENT, "yes");
-            transformer.setOutputProperty("{https://xml.apache.org/xslt}indent-amount", "4");
-
-            DOMSource source = new DOMSource(document);
-            StreamResult result = new StreamResult(file);
-            transformer.transform(source, result);
-
-            System.out.println("[Save] Profile changes for \"" + playerId + "\" saved successfully.");
+            // Permanently save the updated file to the disk
+            ProfileSerializer.writeDocument(document, file);
+            System.out.println("[Save] Progress for \"" + currentPlayer.getId() + "\" saved to disk.");
 
         } catch (Exception e) {
-            System.err.println("[Save] Critical error while saving data for player: " + playerId);
+            System.err.println("[Save] Critical error while saving progress!");
             e.printStackTrace();
         }
     }
 
     /**
-     * Forces the saving of current data and unloads the player from RAM.
-     * Call this when the user logs out or returns to the main menu to prevent
-     * stale states during the next game session.
+     * Saves current progress and unloads the player from RAM.
+     * Use this when logging out or returning to the main menu.
      */
     public void clearCurrentProfile() {
         if (this.currentPlayer != null) {
             updatePlayerChanges();
-            System.out.println("[Manager] Profile for '" + this.currentPlayer.getId() + "' saved and cleared from RAM.");
+            System.out.println("[Manager] Profile for '" + this.currentPlayer.getId() + "' cleared from RAM.");
             this.currentPlayer = null;
         }
     }
 
+    /**
+     * Returns the Player currently active in the game session.
+     */
     public Player getCurrentPlayer() {
         return this.currentPlayer;
     }
