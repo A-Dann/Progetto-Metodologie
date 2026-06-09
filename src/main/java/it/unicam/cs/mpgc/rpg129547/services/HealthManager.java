@@ -7,8 +7,25 @@ import static it.unicam.cs.mpgc.rpg129547.config.GameConfig.*;
  * This class handles updating the health of any entity.
  * It applies potential side effects if the limits set by the game rules are exceeded.
  */
-public class HealthManager extends CoreManager
+public class HealthManager
 {
+
+    /**
+     * Safely sets an entity's health, validating it and checking for death states.
+     * @param entity The entity whose health is being set.
+     * @param value The health value to apply.
+     */
+    public static void setHealth(Health entity, int value) {
+        if (CoreManager.isOverMax(value, MAX_STAT)) {
+            applyMaxHealth(entity);
+        } else if (isDead(entity, value)) {
+            entity.setHealth(MIN_STAT);
+            // TODO: Implement death logic here (e.g., game over if save file is corrupted at 0 HP)
+        } else {
+            entity.setHealth(value);
+        }
+    }
+
     /**
      * Increases an entity's health, ensuring it does not exceed the maximum allowed value.
      * @param entity The entity receiving the health boost.
@@ -17,7 +34,7 @@ public class HealthManager extends CoreManager
     public static void increaseHealth(Health entity, int value) {
         int newHealth = entity.getHealth() + value;
 
-        if (isOverMax(newHealth, MAX_STAT))
+        if (CoreManager.isOverMax(newHealth, MAX_STAT))
         {
             applyMaxHealth(entity);
         } else
@@ -49,6 +66,6 @@ public class HealthManager extends CoreManager
     }
 
     private static boolean isDead(Health entity, int health) {
-        return isUnderMin(health, MIN_STAT);
+        return CoreManager.isUnderMin(health, MIN_STAT);
     }
 }

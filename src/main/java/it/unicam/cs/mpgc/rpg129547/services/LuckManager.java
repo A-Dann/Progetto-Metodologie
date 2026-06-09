@@ -9,7 +9,7 @@ import java.util.Random;
  * Evaluates whether a player possesses a lucky charm in their inventory
  * and randomly determines the quality of the luck's influence.
  */
-public class LuckManager extends CoreManager{
+public class LuckManager {
     private static final Random random = new Random();
 
     /**

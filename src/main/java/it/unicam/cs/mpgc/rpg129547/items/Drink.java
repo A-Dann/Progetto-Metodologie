@@ -2,7 +2,7 @@ package it.unicam.cs.mpgc.rpg129547.items;
 
 import it.unicam.cs.mpgc.rpg129547.coreItems.DrinkableObject;
 
-public class Drinks extends DrinkableObject
+public class Drink extends DrinkableObject
 {
 
     /**
@@ -11,7 +11,7 @@ public class Drinks extends DrinkableObject
      * @param price The price of the Drink.
      * @param thirstPoints The numerical value for hunger restoration.
      */
-    public Drinks(String name, String description, int price,int thirstPoints) {
+    public Drink(String name, String description, int price, int thirstPoints) {
         super(name, description, price, thirstPoints);
     }
 }

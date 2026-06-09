@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<items_database>
+
+    <!-- The BAR -->
+    <shop id="bar">
+        <foods>
+            <item name="Chips"          price="5"   value="15"  description="Salty enough to give a horse a heart attack. I can already feel the layer of grease coating my fingers before I even touch them." />
+            <item name="Sandwich"       price="12"  value="35"  description="The gray crust is peeling off. Pretty sure this thing was here before I was born." />
+            <item name="Pizza"          price="20"  value="60"  description="Tastes like cardboard and cheap grease. Perfect fuel to keep me losing money for another four hours." />
+            <item name="Caviar"         price="150" value="100" description="Only a pompous asshole with a lucky streak would buy this overpriced shit." />
+        </foods>
+
+        <drinks>
+            <item name="Water"          price="2"   value="25"  description="Plain water. The only clean thing in this entire godforsaken building." />
+            <item name="Coffee"         price="4"   value="10"  description="It smells like burnt battery acid but it will surely keeps my eyes open." />
+            <item name="Coke"           price="6"   value="30"  description="Pure liquid sugar and chemicals. My teeth are rotting just looking at it, but my brain needs the rush." />
+            <item name="Drink"          price="15"  value="50"  description="Smells like industrial alcohol and broken dreams. One sip of this toxic waste and I'll probably forget my own name." />
+        </drinks>
+
+        <medicines>
+            <item name="Bandaids"       price="8"   value="10"  description="A cheap strip of plastic. Good enough to help with some minor issues." />
+            <item name="Medkit"         price="45"  value="50"  description="Looks like it has been stolen from an ambulance, most likely. It's got stitches and heavy painkillers. Could turn useful." />
+        </medicines>
+
+        <luckycharms>
+            <item name="GreasyReceipt"  price="80"  value="5"   description="A crumpled receipt, I don't even know what it's impregnated with." />
+        </luckycharms>
+    </shop>
+
+    <!-- The SHADY GUY -->
+    <shop id="shady_guy">
+        <foods>
+            <item name="Mold"           price="2"   value="5"   description="Jesus Christ, seems alive. Eating this is a one-way ticket to explosive diarrhea, but hunger is a bitch." />
+            <item name="Boogers"        price="1"   value="2"   description="Dried crusty human waste. If anyone catches me eating this, I'll never show my face in public again." />
+            <item name="Hard Smegma"    price="4"   value="12"  description="Hard to chew, harder to swallow." />
+        </foods>
+
+        <drinks>
+            <item name="Jar of Sweat"   price="3"   value="10"  description="A jar of literal human sweat, where tf did he even got this from?!" />
+            <item name="Petroleum"      price="2"   value="15"  description="A glass of literal petroleum. This shit is guaranteed to burn the lining right off my stomach, hope it doesn't solidify in my throat." />
+            <item name="Wet Smegma"     price="5"   value="8"   description="Looks like liquefied rot. Slurping this warm slime is going to make me question every single life choice that brought me into this place." />
+        </drinks>
+
+        <medicines>
+            <item name="Pills"          price="30"  value="40"  description="No branding, no labels, just sketchy pills that look like they were pressed in a dirty bathtub. If my heart doesn't stop, they might actually work." />
+            <item name="Smegma"         price="6"   value="15"  description="A tub of foul, yellow paste. Spreading this putrid garbage on my skin feels like a biohazard, but it's cheaper than a real doctor." />
+        </medicines>
+
+        <luckycharms>
+            <item name="HumanFoot"      price="120" value="15"  description="A literal mummified human foot. It's black, leathery, and smells like a morgue. But hey, anything for that blackjack win." />
+        </luckycharms>
+    </shop>
+
+</items_database>

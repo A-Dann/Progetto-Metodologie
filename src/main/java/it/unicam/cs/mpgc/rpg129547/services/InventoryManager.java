@@ -8,7 +8,7 @@ import it.unicam.cs.mpgc.rpg129547.models.Player;
  * This class handles the player's inventory.
  * Adds and removes Objects.
  */
-public class InventoryManager extends CoreManager
+public class InventoryManager
 {
     /* --- SLOTS MANAGEMENT --- */
 
@@ -18,7 +18,7 @@ public class InventoryManager extends CoreManager
      * @param object The object to add.
      * @return true if added successfully, false if no slots are available, the object is null or a lucky object.
      */
-    public boolean addObjectToSlot(Player player, GenericObject<?> object) {
+    public static boolean addObjectToSlot(Player player, GenericObject<?> object) {
         return player.getInventory().addToFirstFreeSlot(object);
     }
 
@@ -39,7 +39,7 @@ public class InventoryManager extends CoreManager
      * Attempts to equip a lucky charm to the player's dedicated slot.
      * @param player The player equipping the charm.
      * @param luckyObject The charm to equip.
-     * @return true if successfully equipped, false if the slot was already occupied.
+     * @return true if successfully equipped, false if the slot was already occupied or the object wasn't a lucky charm.
      */
     public static boolean addLuckCharm(Player player, LuckyObject luckyObject) {
         return player.getInventory().addLuckCharm(luckyObject);

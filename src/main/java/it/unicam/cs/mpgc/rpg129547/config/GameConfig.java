@@ -1,3 +1,4 @@
+
 package it.unicam.cs.mpgc.rpg129547.config;
 
 /**
@@ -7,6 +8,16 @@ package it.unicam.cs.mpgc.rpg129547.config;
 public final class GameConfig
 {
     private GameConfig() {} // Prevent instantiation
+
+    // ============================================================
+    // FOLDER PATHS
+    // ============================================================
+
+    public static final String PLAYER_PROFILES_FOLDER_PATH =
+            java.nio.file.Paths.get("saves", "player_profiles").toString();
+
+    public static final String ITEMS_DATABASE_PATH =
+            java.nio.file.Paths.get("src", "main", "resources", "items_database.xml").toString();
 
     // ============================================================
     // INVENTORY CONFIGURATIONS
@@ -33,4 +44,11 @@ public final class GameConfig
     public static final int OVERDRINKING_DAMAGE = 15;
     public static final int STARVATION_DAMAGE = 40;
     public static final int DEHYDRATION_DAMAGE = 50;
+
+    // ============================================================
+    // CHIPS MIN AND MAX VALUES
+    // ============================================================
+
+    public static final int MIN_CHIPS = 0;
+    public static final int MAX_CHIPS = 10000000;
 }

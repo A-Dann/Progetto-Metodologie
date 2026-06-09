@@ -7,8 +7,38 @@ import static it.unicam.cs.mpgc.rpg129547.config.GameConfig.*;
  * This class handles updating player survival statistics (Hunger and Thirst).
  * It applies potential side effects if the limits set by the game rules are exceeded.
  */
-public class SurvivalManager extends CoreManager
+public class SurvivalManager
 {
+    /**
+     * Safely sets an entity's hunger level, enforcing game boundaries.
+     * @param entity The entity whose hunger is being set.
+     * @param value The hunger value to apply.
+     */
+    public static void setHunger(Survival entity, int value) {
+        if (CoreManager.isOverMax(value, MAX_STAT)) {
+            entity.setHunger(MAX_STAT);
+        } else if (CoreManager.isUnderMin(value, MIN_STAT)) {
+            entity.setHunger(MIN_STAT);
+        } else {
+            entity.setHunger(value);
+        }
+    }
+
+    /**
+     * Safely sets an entity's thirst level, enforcing game boundaries.
+     * @param entity The entity whose thirst is being set.
+     * @param value The thirst value to apply.
+     */
+    public static void setThirst(Survival entity, int value) {
+        if (CoreManager.isOverMax(value, MAX_STAT)) {
+            entity.setThirst(MAX_STAT);
+        } else if (CoreManager.isUnderMin(value, MIN_STAT)) {
+            entity.setThirst(MIN_STAT);
+        } else {
+            entity.setThirst(value);
+        }
+    }
+
     /**
      * Increases an entity's satiety. If the maximum tolerance is exceeded,
      * sets the value to the maximum and the entity takes indigestion damage.
@@ -84,19 +114,19 @@ public class SurvivalManager extends CoreManager
      * ---------------------------------------------------------------------------------- */
 
     private static boolean exceedsMaxHunger(Survival entity, int hunger) {
-        return isOverMax(hunger, MAX_TOLERANCE);
+        return CoreManager.isOverMax(hunger, MAX_TOLERANCE);
     }
 
     private static boolean isStarving(Survival entity, int hunger) {
-        return isUnderMin(hunger, MIN_STAT);
+        return CoreManager.isUnderMin(hunger, MIN_STAT);
     }
 
     private static boolean exceedsMaxThirst(Survival entity, int thirst) {
-        return isOverMax(thirst, MAX_TOLERANCE);
+        return CoreManager.isOverMax(thirst, MAX_TOLERANCE);
     }
 
     private static boolean isDehydrated(Survival entity, int thirst) {
-        return isUnderMin(thirst, MIN_STAT);
+        return CoreManager.isUnderMin(thirst, MIN_STAT);
     }
 
 

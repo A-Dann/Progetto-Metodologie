@@ -1,18 +1,31 @@
 package it.unicam.cs.mpgc.rpg129547.services;
 
 import it.unicam.cs.mpgc.rpg129547.models.Player;
+import static it.unicam.cs.mpgc.rpg129547.config.GameConfig.*;
 
 /**
  * Handles currency (Chips) and luck modifications.
  */
-public class GamblingManager extends CoreManager
+public class GamblingManager
 {
-    private static final int MIN_CHIPS = 0;
-    private static final int MAX_CHIPS = 10000000;
-
     /* ---------------------------------------------------------
      * CHIPS LOGIC
      * --------------------------------------------------------- */
+
+    /**
+     * Safely sets the player's chips, enforcing game boundaries.
+     * @param player The player whose chips are being set.
+     * @param amount The chips amount to apply.
+     */
+    public static void setChips(Player player, int amount) {
+        if (exceedsMaxChips(amount)) {
+            player.setChips(MAX_CHIPS);
+        } else if (notEnoughMoney(amount)) {
+            player.setChips(MIN_CHIPS);
+        } else {
+            player.setChips(amount);
+        }
+    }
 
     /**
      * Adds the specified positive amount of chips to the entity.
@@ -46,25 +59,19 @@ public class GamblingManager extends CoreManager
      * @return true if the chips were successfully removed, false otherwise.
      */
     public static boolean removeChips(Player player, int amount) {
-        if (player == null || amount <= 0) {
+        if (player == null || amount <= 0 || player.getChips() < amount) {
             return false;
         }
 
-        int newAmount = player.getChips() - amount;
-
-        if (notEnoughMoney(newAmount)) {
-            return false;
-        }
-
-        player.setChips(newAmount);
+        player.setChips(player.getChips() - amount);
         return true;
     }
 
     private static boolean exceedsMaxChips(int amount) {
-        return isOverMax(amount, MAX_CHIPS);
+        return CoreManager.isOverMax(amount, MAX_CHIPS);
     }
 
     public static boolean notEnoughMoney(int amount) {
-        return isUnderMin(amount, MIN_CHIPS);
+        return CoreManager.isUnderMin(amount, MIN_CHIPS);
     }
 }
