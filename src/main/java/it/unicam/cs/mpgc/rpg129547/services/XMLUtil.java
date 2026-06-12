@@ -6,6 +6,7 @@ import it.unicam.cs.mpgc.rpg129547.coreItems.LuckyObject;
 import it.unicam.cs.mpgc.rpg129547.models.Inventory;
 
 import java.io.File;
+import java.io.InputStream;
 import java.nio.file.Paths;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -20,10 +21,11 @@ import javax.xml.transform.stream.StreamResult;
  * Utility class responsible for low-level XML serialization and DOM parsing
  * of player profile files.
  */
-public final class ProfileSerializer {
+public final class XMLUtil
+{
 
     // Suppress default constructor for noninstantiability
-    private ProfileSerializer() {
+    private XMLUtil() {
         throw new UnsupportedOperationException("This is a utility class and cannot be instantiated");
     }
 
@@ -50,6 +52,14 @@ public final class ProfileSerializer {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         DocumentBuilder builder = factory.newDocumentBuilder();
         Document document = builder.parse(file);
+        document.getDocumentElement().normalize();
+        return document;
+    }
+
+    public static Document readDocument(InputStream inputStream) throws Exception {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        DocumentBuilder builder = factory.newDocumentBuilder();
+        Document document = builder.parse(inputStream);
         document.getDocumentElement().normalize();
         return document;
     }

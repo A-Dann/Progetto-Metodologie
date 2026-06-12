@@ -2,7 +2,7 @@
 <items_database>
 
     <!-- The BAR -->
-    <shop id="bar">
+    <shop name="bar">
         <foods>
             <item name="Chips"          price="5"   value="15"  description="Salty enough to give a horse a heart attack. I can already feel the layer of grease coating my fingers before I even touch them." />
             <item name="Sandwich"       price="12"  value="35"  description="The gray crust is peeling off. Pretty sure this thing was here before I was born." />
@@ -28,7 +28,7 @@
     </shop>
 
     <!-- The SHADY GUY -->
-    <shop id="shady_guy">
+    <shop name="shady_guy">
         <foods>
             <item name="Mold"           price="2"   value="5"   description="Jesus Christ, seems alive. Eating this is a one-way ticket to explosive diarrhea, but hunger is a bitch." />
             <item name="Boogers"        price="1"   value="2"   description="Dried crusty human waste. If anyone catches me eating this, I'll never show my face in public again." />

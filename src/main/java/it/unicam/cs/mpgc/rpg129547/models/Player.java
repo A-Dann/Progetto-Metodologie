@@ -16,6 +16,11 @@ public class Player extends Entity implements IPlayer
     private int chips;
     private int luck;
 
+    /**
+     * Constructs a new Player instance with specialized survival stats and inventory.
+     * @param id The unique name profile of the player character.
+     * @param inventory The player's inventory (instantiates a fresh one if null is passed).
+     */
     public Player(String id, Inventory inventory) {
         super(id, STARTING_HEALTH);
         this.hunger = STARTING_HUNGER;
@@ -28,7 +33,6 @@ public class Player extends Entity implements IPlayer
 
     /* ---------------------------------------------------------------------------------
      * GETTER METHODS
-     * These methods provide read access to the player's parameters.
      * ---------------------------------------------------------------------------------- */
 
     public int getHunger() {

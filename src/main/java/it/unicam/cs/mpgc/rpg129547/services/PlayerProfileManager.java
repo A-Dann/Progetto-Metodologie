@@ -36,7 +36,7 @@ public class PlayerProfileManager
      */
     public void createNewProfile(String playerId) {
         try {
-            File file = ProfileSerializer.getProfileFilePath(playerId);
+            File file = XMLUtil.getProfileFilePath(playerId);
 
             if (file.exists()) {
                 System.out.println("Profile already exists! Starting loading process...");
@@ -45,7 +45,7 @@ public class PlayerProfileManager
             }
 
             // Create an empty XML file using Profile Serializer
-            Document document = ProfileSerializer.createNewDocument();
+            Document document = XMLUtil.createNewDocument();
 
             // Create the main tag: <player id="player_name">
             Element root = document.createElement("player");
@@ -53,14 +53,14 @@ public class PlayerProfileManager
             document.appendChild(root);
 
             // Fill the file with default starting stats from GameConfig
-            root.appendChild(ProfileSerializer.createTextElement(document, "health", String.valueOf(STARTING_HEALTH)));
-            root.appendChild(ProfileSerializer.createTextElement(document, "hunger", String.valueOf(STARTING_HUNGER)));
-            root.appendChild(ProfileSerializer.createTextElement(document, "thirst", String.valueOf(STARTING_THIRST)));
-            root.appendChild(ProfileSerializer.createTextElement(document, "chips", String.valueOf(STARTING_CHIPS)));
-            root.appendChild(ProfileSerializer.buildInventoryElement(document, new Inventory()));
+            root.appendChild(XMLUtil.createTextElement(document, "health", String.valueOf(STARTING_HEALTH)));
+            root.appendChild(XMLUtil.createTextElement(document, "hunger", String.valueOf(STARTING_HUNGER)));
+            root.appendChild(XMLUtil.createTextElement(document, "thirst", String.valueOf(STARTING_THIRST)));
+            root.appendChild(XMLUtil.createTextElement(document, "chips", String.valueOf(STARTING_CHIPS)));
+            root.appendChild(XMLUtil.buildInventoryElement(document, new Inventory()));
 
             // Tell the Serializer to save everything into the XML file
-            ProfileSerializer.writeDocument(document, file);
+            XMLUtil.writeDocument(document, file);
             System.out.println("New XML profile successfully created for: " + playerId);
 
             // Loads the newly created player
@@ -77,7 +77,7 @@ public class PlayerProfileManager
      */
     public void loadPlayerProfile(String playerId) {
         try {
-            File file = ProfileSerializer.getProfileFilePath(playerId);
+            File file = XMLUtil.getProfileFilePath(playerId);
 
             if (!file.exists()) {
                 System.err.println("[Load] Error: The file for '" + playerId + "' does not exist!");
@@ -85,7 +85,7 @@ public class PlayerProfileManager
             }
 
             // Read the XML file and get the root tag
-            Document document = ProfileSerializer.readDocument(file);
+            Document document = XMLUtil.readDocument(file);
             Element root = document.getDocumentElement();
 
             // Initialize the player session with an empty inventory
@@ -164,8 +164,8 @@ public class PlayerProfileManager
         String playerId = this.currentPlayer.getId();
 
         try {
-            File file = ProfileSerializer.getProfileFilePath(playerId);
-            Document document = ProfileSerializer.createNewDocument();
+            File file = XMLUtil.getProfileFilePath(playerId);
+            Document document = XMLUtil.createNewDocument();
 
             // Create the main structural root for the save file
             Element root = document.createElement("player");
@@ -173,14 +173,14 @@ public class PlayerProfileManager
             document.appendChild(root);
 
             // Get live values from the Player object in RAM and write them into the XML tags
-            root.appendChild(ProfileSerializer.createTextElement(document, "health", String.valueOf(currentPlayer.getHealth())));
-            root.appendChild(ProfileSerializer.createTextElement(document, "hunger", String.valueOf(currentPlayer.getHunger())));
-            root.appendChild(ProfileSerializer.createTextElement(document, "thirst", String.valueOf(currentPlayer.getThirst())));
-            root.appendChild(ProfileSerializer.createTextElement(document, "chips", String.valueOf(currentPlayer.getChips())));
-            root.appendChild(ProfileSerializer.buildInventoryElement(document, currentPlayer.getInventory()));
+            root.appendChild(XMLUtil.createTextElement(document, "health", String.valueOf(currentPlayer.getHealth())));
+            root.appendChild(XMLUtil.createTextElement(document, "hunger", String.valueOf(currentPlayer.getHunger())));
+            root.appendChild(XMLUtil.createTextElement(document, "thirst", String.valueOf(currentPlayer.getThirst())));
+            root.appendChild(XMLUtil.createTextElement(document, "chips", String.valueOf(currentPlayer.getChips())));
+            root.appendChild(XMLUtil.buildInventoryElement(document, currentPlayer.getInventory()));
 
             // Permanently save the updated file to the disk
-            ProfileSerializer.writeDocument(document, file);
+            XMLUtil.writeDocument(document, file);
             System.out.println("[Save] Progress for \"" + currentPlayer.getId() + "\" saved to disk.");
 
         } catch (Exception e) {
