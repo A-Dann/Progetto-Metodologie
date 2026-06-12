@@ -56,7 +56,7 @@ public class SlotMachine extends SingleBetCasinoGame {
     private static final int REEL_3_BOOST = 46; // Base boost to match Reel 1 & Reel 2
 
     private final Random random = new Random();
-    private final SlotTier tier;
+    private final Tier tier;
     private final Paytable<SpinResult> paytable;
     private final CasinoLuckEngine luckEngine; // Injected Engine
 
@@ -69,7 +69,7 @@ public class SlotMachine extends SingleBetCasinoGame {
      * Constructor initializing the Slot Machine with its dynamic tier configuration,
      * its dedicated external paytable, and the centralized luck engine.
      */
-    public SlotMachine(SlotTier tier, Paytable<SpinResult> paytable, CasinoLuckEngine luckEngine) {
+    public SlotMachine(Tier tier, Paytable<SpinResult> paytable, CasinoLuckEngine luckEngine) {
         // Aligned with the new 4-parameter constructor of SingleBetCasinoGame
         super(
                 tier.name() + " Slot Machine",

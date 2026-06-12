@@ -20,7 +20,7 @@ public class Roulette extends MultiBetCasinoGame {
     // ====================================================================================
 
     private final Random random = new Random();
-    private final SlotTier tier;
+    private final Tier tier;
     private final RoulettePaytable paytable;
     private final CasinoLuckEngine luckEngine; // Injected Engine
     
@@ -35,7 +35,7 @@ public class Roulette extends MultiBetCasinoGame {
      * @param paytable   the external paytable containing the game rules and multipliers.
      * @param luckEngine the centralized engine managing casino luck configurations.
      */
-    public Roulette(SlotTier tier, RoulettePaytable paytable, CasinoLuckEngine luckEngine) {
+    public Roulette(Tier tier, RoulettePaytable paytable, CasinoLuckEngine luckEngine) {
         super(
                 tier.name() + " Roulette",
                 tier.getMinBet(),
@@ -56,26 +56,40 @@ public class Roulette extends MultiBetCasinoGame {
      * If the new total exceeds the maximum table limit allowed, the bet is clamped to the limit.
      *
      * @param rawBetData the raw data of the bet.
-     * @param chips      the amount of chips of this bet.
+     * @param chipsBet      the amount of chips of this bet.
      * @return the exact amount of chips successfully registered and accepted on the board (0 if rejected).
      */
     @Override
-    protected int registerBetOnBoard(Object rawBetData, int chips) {
-        // Wrap the data in the official RouletteBetOption
+    protected int registerBetOnBoard(Object rawBetData, int chipsBet) {
+        // 1. Wrap the data in the official RouletteBetOption
         RouletteBetOption currentBetOption = wrapBetOption(rawBetData);
 
         // Reject the bet if it couldn't bet wrapped (raw data was wrong)
         if(currentBetOption == null)
             return 0;
 
-        // Look if the BetOption is already among the active bets, if not create and add it.
+        // 2. Check if this specific bet option already exists on the board
         Bet<RouletteBetOption> matchingBet = searchBet(currentBetOption);
-        if (matchingBet == null) {
-            matchingBet = createActiveBet(currentBetOption);
+        int chipsAlreadyBet = (matchingBet != null) ? matchingBet.getChipsPlaced() : 0;
+
+        // 3. Calculate how many chips can actually be accepted based on Tier limits
+        int acceptedChips = chipsBet;
+        if (chipsAlreadyBet + chipsBet > getMaxTierBet()) {
+            acceptedChips = getMaxTierBet() - chipsAlreadyBet;
         }
 
-        int acceptedChips = calculateAcceptedChips(matchingBet, chips);
-        applyChipsToBet(matchingBet, acceptedChips);
+        // 4. If table limit for this option is already reached (or chips <= 0), reject the bet
+        if (acceptedChips <= 0) {
+            return 0;
+        }
+
+        // 5. Register or update the bet on the board
+        if (matchingBet == null) {
+            matchingBet = createActiveBet(currentBetOption, acceptedChips);
+        }else
+        {
+            applyChipsToBet(matchingBet, acceptedChips);
+        }
 
         return acceptedChips;
     }
@@ -126,8 +140,8 @@ public class Roulette extends MultiBetCasinoGame {
     /**
      * Creates and returns a new empty bet.
      */
-    private Bet<RouletteBetOption> createActiveBet(RouletteBetOption betOption) {
-        Bet<RouletteBetOption> newBet = new Bet<>(betOption, 0);
+    private Bet<RouletteBetOption> createActiveBet(RouletteBetOption betOption, int chips) {
+        Bet<RouletteBetOption> newBet = new Bet<>(betOption, chips);
         this.activeBets.add(newBet);
         return newBet;
     }
@@ -144,8 +158,8 @@ public class Roulette extends MultiBetCasinoGame {
         int currentChips = oldBetChips + chips;
 
         // If the current total of chips surpasses the limit, clamp it and calculate the accepted amount of chips
-        if (currentChips > getMaxBet()) {
-            return getMaxBet() - oldBetChips;
+        if (currentChips > getMaxTierBet()) {
+            return getMaxTierBet() - oldBetChips;
         }
 
         // If it doesn't exceed the limit, we accept all the chips
@@ -202,7 +216,7 @@ public class Roulette extends MultiBetCasinoGame {
             RouletteBetOption betType = bet.getGameType();
 
             // Payout and win evaluation is entirely delegated to the Paytable
-            boolean isWin = paytable.evaluateBet(bet, winningNumber);
+            boolean isWin = (paytable != null) && paytable.evaluateBet(bet, winningNumber);
 
             String betDetails = (betType.type() == RouletteBetOption.BetType.SINGLE_NUMBER)
                     ? "Single Number #" + betType.chosenNumber()
@@ -236,6 +250,7 @@ public class Roulette extends MultiBetCasinoGame {
      * @return the updated total payout.
      */
     private int addPayoutToTotal(Bet<RouletteBetOption> bet, int totalPayout) {
+        if (paytable == null) return totalPayout;
         int multiplier = paytable.getMultiplier(bet);
         int winAmount = bet.getChipsPlaced() * multiplier;
         return totalPayout + winAmount;
@@ -260,6 +275,11 @@ public class Roulette extends MultiBetCasinoGame {
 
         // If there are no active bets on the table, perform a 100% fair spin
         if (activeBets.isEmpty()) {
+            return numbers[random.nextInt(numbers.length)];
+        }
+
+        // Safety check, if something didn't load spins normally
+        if (paytable == null || luckEngine == null) {
             return numbers[random.nextInt(numbers.length)];
         }
 

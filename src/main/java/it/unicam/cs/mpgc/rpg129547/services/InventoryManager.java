@@ -10,7 +10,9 @@ import it.unicam.cs.mpgc.rpg129547.models.Player;
  */
 public class InventoryManager
 {
-    /* --- SLOTS MANAGEMENT --- */
+    // =================================================================================
+    // SLOTS MANAGEMENT
+    // =================================================================================
 
     /**
      * Adds an object to the first available inventory slot.
@@ -18,7 +20,7 @@ public class InventoryManager
      * @param object The object to add.
      * @return true if added successfully, false if no slots are available, the object is null or a lucky object.
      */
-    public static boolean addObjectToSlot(Player player, GenericObject<?> object) {
+    public static boolean addObjectToSlot(Player player, GenericObject object) {
         return player.getInventory().addToFirstFreeSlot(object);
     }
 
@@ -33,7 +35,9 @@ public class InventoryManager
     }
 
 
-    /* --- LUCKY OBJECT MANAGEMENT --- */
+    // =================================================================================
+    // LUCKY OBJECT MANAGEMENT
+    // =================================================================================
 
     /**
      * Attempts to equip a lucky charm to the player's dedicated slot.

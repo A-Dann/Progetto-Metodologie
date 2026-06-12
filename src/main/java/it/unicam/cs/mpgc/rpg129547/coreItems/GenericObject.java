@@ -7,11 +7,9 @@ import java.util.Objects;
 
 /**
  * Base class for all in-game objects.
- * Uses Generics to ensure each object it's managed by its respective Manager.
- * @param <GenericManager>> The specific type of Manager that operates the effects of the object.
- */
-public abstract class GenericObject<GenericManager extends CoreManager>
-{
+ * Defines the common structural properties and execution contracts for items
+ * */
+public abstract class GenericObject{
     protected final String name;
     protected final String description;
     protected final int price;
@@ -33,9 +31,8 @@ public abstract class GenericObject<GenericManager extends CoreManager>
     /**
      * Executes the object's primary function.
      * @param target The specific target of the object's effect.
-     * @param manager The specific manager assigned to handle this object's logic.
      */
-    public abstract void use(Player target, GenericManager manager);
+    public abstract void use(Player target);
 
     public String getName() {
         return name;

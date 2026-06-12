@@ -15,7 +15,7 @@ public class Bet<T> {
     /**
      * Creates a generic bet.
      *
-     * @param gameType      the specific option or area being bet on.
+     * @param gameType    the specific option or area being bet on.
      * @param chipsPlaced the amount of chips wagered (must be positive).
      * @throws IllegalArgumentException if chips are less than or equal to zero.
      */

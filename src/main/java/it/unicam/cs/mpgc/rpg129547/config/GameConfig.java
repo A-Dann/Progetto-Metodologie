@@ -16,8 +16,7 @@ public final class GameConfig
     public static final String PLAYER_PROFILES_FOLDER_PATH =
             java.nio.file.Paths.get("saves", "player_profiles").toString();
 
-    public static final String ITEMS_DATABASE_PATH =
-            java.nio.file.Paths.get("src", "main", "resources", "items_database.xml").toString();
+    public static final String ITEMS_DATABASE_PATH = "/items_database.xml";
 
     // ============================================================
     // INVENTORY CONFIGURATIONS

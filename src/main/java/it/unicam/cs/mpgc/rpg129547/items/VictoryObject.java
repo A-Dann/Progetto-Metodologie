@@ -8,7 +8,7 @@ import java.util.Objects;
 /**
  * L'oggetto che, una volta usato, attiva le condizioni di vittoria.
  */
-public class VictoryObject extends GenericObject<CoreManager>
+public class VictoryObject extends GenericObject
 {
     public VictoryObject(String nome, String descrizione, int price)
     {
@@ -16,10 +16,8 @@ public class VictoryObject extends GenericObject<CoreManager>
     }
 
     @Override
-    public void use(Player target, CoreManager manager) {
+    public void use(Player target) {
         Objects.requireNonNull(target, "Impossibile usare l'oggetto senza un giocatore");
-        Objects.requireNonNull(manager, "Impossibile usare l'oggetto senza un gestore");
-
         //implementare
     }
 }

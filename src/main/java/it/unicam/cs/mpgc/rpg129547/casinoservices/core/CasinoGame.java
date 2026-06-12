@@ -31,11 +31,11 @@ public abstract class CasinoGame
         return gameName;
     }
 
-    public int getMinBet() {
+    public int getMinTierBet() {
         return minBet;
     }
 
-    public int getMaxBet() {
+    public int getMaxTierBet() {
         return maxBet;
     }
 

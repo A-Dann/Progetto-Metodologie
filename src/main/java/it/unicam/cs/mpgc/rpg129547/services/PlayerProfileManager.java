@@ -99,7 +99,7 @@ public class PlayerProfileManager
                 String itemName = slot.getAttribute("item_name");
 
                 if (!itemName.isEmpty()) {
-                    GenericObject<?> item = ItemLoader.findObjectByName(itemName);
+                    GenericObject item = ItemLoader.findObjectByName(itemName);
                     if (item != null) {
                         InventoryManager.addObjectToSlot(currentPlayer, item);
                         System.out.println("[Load] Added '" + itemName + "' to inventory.");
@@ -117,7 +117,7 @@ public class PlayerProfileManager
                 String luckyCharmName = equippedLucky.getAttribute("item_name");
 
                 if (!luckyCharmName.isEmpty()) {
-                    GenericObject<?> foundCharm = ItemLoader.findObjectByName(luckyCharmName);
+                    GenericObject foundCharm = ItemLoader.findObjectByName(luckyCharmName);
                     if (foundCharm != null) {
                         InventoryManager.addLuckCharm(this.currentPlayer, (LuckyObject) foundCharm);
                         System.out.println("[Load] Equipped lucky charm '" + luckyCharmName + "'.");

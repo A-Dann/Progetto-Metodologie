@@ -5,15 +5,15 @@ import it.unicam.cs.mpgc.rpg129547.coreItems.GenericObject;
 import it.unicam.cs.mpgc.rpg129547.coreItems.LuckyObject;
 
 public class Inventory {
-    private final GenericObject<?>[] slots;
+    private final GenericObject[] slots;
     private LuckyObject equippedLuckyObject;
 
     public Inventory() {
-        this.slots = new GenericObject<?>[GameConfig.INVENTORY_SLOTS];
+        this.slots = new GenericObject[GameConfig.INVENTORY_SLOTS];
         this.equippedLuckyObject = null;
     }
 
-    public GenericObject<?>[] getSlotsSnapshot() {
+    public GenericObject[] getSlotsSnapshot() {
         return slots.clone();
     }
 
@@ -29,7 +29,7 @@ public class Inventory {
      * @param object The object to add. Must be Not Null and not a LuckyObject
      * @return true if the object was added, false if the inventory is full.
      */
-    public boolean addToFirstFreeSlot(GenericObject<?> object) {
+    public boolean addToFirstFreeSlot(GenericObject object) {
         if(object == null || object instanceof LuckyObject) {
             return false;
         }
@@ -56,9 +56,9 @@ public class Inventory {
         return -1;
     }
 
-    public boolean removeObject(int slot) {
-        if(!isSlotEmpty(slot)){
-            slots[slot] = null;
+    public boolean removeObject(int index) {
+        if(isValidIndex(index) && !isSlotEmpty(index)){
+            slots[index] = null;
             return true;
         }
         return false;

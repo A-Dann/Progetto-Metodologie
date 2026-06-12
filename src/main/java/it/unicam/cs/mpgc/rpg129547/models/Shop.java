@@ -12,7 +12,7 @@ import java.util.List;
  */
 public class Shop {
     private final String shopName;
-    private final List<GenericObject<?>> stock;
+    private final List<GenericObject> stock;
 
     /**
      * Constructs a new Shop and automatically fetches its items from the XML database.
@@ -29,7 +29,7 @@ public class Shop {
         return shopName;
     }
 
-    public void addItemToStock(GenericObject<?> item) {
+    public void addItemToStock(GenericObject item) {
         stock.add(item);
     }
 
@@ -38,14 +38,14 @@ public class Shop {
      * @param item The item instance to check.
      * @return True if the item is in stock, false otherwise.
      */
-    public boolean hasItem(GenericObject<?> item) {
+    public boolean hasItem(GenericObject item) {
         return stock.contains(item);
     }
 
     /**
      * @return A snapshot of the stock items.
      */
-    public List<GenericObject<?>> getShopSnapshot() {
+    public List<GenericObject> getShopSnapshot() {
         return List.copyOf(stock);
     }
 }

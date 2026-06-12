@@ -7,7 +7,7 @@ import it.unicam.cs.mpgc.rpg129547.services.LuckManager;
  * Special item that increases the player's luck.
  * Useful for improving the success rate during games.
  */
-public abstract class LuckyObject extends GenericObject<LuckManager>
+public abstract class LuckyObject extends GenericObject
 {
     private final int luckPoints;
 
@@ -26,7 +26,7 @@ public abstract class LuckyObject extends GenericObject<LuckManager>
     }
 
     @Override
-    public void use(Player target, LuckManager luckManager) {
+    public void use(Player target) {
         // TODO: Future implementation.
         // Currently, LuckyObjects are passive items equipped in the inventory
         // and do not have an active 'use' effect.

@@ -39,7 +39,7 @@ public abstract class MultiBetCasinoGame extends CasinoGame {
             GamblingManager.addChips(player, chipsNotAccepted);
         }
 
-        this.totalAccumulatedChipsOnTable += chips;
+        this.totalAccumulatedChipsOnTable += chipsAccepted;
         return true;
     }
 

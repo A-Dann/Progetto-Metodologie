@@ -2,7 +2,6 @@ package it.unicam.cs.mpgc.rpg129547.casinoservices.core;
 
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 import it.unicam.cs.mpgc.rpg129547.services.GamblingManager;
-import it.unicam.cs.mpgc.rpg129547.services.LuckManager;
 
 /**
  * Base class for games with single bets (Slots, etc).
@@ -19,7 +18,7 @@ public abstract class SingleBetCasinoGame extends CasinoGame {
     public SingleBetCasinoGame(String gameName, int minBet, int midBet, int maxBet) {
         super(gameName, minBet, maxBet);
         this.midBet = midBet;
-        this.currentSelectedBet = getMinBet();
+        this.currentSelectedBet = getMinTierBet();
     }
 
     public final int getMidBet() {
@@ -31,7 +30,7 @@ public abstract class SingleBetCasinoGame extends CasinoGame {
      * Saves the bet if it matches one of the betting options.
      */
     public final void setCurrentBet(int amount) {
-        if (amount == getMinBet() || amount == this.midBet || amount == getMaxBet()) {
+        if (amount == getMinTierBet() || amount == this.midBet || amount == getMaxTierBet()) {
             this.currentSelectedBet = amount;
         } else {
             System.out.println("[" + getGameName() + "] Selection Rejection: " + amount + " is not a valid tier.");

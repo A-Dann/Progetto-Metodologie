@@ -1,6 +1,7 @@
 package it.unicam.cs.mpgc.rpg129547.casinoservices.core;
 
-public enum SlotTier {
+public enum Tier
+{
     ROOKIE("Rookie", 10, "rookie_skin"),
     INTERMEDIATE("Intermediate", 100, "intermediate_skin"),
     PRO("Professional", 1000, "pro_skin"),
@@ -12,7 +13,7 @@ public enum SlotTier {
     private final int baseBet;
     private final String skinFolder;
 
-    SlotTier(String tierName, int baseBet, String skinFolder) {
+    Tier(String tierName, int baseBet, String skinFolder) {
         this.tierName = tierName;
         this.baseBet = baseBet;
         this.skinFolder = skinFolder;

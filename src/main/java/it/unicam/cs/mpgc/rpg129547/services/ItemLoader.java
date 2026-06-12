@@ -30,7 +30,7 @@ public class ItemLoader
                 return;
             }
 
-            // 1. // Calls XMLUtil to read the document
+            // 1. Calls XMLUtil to read the document
             Document document = XMLUtil.readDocument(inputStream);
             Element root = document.getDocumentElement();
 
@@ -49,7 +49,7 @@ public class ItemLoader
                         Element itemElement = (Element) items.item(j);
 
                         // 5. Instantiate the concrete object and add it directly to the shop's stock
-                        GenericObject<?> item = createItemFromElement(itemElement);
+                        GenericObject item = createItemFromElement(itemElement);
                         if (item != null) {
                             shop.addItemToStock(item);
                         }
@@ -68,7 +68,7 @@ public class ItemLoader
      * @param name The unique name of the item to find.
      * @return A subclass of GenericObject if found, or null if the item doesn't exist or is invalid.
      */
-    public static GenericObject<?> findObjectByName(String name) {
+    public static GenericObject findObjectByName(String name) {
         try (InputStream inputStream = ItemLoader.class.getResourceAsStream(ITEMS_DATABASE_PATH)) {
             if (inputStream == null) {
                 System.err.println("[Database] Error: items_database.xml not found in resources!");
@@ -99,7 +99,7 @@ public class ItemLoader
      * @param itemElement The XML element representing the item.
      * @return A subclass instance of GenericObject, or null if the category is unknown.
      */
-    private static GenericObject<?> createItemFromElement(Element itemElement) {
+    private static GenericObject createItemFromElement(Element itemElement) {
         int price = Integer.parseInt(itemElement.getAttribute("price"));
         int value = Integer.parseInt(itemElement.getAttribute("value"));
         String name = itemElement.getAttribute("name");

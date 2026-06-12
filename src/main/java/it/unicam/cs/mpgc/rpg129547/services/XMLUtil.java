@@ -95,13 +95,13 @@ public final class XMLUtil
      */
     public static Element buildInventoryElement(Document doc, Inventory inventory) {
         Element inventoryElement = doc.createElement("inventory");
-        GenericObject<?>[] currentSlots = inventory.getSlotsSnapshot();
+        GenericObject[] currentSlots = inventory.getSlotsSnapshot();
 
         // Map live slots or default to empty strings
         for (int i = 0; i < INVENTORY_SLOTS; i++) {
             Element slot = doc.createElement("slot");
             slot.setAttribute("index", String.valueOf(i));
-            GenericObject<?> obj = (i < currentSlots.length) ? currentSlots[i] : null;
+            GenericObject obj = (i < currentSlots.length) ? currentSlots[i] : null;
             slot.setAttribute("item_name", obj != null ? obj.getName() : "");
             inventoryElement.appendChild(slot);
         }
