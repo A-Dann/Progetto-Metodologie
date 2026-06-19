@@ -28,12 +28,12 @@ public class LuckManager {
      * @return the evaluated LuckOutcome for this game's round, NONE if the player is null or doesn't have any luckyObject.
      */
     public static LuckOutcome evaluateLuck(Player player) {
-        if (player == null || ! player.getInventory().hasLuckyObject()) {
+        if (player == null || ! InventoryManager.hasLuckyCharm(player)) {
             return LuckOutcome.NONE;
         }
 
         //Extracts the luckPoint of the LuckyObject inside the player's inventory.
-        int luckPoints = player.getInventory().getEquippedLuckyObject().getLuckPoints();
+        int luckPoints = player.getLuck();
 
         //returns the randomly chosen luckBoost that will be added to the game's round.
         return rollDice(luckPoints);
