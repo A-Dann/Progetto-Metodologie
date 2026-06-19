@@ -1,8 +1,4 @@
 package it.unicam.cs.mpgc.rpg129547.coreItems;
-
-import it.unicam.cs.mpgc.rpg129547.services.CoreManager;
-import it.unicam.cs.mpgc.rpg129547.models.Player;
-
 import java.util.Objects;
 
 /**
@@ -27,12 +23,6 @@ public abstract class GenericObject{
         }
         this.price = price;
     }
-
-    /**
-     * Executes the object's primary function.
-     * @param target The specific target of the object's effect.
-     */
-    public abstract void use(Player target);
 
     public String getName() {
         return name;

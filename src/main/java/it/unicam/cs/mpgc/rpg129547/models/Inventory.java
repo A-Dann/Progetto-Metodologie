@@ -2,12 +2,12 @@ package it.unicam.cs.mpgc.rpg129547.models;
 
 import it.unicam.cs.mpgc.rpg129547.config.GameConfig;
 import it.unicam.cs.mpgc.rpg129547.coreItems.GenericObject;
-import it.unicam.cs.mpgc.rpg129547.coreItems.LuckyObject;
+import it.unicam.cs.mpgc.rpg129547.items.LuckyCharm;
 
 public class Inventory
 {
     private final GenericObject[] slots;
-    private LuckyObject equippedLuckyObject;
+    private LuckyCharm equippedLuckyObject;
 
     public Inventory() {
         this.slots = new GenericObject[GameConfig.INVENTORY_SLOTS];
@@ -22,7 +22,7 @@ public class Inventory
         return this.slots[index];
     }
 
-    public LuckyObject getEquippedLuckyObject() {
+    public LuckyCharm getEquippedLuckyCharm() {
         return equippedLuckyObject;
     }
 
@@ -30,7 +30,7 @@ public class Inventory
         this.slots[index] = slot;
     }
 
-    public void setEquippedLuckyObject(LuckyObject value) {
+    public void setEquippedLuckyObject(LuckyCharm value) {
         this.equippedLuckyObject = value;
     }
 }

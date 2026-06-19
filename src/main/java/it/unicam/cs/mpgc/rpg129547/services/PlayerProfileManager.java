@@ -2,7 +2,7 @@ package it.unicam.cs.mpgc.rpg129547.services;
 
 import static it.unicam.cs.mpgc.rpg129547.config.GameConfig.*;
 import it.unicam.cs.mpgc.rpg129547.coreItems.GenericObject;
-import it.unicam.cs.mpgc.rpg129547.coreItems.LuckyObject;
+import it.unicam.cs.mpgc.rpg129547.items.LuckyCharm;
 import it.unicam.cs.mpgc.rpg129547.models.Inventory;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 
@@ -119,7 +119,7 @@ public class PlayerProfileManager
                 if (!luckyCharmName.isEmpty()) {
                     GenericObject foundCharm = ItemLoader.findObjectByName(luckyCharmName);
                     if (foundCharm != null) {
-                        InventoryManager.addLuckCharm(this.currentPlayer, (LuckyObject) foundCharm);
+                        InventoryManager.addLuckCharm(this.currentPlayer, (LuckyCharm) foundCharm);
                         System.out.println("[Load] Equipped lucky charm '" + luckyCharmName + "'.");
                     }
                 }

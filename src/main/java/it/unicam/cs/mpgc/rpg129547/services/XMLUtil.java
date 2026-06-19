@@ -2,7 +2,7 @@ package it.unicam.cs.mpgc.rpg129547.services;
 
 import static it.unicam.cs.mpgc.rpg129547.config.GameConfig.*;
 import it.unicam.cs.mpgc.rpg129547.coreItems.GenericObject;
-import it.unicam.cs.mpgc.rpg129547.coreItems.LuckyObject;
+import it.unicam.cs.mpgc.rpg129547.items.LuckyCharm;
 import it.unicam.cs.mpgc.rpg129547.models.Inventory;
 
 import java.io.File;
@@ -108,7 +108,7 @@ public final class XMLUtil
 
         // Map equipped lucky charm
         Element equippedLucky = doc.createElement("equipped_lucky");
-        LuckyObject charm = inventory.getEquippedLuckyObject();
+        LuckyCharm charm = inventory.getEquippedLuckyCharm();
         equippedLucky.setAttribute("item_name", charm != null ? charm.getName() : "");
         inventoryElement.appendChild(equippedLucky);
 

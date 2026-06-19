@@ -1,6 +1,6 @@
 package it.unicam.cs.mpgc.rpg129547.items;
 
-import it.unicam.cs.mpgc.rpg129547.services.CoreManager; // Usiamo il base se non serve un manager specifico
+import it.unicam.cs.mpgc.rpg129547.interfaces.UsableItem;
 import it.unicam.cs.mpgc.rpg129547.coreItems.GenericObject;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 import java.util.Objects;
@@ -8,10 +8,9 @@ import java.util.Objects;
 /**
  * L'oggetto che, una volta usato, attiva le condizioni di vittoria.
  */
-public class VictoryObject extends GenericObject
+public class VictoryObject extends GenericObject implements UsableItem
 {
-    public VictoryObject(String nome, String descrizione, int price)
-    {
+    public VictoryObject(String nome, String descrizione, int price) {
         super(nome, descrizione, price);
     }
 

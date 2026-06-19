@@ -1,10 +1,10 @@
 package it.unicam.cs.mpgc.rpg129547.items;
 
-import it.unicam.cs.mpgc.rpg129547.coreItems.LuckyObject;
+import it.unicam.cs.mpgc.rpg129547.coreItems.GenericObject;
 
-public class LuckyCharm extends LuckyObject
+public class LuckyCharm extends GenericObject
 {
-
+    private final int luckPoints;
     /**
      * @param name        The name of the LuckyCharm.
      * @param description The description of the item.
@@ -12,6 +12,11 @@ public class LuckyCharm extends LuckyObject
      * @param luckPoints  The value of luckPoints.
      */
     public LuckyCharm(String name, String description, int price, int luckPoints) {
-        super(name, description, price, luckPoints);
+        super(name, description, price);
+        this.luckPoints = luckPoints;
+    }
+
+    public int getLuckPoints() {
+        return luckPoints;
     }
 }

@@ -35,7 +35,7 @@ public class GamblingManager
      * @return true if the transaction was successful, false otherwise.
      */
     public static boolean addChips(Player player, int amount) {
-        if (amount <= 0) {
+        if (player == null || amount <= 0) {
             return false;
         }
 

@@ -2,7 +2,7 @@ package it.unicam.cs.mpgc.rpg129547.services;
 
 import it.unicam.cs.mpgc.rpg129547.config.GameConfig;
 import it.unicam.cs.mpgc.rpg129547.coreItems.GenericObject;
-import it.unicam.cs.mpgc.rpg129547.coreItems.LuckyObject;
+import it.unicam.cs.mpgc.rpg129547.items.LuckyCharm;
 import it.unicam.cs.mpgc.rpg129547.models.Inventory;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 
@@ -62,7 +62,7 @@ public class InventoryManager
      */
     public static boolean addObjectToSlot(Player player, GenericObject object) {
         // Enforce type restrictions and null safety
-        if (object == null || object instanceof LuckyObject) {
+        if (object == null || object instanceof LuckyCharm) {
             return false;
         }
 
@@ -97,20 +97,20 @@ public class InventoryManager
      * Attempts to equip a lucky charm and updates the player's luck attribute.
      *
      * @param player      The target player.
-     * @param luckyObject The charm to equip.
+     * @param luckyCharm The charm to equip.
      * @return true if successfully equipped, false if a charm is already present.
      */
-    public static boolean addLuckCharm(Player player, LuckyObject luckyObject) {
+    public static boolean addLuckCharm(Player player, LuckyCharm luckyCharm) {
         Inventory inv = player.getInventory();
-        if (luckyObject == null || inv.getEquippedLuckyObject() != null) {
+        if (luckyCharm == null || inv.getEquippedLuckyCharm() != null) {
             return false;
         }
 
         // 1. Equip the object in the inventory
-        inv.setEquippedLuckyObject(luckyObject);
+        inv.setEquippedLuckyObject(luckyCharm);
 
         // 2. Update the player's luck attribute
-        int newLuck = player.getLuck() + luckyObject.getLuckPoints();
+        int newLuck = player.getLuck() + luckyCharm.getLuckPoints();
         player.setLuck(newLuck);
 
         return true;
@@ -123,12 +123,12 @@ public class InventoryManager
      */
     public static boolean removeLuckCharm(Player player) {
         Inventory inv = player.getInventory();
-        if (inv.getEquippedLuckyObject() == null) {
+        if (inv.getEquippedLuckyCharm() == null) {
             return false;
         }
 
         // 1. Deduct the charm's points from the current total luck BEFORE clearing the object
-        player.setLuck(player.getLuck() - inv.getEquippedLuckyObject().getLuckPoints());
+        player.setLuck(player.getLuck() - inv.getEquippedLuckyCharm().getLuckPoints());
 
         // 2. Clear the object from the inventory
         inv.setEquippedLuckyObject(null);
@@ -143,6 +143,6 @@ public class InventoryManager
      * @return true if equippedLuckyObject is not null, false otherwise.
      */
     public static boolean hasLuckyCharm(Player player) {
-        return player.getInventory().getEquippedLuckyObject() != null;
+        return player.getInventory().getEquippedLuckyCharm() != null;
     }
 }
