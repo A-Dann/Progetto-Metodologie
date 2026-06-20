@@ -10,12 +10,12 @@ import java.util.Objects;
  */
 public class VictoryObject extends GenericObject implements UsableItem
 {
-    public VictoryObject(String nome, String descrizione, int price) {
-        super(nome, descrizione, price);
+    public VictoryObject(String id, String nome, String descrizione, int price) {
+        super(id, nome, descrizione, price);
     }
 
     @Override
-    public void use(Player target) {
+    public void applyEffect(Player target) {
         Objects.requireNonNull(target, "Impossibile usare l'oggetto senza un giocatore");
         //implementare
     }

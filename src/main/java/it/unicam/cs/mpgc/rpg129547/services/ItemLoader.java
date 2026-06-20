@@ -64,11 +64,12 @@ public class ItemLoader
     }
 
     /**
-     * Searches the global XML database for an item by its name and returns its specific object instance.
-     * @param name The unique name of the item to find.
+     * Searches the global XML database for an item by its id returns its specific object instance.
+     *
+     * @param id The unique id of the item to find.
      * @return A subclass of GenericObject if found, or null if the item doesn't exist or is invalid.
      */
-    public static GenericObject findObjectByName(String name) {
+    public static GenericObject findObjectById(String id) {
         try (InputStream inputStream = ItemLoader.class.getResourceAsStream(ITEMS_DATABASE_PATH)) {
             if (inputStream == null) {
                 System.err.println("[Database] Error: items_database.xml not found in resources!");
@@ -83,12 +84,12 @@ public class ItemLoader
             for (int i = 0; i < items.getLength(); i++) {
                 Element itemElement = (Element) items.item(i);
 
-                if (itemElement.getAttribute("name").equals(name)) {
+                if (itemElement.getAttribute("id").equals(id)) {
                     return createItemFromElement(itemElement);
                 }
             }
         } catch (Exception e) {
-            System.err.println("[Database] Critical error while fetching item from resources: " + name);
+            System.err.println("[Database] Critical error while fetching item from resources: " + id);
             e.printStackTrace();
         }
         return null;
@@ -102,15 +103,16 @@ public class ItemLoader
     private static GenericObject createItemFromElement(Element itemElement) {
         int price = Integer.parseInt(itemElement.getAttribute("price"));
         int value = Integer.parseInt(itemElement.getAttribute("value"));
+        String id = itemElement.getAttribute("id");
         String name = itemElement.getAttribute("name");
         String description = itemElement.getAttribute("description");
         String category = itemElement.getParentNode().getNodeName();
 
         return switch (category) {
-            case "foods" -> new Food(name, description, price, value);
-            case "drinks" -> new Drink(name, description, price, value);
-            case "medicines" -> new Medicine(name, description, price, value);
-            case "luckycharms" -> new LuckyCharm(name, description, price, value);
+            case "foods" -> new Food(id, name, description, price, value);
+            case "drinks" -> new Drink(id, name, description, price, value);
+            case "medicines" -> new Medicine(id, name, description, price, value);
+            case "luckycharms" -> new LuckyCharm(id, name, description, price, value);
             default -> {
                 System.err.println("[Database] Warning: Unknown item category detected '" + category + "' for item: " + name);
                 yield null;

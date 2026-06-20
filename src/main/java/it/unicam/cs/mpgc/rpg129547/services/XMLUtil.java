@@ -102,14 +102,14 @@ public final class XMLUtil
             Element slot = doc.createElement("slot");
             slot.setAttribute("index", String.valueOf(i));
             GenericObject obj = (i < currentSlots.length) ? currentSlots[i] : null;
-            slot.setAttribute("item_name", obj != null ? obj.getName() : "");
+            slot.setAttribute("item_id", obj != null ? obj.getId() : "");
             inventoryElement.appendChild(slot);
         }
 
         // Map equipped lucky charm
         Element equippedLucky = doc.createElement("equipped_lucky");
         LuckyCharm charm = inventory.getEquippedLuckyCharm();
-        equippedLucky.setAttribute("item_name", charm != null ? charm.getName() : "");
+        equippedLucky.setAttribute("item_id", charm != null ? charm.getId() : "");
         inventoryElement.appendChild(equippedLucky);
 
         return inventoryElement;

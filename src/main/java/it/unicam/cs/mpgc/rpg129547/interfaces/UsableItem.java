@@ -8,5 +8,5 @@ public interface UsableItem
      * Executes the object's primary function.
      * @param target The specific target of the object's effect.
      */
-    void use(Player target);
+    void applyEffect(Player target);
 }

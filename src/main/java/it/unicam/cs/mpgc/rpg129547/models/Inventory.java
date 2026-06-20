@@ -26,8 +26,8 @@ public class Inventory
         return equippedLuckyObject;
     }
 
-    public void setObjectAt(int index, GenericObject slot) {
-        this.slots[index] = slot;
+    public void setObjectAt(int index, GenericObject item) {
+        this.slots[index] = item;
     }
 
     public void setEquippedLuckyObject(LuckyCharm value) {

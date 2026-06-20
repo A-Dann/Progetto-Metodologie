@@ -6,13 +6,14 @@ public class LuckyCharm extends GenericObject
 {
     private final int luckPoints;
     /**
+     * @param id          The id of the LuckyCharm
      * @param name        The name of the LuckyCharm.
      * @param description The description of the item.
      * @param price       The price of the LuckyCharm.
      * @param luckPoints  The value of luckPoints.
      */
-    public LuckyCharm(String name, String description, int price, int luckPoints) {
-        super(name, description, price);
+    public LuckyCharm(String id, String name, String description, int price, int luckPoints) {
+        super(id, name, description, price);
         this.luckPoints = luckPoints;
     }
 
