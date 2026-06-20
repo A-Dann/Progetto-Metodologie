@@ -7,6 +7,9 @@ import it.unicam.cs.mpgc.rpg129547.models.Inventory;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -31,28 +34,32 @@ public class PlayerProfileManager
     }
 
     /**
+     * Returns the Player currently active in the game session.
+     */
+    public Player getCurrentPlayer() {
+        return this.currentPlayer;
+    }
+
+    /**
      * Creates a brand-new XML file for a new player.
      * If the file already exists, it automatically loads it instead.
      */
-    public void createNewProfile(String playerId) {
+    public void createNewProfile(String playerName) {
         try {
-            File file = XMLUtil.getProfileFilePath(playerId);
+            Player player = new Player(playerName);
 
-            if (file.exists()) {
-                System.out.println("Profile already exists! Starting loading process...");
-                loadPlayerProfile(playerId);
-                return;
-            }
+            File file = XMLUtil.getProfileFilePath(player.getId());
 
             // Create an empty XML file using Profile Serializer
             Document document = XMLUtil.createNewDocument();
 
             // Create the main tag: <player id="player_name">
             Element root = document.createElement("player");
-            root.setAttribute("id", playerId);
+            root.setAttribute("id", player.getId());
             document.appendChild(root);
 
             // Fill the file with default starting stats from GameConfig
+            root.appendChild(XMLUtil.createTextElement(document, "name", playerName));
             root.appendChild(XMLUtil.createTextElement(document, "health", String.valueOf(STARTING_HEALTH)));
             root.appendChild(XMLUtil.createTextElement(document, "hunger", String.valueOf(STARTING_HUNGER)));
             root.appendChild(XMLUtil.createTextElement(document, "thirst", String.valueOf(STARTING_THIRST)));
@@ -61,10 +68,10 @@ public class PlayerProfileManager
 
             // Tell the Serializer to save everything into the XML file
             XMLUtil.writeDocument(document, file);
-            System.out.println("New XML profile successfully created for: " + playerId);
+            System.out.println("New XML profile successfully created for: " + playerName);
 
             // Loads the newly created player
-            loadPlayerProfile(playerId);
+            loadPlayerProfile(player.getId());
 
         } catch (Exception e) {
             System.err.println("Error while creating the profile!");
@@ -88,62 +95,59 @@ public class PlayerProfileManager
             Document document = XMLUtil.readDocument(file);
             Element root = document.getDocumentElement();
 
-            // Initialize the player session with an empty inventory
-            this.currentPlayer = new Player(playerId, new Inventory());
+            // 1. Extract raw data from XML tags before instantiation
+            Node nameNode = root.getElementsByTagName("name").item(0);
+            String playerName = (nameNode != null) ? nameNode.getTextContent() : "Unknown";
 
-            // 1. Loads items into the inventory
+            Node healthNode = root.getElementsByTagName("health").item(0);
+            int playerHealth = (healthNode != null) ? Integer.parseInt(healthNode.getTextContent()) : STARTING_HEALTH;
+
+            Node hungerNode = root.getElementsByTagName("hunger").item(0);
+            int playerHunger = (hungerNode != null) ? Integer.parseInt(hungerNode.getTextContent()) : STARTING_HUNGER;
+
+            Node thirstNode = root.getElementsByTagName("thirst").item(0);
+            int playerThirst = (thirstNode != null) ? Integer.parseInt(thirstNode.getTextContent()) : STARTING_THIRST;
+
+            Node chipsNode = root.getElementsByTagName("chips").item(0);
+            int playerChips = (chipsNode != null) ? Integer.parseInt(chipsNode.getTextContent()) : STARTING_CHIPS;
+
+            currentPlayer = new Player(playerId, playerName, playerHealth, playerHunger, playerThirst, playerChips);
+
+            // 2. Loads items into the inventory
             // Get all <slot> tags and use ItemLoader to reconstruct the actual game objects
             NodeList slots = root.getElementsByTagName("slot");
             for (int i = 0; i < slots.getLength(); i++) {
                 Element slot = (Element) slots.item(i);
-                String itemName = slot.getAttribute("item_name");
+                String itemID = slot.getAttribute("item_id");
 
-                if (!itemName.isEmpty()) {
-                    GenericObject item = ItemLoader.findObjectByName(itemName);
+                if (!itemID.isEmpty()) {
+                    GenericObject item = ItemLoader.findObjectById(itemID);
                     if (item != null) {
                         InventoryManager.addObjectToSlot(currentPlayer, item);
-                        System.out.println("[Load] Added '" + itemName + "' to inventory.");
+                        System.out.println("[Load] Added '" + itemID + "' to inventory.");
                     } else {
-                        System.err.println("[Load] Warning: Item '" + itemName + "' not found in database.");
+                        System.err.println("[Load] Warning: Item '" + itemID + "' not found in database.");
                     }
                 }
             }
 
-            // 2. Loads the equipped lucky charm
+            // 3. Loads the equipped lucky charm
             // Check if there was an item equipped inside the <equipped_lucky> tag
             Node luckyNode = root.getElementsByTagName("equipped_lucky").item(0);
             if (luckyNode != null) {
                 Element equippedLucky = (Element) luckyNode;
-                String luckyCharmName = equippedLucky.getAttribute("item_name");
+                String luckyCharmID = equippedLucky.getAttribute("item_id");
 
-                if (!luckyCharmName.isEmpty()) {
-                    GenericObject foundCharm = ItemLoader.findObjectByName(luckyCharmName);
+                if (!luckyCharmID.isEmpty()) {
+                    GenericObject foundCharm = ItemLoader.findObjectById(luckyCharmID);
                     if (foundCharm != null) {
                         InventoryManager.addLuckCharm(this.currentPlayer, (LuckyCharm) foundCharm);
-                        System.out.println("[Load] Equipped lucky charm '" + luckyCharmName + "'.");
+                        System.out.println("[Load] Equipped lucky charm '" + luckyCharmID + "'.");
                     }
                 }
             }
 
-            // 3. Loads stats (Health, Hunger, Thirst, Chips)
-            // Read values from the XML. If a tag is missing, use default constants as a fallback
-            Node healthNode = root.getElementsByTagName("health").item(0);
-            int xmlHealth = (healthNode != null) ? Integer.parseInt(healthNode.getTextContent()) : STARTING_HEALTH;
-            HealthManager.setHealth(this.currentPlayer, xmlHealth);
-
-            Node hungerNode = root.getElementsByTagName("hunger").item(0);
-            int xmlHunger = (hungerNode != null) ? Integer.parseInt(hungerNode.getTextContent()) : STARTING_HUNGER;
-            SurvivalManager.setHunger(this.currentPlayer, xmlHunger);
-
-            Node thirstNode = root.getElementsByTagName("thirst").item(0);
-            int xmlThirst = (thirstNode != null) ? Integer.parseInt(thirstNode.getTextContent()) : STARTING_THIRST;
-            SurvivalManager.setThirst(this.currentPlayer, xmlThirst);
-
-            Node chipsNode = root.getElementsByTagName("chips").item(0);
-            int xmlChips = (chipsNode != null) ? Integer.parseInt(chipsNode.getTextContent()) : STARTING_CHIPS;
-            GamblingManager.setChips(this.currentPlayer, xmlChips);
-
-            System.out.println("Profile for \"" + playerId + "\" successfully loaded and synced via Managers!");
+            System.out.println("Profile for \"" + playerName + "\" successfully loaded and synced via Managers!");
 
         } catch (Exception e) {
             System.err.println("Critical error while loading the profile!");
@@ -181,7 +185,7 @@ public class PlayerProfileManager
 
             // Permanently save the updated file to the disk
             XMLUtil.writeDocument(document, file);
-            System.out.println("[Save] Progress for \"" + currentPlayer.getId() + "\" saved to disk.");
+            System.out.println("[Save] Progress for \"" + currentPlayer.getName() + "\" saved to disk.");
 
         } catch (Exception e) {
             System.err.println("[Save] Critical error while saving progress!");
@@ -196,15 +200,64 @@ public class PlayerProfileManager
     public void clearCurrentProfile() {
         if (this.currentPlayer != null) {
             updatePlayerChanges();
-            System.out.println("[Manager] Profile for '" + this.currentPlayer.getId() + "' cleared from RAM.");
+            System.out.println("[Manager] Profile for '" + this.currentPlayer.getName() + "' cleared from RAM.");
             this.currentPlayer = null;
         }
     }
 
     /**
-     * Returns the Player currently active in the game session.
+     * Scans the profiles directory and returns a list of lightweight previews for the UI menu.
+     * * @return A list of SavePreview records found on disk.
      */
-    public Player getCurrentPlayer() {
-        return this.currentPlayer;
+    public List<SavePreview> getAllSavePreviews() {
+        List<SavePreview> previews = new ArrayList<>();
+        File folder = new File(PLAYER_PROFILES_FOLDER_PATH);
+
+        // 1. Filter and grab only XML files from the directory
+        File[] files = folder.listFiles((dir, name) -> name.toLowerCase().endsWith(".xml"));
+        if (files == null) {
+            return previews;
+        }
+
+        // 2. Loop through each file using helper method
+        for (File file : files) {
+            try {
+                SavePreview preview = extractSavePreview(file);
+                previews.add(preview);
+            } catch (Exception e) {
+                // If an individual file is corrupted, skip it safely without crashing the list
+                System.err.println("[Preview] Skipping corrupted save file (" + file.getName() + "): " + e.getMessage());
+            }
+        }
+        return previews;
+    }
+
+    /**
+     * Helper support method that parses a single XML file using XMLUtil and extracts data for the preview.
+     * @param file The XML save file to parse.
+     * @return A populated SavePreview record.
+     * @throws Exception If the XML structure is invalid or tag parsing fails.
+     */
+    private SavePreview extractSavePreview(File file) throws Exception {
+        // We use XMLUtil to parse the file into a DOM Document
+        Document document = XMLUtil.readDocument(file);
+        Element root = document.getDocumentElement();
+
+        // 1. Extract the unique profile ID from the root attribute
+        String id = root.getAttribute("id");
+        if (id.isEmpty()) {
+            throw new IllegalArgumentException("Missing 'id' attribute in root player tag.");
+        }
+
+        // 2. Extract the player's name tag
+        Node nameNode = root.getElementsByTagName("name").item(0);
+        String name = (nameNode != null) ? nameNode.getTextContent() : "Unknown";
+
+        // 3. Extract the current chips balance tag
+        Node chipsNode = root.getElementsByTagName("chips").item(0);
+        int chips = (chipsNode != null) ? Integer.parseInt(chipsNode.getTextContent()) : 0;
+
+        // Return the lightweight data package
+        return new SavePreview(id, name, chips);
     }
 }

@@ -9,6 +9,8 @@ import static it.unicam.cs.mpgc.rpg129547.config.GameConfig.*;
  */
 public class Player extends Entity implements IPlayer
 {
+    private String name;
+
     private final Inventory inventory;
 
     private int hunger;
@@ -17,23 +19,57 @@ public class Player extends Entity implements IPlayer
     private int luck;
 
     /**
-     * Constructs a new Player instance with specialized survival stats and inventory.
-     * @param id The unique name profile of the player character.
-     * @param inventory The player's inventory (instantiates a fresh one if null is passed).
+     * Constructs a new Player instance with initialized stats and inventory.
+     * @param name The name of the player.
      */
-    public Player(String id, Inventory inventory) {
-        super(id, STARTING_HEALTH);
+    public Player(String name) {
+        super("p_" + System.currentTimeMillis(), STARTING_HEALTH);
+
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Player name cannot be empty.");
+        }
+        this.name = name.trim();
+
+        this.inventory = new Inventory();
+
         this.hunger = STARTING_HUNGER;
         this.thirst = STARTING_THIRST;
         this.chips = STARTING_CHIPS;
         this.luck = STARTING_LUCK;
+    }
 
-        this.inventory = (inventory == null) ? new Inventory() : inventory;
+    /**
+     * Overloaded constructor that creates a new Player instance with specific stats and inventory.
+     * Used when loading an existing game.
+     * @param id        The unique name profile of the player character.
+     * @param name      The name of the player.
+     * @param health    The player's health points.
+     * @param hunger    The player's hunger points.
+     * @param thirst    The player's thirst points.
+     * @param chips     The player's chips.
+     */
+    public Player(String id, String name, int health, int hunger, int thirst, int chips) {
+        super(id, health);
+
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Loaded player name cannot be empty.");
+        }
+        this.name = name.trim();
+
+        this.inventory = new Inventory();
+
+        this.hunger = hunger;
+        this.thirst = thirst;
+        this.chips = chips;
+        this.luck = STARTING_LUCK;
     }
 
     /* ---------------------------------------------------------------------------------
      * GETTER METHODS
      * ---------------------------------------------------------------------------------- */
+    public String getName() {
+        return name;
+    }
 
     public int getHunger() {
         return this.hunger;
@@ -59,6 +95,9 @@ public class Player extends Entity implements IPlayer
      * SETTER METHODS
      * These methods allow updating the player's attributes.
      * ---------------------------------------------------------------------------------- */
+    public void setName(String name) {
+        this.name = name;
+    }
 
     public void setHunger(int hunger) {
         this.hunger = hunger;
