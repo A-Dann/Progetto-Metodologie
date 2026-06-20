@@ -29,8 +29,23 @@ public class Shop {
         return shopName;
     }
 
+    public GenericObject getItemByID(String itemID) {
+        if (itemID == null || itemID.isEmpty()) {
+            return null;
+        }
+
+        for (GenericObject item : stock) {
+            if (item.getId().equals(itemID)) {
+                return item;
+            }
+        }
+        return null;
+    }
+
     public void addItemToStock(GenericObject item) {
-        stock.add(item);
+        if (item != null) {
+            stock.add(item);
+        }
     }
 
     /**
@@ -45,7 +60,7 @@ public class Shop {
     /**
      * @return A snapshot of the stock items.
      */
-    public List<GenericObject> getShopSnapshot() {
+    public List<GenericObject> getStockSnapshot() {
         return List.copyOf(stock);
     }
 }

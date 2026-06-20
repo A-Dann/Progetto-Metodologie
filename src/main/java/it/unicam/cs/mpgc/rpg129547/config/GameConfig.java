@@ -47,7 +47,11 @@ public final class GameConfig
     // ============================================================
     // CHIPS MIN AND MAX VALUES
     // ============================================================
-
     public static final int MIN_CHIPS = 0;
     public static final int MAX_CHIPS = 10000000;
+
+    // ============================================================
+    // SHOP DEFAULT VALUES
+    // ============================================================
+    public static final float SELL_PRICE_MULTIPLIER = 0.8F;
 }
