@@ -1,8 +1,7 @@
-package it.unicam.cs.mpgc.rpg129547.items;
+package it.unicam.cs.mpgc.rpg129547.models.items;
 
-import it.unicam.cs.mpgc.rpg129547.models.GenericObject;
 import it.unicam.cs.mpgc.rpg129547.interfaces.UsableItem;
-import it.unicam.cs.mpgc.rpg129547.services.SurvivalManager;
+import it.unicam.cs.mpgc.rpg129547.services.player.SurvivalManager;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 
 import java.util.Objects;

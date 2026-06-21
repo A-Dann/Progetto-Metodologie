@@ -3,7 +3,7 @@ package it.unicam.cs.mpgc.rpg129547.casinoservices.slotmachine;
 import it.unicam.cs.mpgc.rpg129547.casinoservices.casinointefaces.Paytable;
 import it.unicam.cs.mpgc.rpg129547.casinoservices.core.*;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
-import it.unicam.cs.mpgc.rpg129547.services.LuckManager;
+import it.unicam.cs.mpgc.rpg129547.services.player.LuckManager;
 
 import java.util.EnumMap;
 import java.util.Map;

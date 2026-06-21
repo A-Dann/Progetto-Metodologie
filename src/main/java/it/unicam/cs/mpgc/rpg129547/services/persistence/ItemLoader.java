@@ -1,10 +1,10 @@
-package it.unicam.cs.mpgc.rpg129547.services;
+package it.unicam.cs.mpgc.rpg129547.services.persistence;
 
 import static it.unicam.cs.mpgc.rpg129547.config.GameConfig.ITEMS_DATABASE_PATH;
-import it.unicam.cs.mpgc.rpg129547.models.GenericObject;
-import it.unicam.cs.mpgc.rpg129547.items.*;
+import it.unicam.cs.mpgc.rpg129547.models.items.GenericObject;
 import it.unicam.cs.mpgc.rpg129547.models.Shop;
 
+import it.unicam.cs.mpgc.rpg129547.models.items.*;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;

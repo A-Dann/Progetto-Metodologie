@@ -1,8 +1,8 @@
-package it.unicam.cs.mpgc.rpg129547.services;
+package it.unicam.cs.mpgc.rpg129547.services.persistence;
 
 import static it.unicam.cs.mpgc.rpg129547.config.GameConfig.*;
-import it.unicam.cs.mpgc.rpg129547.models.GenericObject;
-import it.unicam.cs.mpgc.rpg129547.items.LuckyCharm;
+import it.unicam.cs.mpgc.rpg129547.models.items.GenericObject;
+import it.unicam.cs.mpgc.rpg129547.models.items.LuckyCharm;
 import it.unicam.cs.mpgc.rpg129547.models.Inventory;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 
@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import it.unicam.cs.mpgc.rpg129547.services.inventory.InventoryManager;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;

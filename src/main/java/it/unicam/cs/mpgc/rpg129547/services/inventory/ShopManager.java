@@ -1,9 +1,11 @@
-package it.unicam.cs.mpgc.rpg129547.services;
+package it.unicam.cs.mpgc.rpg129547.services.inventory;
 
 import it.unicam.cs.mpgc.rpg129547.config.GameConfig;
-import it.unicam.cs.mpgc.rpg129547.models.GenericObject;
-import it.unicam.cs.mpgc.rpg129547.items.LuckyCharm;
+import it.unicam.cs.mpgc.rpg129547.models.items.GenericObject;
+import it.unicam.cs.mpgc.rpg129547.models.items.LuckyCharm;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
+import it.unicam.cs.mpgc.rpg129547.services.persistence.ItemLoader;
+import it.unicam.cs.mpgc.rpg129547.services.player.GamblingManager;
 
 /**
  * Service manager responsible for handling all shop actions,

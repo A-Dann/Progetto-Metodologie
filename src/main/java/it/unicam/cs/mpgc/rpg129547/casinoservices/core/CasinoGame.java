@@ -1,9 +1,9 @@
 package it.unicam.cs.mpgc.rpg129547.casinoservices.core;
 
 import it.unicam.cs.mpgc.rpg129547.models.Player;
-import it.unicam.cs.mpgc.rpg129547.services.LuckManager;
-import it.unicam.cs.mpgc.rpg129547.services.SurvivalManager;
-import it.unicam.cs.mpgc.rpg129547.services.GamblingManager;
+import it.unicam.cs.mpgc.rpg129547.services.player.LuckManager;
+import it.unicam.cs.mpgc.rpg129547.services.player.SurvivalManager;
+import it.unicam.cs.mpgc.rpg129547.services.player.GamblingManager;
 
 /**
  * Base lifecycle controller for all casino games.

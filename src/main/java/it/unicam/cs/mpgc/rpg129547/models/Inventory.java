@@ -1,7 +1,8 @@
 package it.unicam.cs.mpgc.rpg129547.models;
 
 import it.unicam.cs.mpgc.rpg129547.config.GameConfig;
-import it.unicam.cs.mpgc.rpg129547.items.LuckyCharm;
+import it.unicam.cs.mpgc.rpg129547.models.items.GenericObject;
+import it.unicam.cs.mpgc.rpg129547.models.items.LuckyCharm;
 
 public class Inventory
 {

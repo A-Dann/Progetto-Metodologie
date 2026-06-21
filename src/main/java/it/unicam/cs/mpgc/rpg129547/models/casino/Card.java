@@ -1,4 +1,4 @@
-package it.unicam.cs.mpgc.rpg129547.casinoservices.casinomodels;
+package it.unicam.cs.mpgc.rpg129547.models.casino;
 
 public class Card {
 

@@ -1,7 +1,7 @@
 package it.unicam.cs.mpgc.rpg129547.casinoservices.core;
 
 import it.unicam.cs.mpgc.rpg129547.models.Player;
-import it.unicam.cs.mpgc.rpg129547.services.GamblingManager;
+import it.unicam.cs.mpgc.rpg129547.services.player.GamblingManager;
 
 /**
  * Base class for games with single bets (Slots, etc).

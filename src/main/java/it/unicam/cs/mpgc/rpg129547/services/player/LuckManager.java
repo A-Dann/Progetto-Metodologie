@@ -1,6 +1,7 @@
-package it.unicam.cs.mpgc.rpg129547.services;
+package it.unicam.cs.mpgc.rpg129547.services.player;
 
 import it.unicam.cs.mpgc.rpg129547.models.Player;
+import it.unicam.cs.mpgc.rpg129547.services.inventory.InventoryManager;
 
 import java.util.Random;
 

@@ -1,6 +1,8 @@
-package it.unicam.cs.mpgc.rpg129547.services;
+package it.unicam.cs.mpgc.rpg129547.services.player;
 
 import it.unicam.cs.mpgc.rpg129547.interfaces.Survival;
+import it.unicam.cs.mpgc.rpg129547.services.core.CoreManager;
+
 import static it.unicam.cs.mpgc.rpg129547.config.GameConfig.*;
 
 /**

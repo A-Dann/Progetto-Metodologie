@@ -1,4 +1,4 @@
-package it.unicam.cs.mpgc.rpg129547.services;
+package it.unicam.cs.mpgc.rpg129547.services.persistence;
 
 /**
  * A lightweight immutable data carrier used to pass save

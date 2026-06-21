@@ -6,7 +6,7 @@ import static it.unicam.cs.mpgc.rpg129547.config.GameConfig.*;
 import it.unicam.cs.mpgc.rpg129547.casinoservices.blackjack.BlackjackLuckConfig;
 import it.unicam.cs.mpgc.rpg129547.casinoservices.roulette.RouletteLuckConfig;
 import it.unicam.cs.mpgc.rpg129547.casinoservices.slotmachine.SlotLuckConfig;
-import it.unicam.cs.mpgc.rpg129547.services.LuckManager;
+import it.unicam.cs.mpgc.rpg129547.services.player.LuckManager;
 
 /**
  * Central engine that manages every game luck configurations.
