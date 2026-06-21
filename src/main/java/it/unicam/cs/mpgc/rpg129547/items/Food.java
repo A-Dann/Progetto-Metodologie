@@ -5,9 +5,11 @@ import it.unicam.cs.mpgc.rpg129547.interfaces.UsableItem;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 import it.unicam.cs.mpgc.rpg129547.services.SurvivalManager;
 
+import java.util.Objects;
+
 /**
  * Represents a consumable item.
- * When used, it reduces the player's hunger by increasing their satiety points.
+ * When used, it reduces the player's hunger by increasing their hunger points.
  */
 public class Food extends GenericObject implements UsableItem
 {
@@ -28,7 +30,9 @@ public class Food extends GenericObject implements UsableItem
     }
 
     @Override
-    public void applyEffect(Player target) {
-        SurvivalManager.increaseEntityHunger(target, hungerPoints);
+    public void applyEffect(Player player) {
+        Objects.requireNonNull(player, "Cannot use the object with a null player");
+
+        SurvivalManager.increaseEntityHunger(player, hungerPoints);
     }
 }

@@ -47,8 +47,12 @@
         </medicines>
 
         <luckycharms>
-            <item id="shady_guy_luckycharms_humanfoot" name="HumanFoot"      price="120" value="15"  description="A literal mummified human foot. It's black, leathery, and smells like a morgue. But hey, anything for that blackjack win." />
+            <item id="shady_guy_luckycharms_humanfoot" name="Human Foot"      price="120" value="15"  description="A literal mummified human foot. It's black, leathery, and smells like a morgue. But hey, anything for that blackjack win." />
         </luckycharms>
+
+        <victoryitem>
+            <item id="shady_guy_victoryitem_bizarrecostume" name="Bizarre Costume" price="200" description="A clown costume, looks really creepy but I hope to deceive the security with this." />
+        </victoryitem>
     </shop>
 
 </items_database>

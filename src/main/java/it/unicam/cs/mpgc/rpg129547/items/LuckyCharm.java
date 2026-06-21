@@ -2,9 +2,14 @@ package it.unicam.cs.mpgc.rpg129547.items;
 
 import it.unicam.cs.mpgc.rpg129547.coreItems.GenericObject;
 
+/**
+ * Represents a lucky charm.
+ * When equipped, passively boosts the player's luck based on its luck points.
+ */
 public class LuckyCharm extends GenericObject
 {
     private final int luckPoints;
+
     /**
      * @param id          The id of the LuckyCharm
      * @param name        The name of the LuckyCharm.

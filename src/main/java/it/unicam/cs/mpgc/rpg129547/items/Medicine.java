@@ -5,6 +5,12 @@ import it.unicam.cs.mpgc.rpg129547.interfaces.UsableItem;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 import it.unicam.cs.mpgc.rpg129547.services.HealthManager;
 
+import java.util.Objects;
+
+/**
+ * Represents a consumable item.
+ * When used, it increases the player's health.
+ */
 public class Medicine extends GenericObject implements UsableItem
 {
     protected final int healthPoints;
@@ -24,7 +30,9 @@ public class Medicine extends GenericObject implements UsableItem
     }
 
     @Override
-    public void applyEffect(Player target) {
-        HealthManager.increaseHealth(target, healthPoints);
+    public void applyEffect(Player player) {
+        Objects.requireNonNull(player, "Cannot use the object with a null player");
+
+        HealthManager.increaseHealth(player, healthPoints);
     }
 }
