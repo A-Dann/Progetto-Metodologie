@@ -1,7 +1,7 @@
 package it.unicam.cs.mpgc.rpg129547.services;
 
 import it.unicam.cs.mpgc.rpg129547.config.GameConfig;
-import it.unicam.cs.mpgc.rpg129547.coreItems.GenericObject;
+import it.unicam.cs.mpgc.rpg129547.models.GenericObject;
 import it.unicam.cs.mpgc.rpg129547.items.LuckyCharm;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 

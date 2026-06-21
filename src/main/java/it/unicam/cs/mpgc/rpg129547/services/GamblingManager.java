@@ -18,7 +18,10 @@ public class GamblingManager
      * @param amount The chips amount to apply.
      */
     public static void setChips(Player player, long amount) {
-        if (notEnoughMoney(amount)) {
+        if(amount >= MAX_VALUE) {
+            player.setChips(MAX_VALUE);
+        }
+        else if (notEnoughMoney(amount)) {
             player.setChips(MIN_CHIPS);
         } else {
             player.setChips(amount);
@@ -34,22 +37,26 @@ public class GamblingManager
     /**
      * Adds the specified positive amount of chips to the entity.
      * Prevents overflow by capping the total chips at the maximum limit.
-     * @param player The gambling entity receiving the chips.
-     * @param amount The number of chips to add. Must be positive.
+     * @param player      The gambling entity receiving the chips.
+     * @param amountToAdd The number of chips to add. Must be positive.
      * @return true if the transaction was successful, false otherwise.
      */
-    public static boolean addChips(Player player, long amount) {
-        if (player == null || amount <= 0) {
+    public static boolean addChips(Player player, long amountToAdd) {
+        if (player == null || amountToAdd <= 0) {
             return false;
         }
 
-        long newAmount = player.getChips() + amount;
+        long playerChips = player.getChips();
+        long newAmount;
 
-        player.setChips(newAmount);
-
-        if(player.getChips() >= RICH_AMOUNT_NEEDED) {
-            player.addState("ULTRA_RICH");
+        // Overflow check: if PlayerChips + amountToAdd > MAX_VALUE.
+        if (MAX_VALUE - amountToAdd < playerChips) {
+            newAmount = MAX_VALUE;
+        } else {
+            newAmount = playerChips + amountToAdd;
         }
+
+        setChips(player, newAmount);
 
         return true;
     }
@@ -67,11 +74,7 @@ public class GamblingManager
             return false;
         }
 
-        player.setChips(player.getChips() - amount);
-
-        if(player.getChips() < RICH_AMOUNT_NEEDED) {
-            player.removeState("ULTRA_RICH");
-        }
+        setChips(player, player.getChips() - amount);
 
         return true;
     }

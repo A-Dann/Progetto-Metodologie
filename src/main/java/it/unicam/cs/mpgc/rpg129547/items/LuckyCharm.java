@@ -1,6 +1,6 @@
 package it.unicam.cs.mpgc.rpg129547.items;
 
-import it.unicam.cs.mpgc.rpg129547.coreItems.GenericObject;
+import it.unicam.cs.mpgc.rpg129547.models.GenericObject;
 
 /**
  * Represents a lucky charm.

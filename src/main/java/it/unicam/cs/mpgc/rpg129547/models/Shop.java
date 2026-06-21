@@ -1,6 +1,5 @@
 package it.unicam.cs.mpgc.rpg129547.models;
 
-import it.unicam.cs.mpgc.rpg129547.coreItems.GenericObject;
 import it.unicam.cs.mpgc.rpg129547.services.ItemLoader;
 
 import java.util.ArrayList;

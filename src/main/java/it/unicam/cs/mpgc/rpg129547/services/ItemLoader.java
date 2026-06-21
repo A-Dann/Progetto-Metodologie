@@ -1,7 +1,7 @@
 package it.unicam.cs.mpgc.rpg129547.services;
 
 import static it.unicam.cs.mpgc.rpg129547.config.GameConfig.ITEMS_DATABASE_PATH;
-import it.unicam.cs.mpgc.rpg129547.coreItems.GenericObject;
+import it.unicam.cs.mpgc.rpg129547.models.GenericObject;
 import it.unicam.cs.mpgc.rpg129547.items.*;
 import it.unicam.cs.mpgc.rpg129547.models.Shop;
 

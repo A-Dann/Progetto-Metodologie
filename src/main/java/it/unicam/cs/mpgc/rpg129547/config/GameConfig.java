@@ -52,6 +52,7 @@ public final class GameConfig
     // ============================================================
     // CHIPS MIN AND MAX VALUES
     // ============================================================
+    public static final long MAX_VALUE = 999_999_999_999_999_999L;
     public static final long MIN_CHIPS = 0L;
 
     // ============================================================

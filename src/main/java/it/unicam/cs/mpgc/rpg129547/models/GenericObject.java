@@ -1,4 +1,4 @@
-package it.unicam.cs.mpgc.rpg129547.coreItems;
+package it.unicam.cs.mpgc.rpg129547.models;
 import java.util.Objects;
 
 /**
