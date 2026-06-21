@@ -17,14 +17,18 @@ public class GamblingManager
      * @param player The player whose chips are being set.
      * @param amount The chips amount to apply.
      */
-    public static void setChips(Player player, int amount) {
-        if (exceedsMaxChips(amount)) {
-            player.setChips(MAX_CHIPS);
-        } else if (notEnoughMoney(amount)) {
+    public static void setChips(Player player, long amount) {
+        if (notEnoughMoney(amount)) {
             player.setChips(MIN_CHIPS);
         } else {
             player.setChips(amount);
         }
+
+        if(player.getChips() >= RICH_AMOUNT_NEEDED) {
+            player.addState("ULTRA_RICH");
+        }
+        else
+            player.removeState("ULTRA_RICH");
     }
 
     /**
@@ -34,17 +38,17 @@ public class GamblingManager
      * @param amount The number of chips to add. Must be positive.
      * @return true if the transaction was successful, false otherwise.
      */
-    public static boolean addChips(Player player, int amount) {
+    public static boolean addChips(Player player, long amount) {
         if (player == null || amount <= 0) {
             return false;
         }
 
-        int newAmount = player.getChips() + amount;
+        long newAmount = player.getChips() + amount;
 
-        if(exceedsMaxChips(newAmount)) {
-            player.setChips(MAX_CHIPS);
-        } else {
-            player.setChips(newAmount);
+        player.setChips(newAmount);
+
+        if(player.getChips() >= RICH_AMOUNT_NEEDED) {
+            player.addState("ULTRA_RICH");
         }
 
         return true;
@@ -58,20 +62,21 @@ public class GamblingManager
      * @param amount The number of chips to remove. Must be positive.
      * @return true if the chips were successfully removed, false otherwise.
      */
-    public static boolean removeChips(Player player, int amount) {
+    public static boolean removeChips(Player player, long amount) {
         if (player == null || amount <= 0 || player.getChips() < amount) {
             return false;
         }
 
         player.setChips(player.getChips() - amount);
+
+        if(player.getChips() < RICH_AMOUNT_NEEDED) {
+            player.removeState("ULTRA_RICH");
+        }
+
         return true;
     }
 
-    private static boolean exceedsMaxChips(int amount) {
-        return CoreManager.isOverMax(amount, MAX_CHIPS);
-    }
-
-    public static boolean notEnoughMoney(int amount) {
-        return CoreManager.isUnderMin(amount, MIN_CHIPS);
+    public static boolean notEnoughMoney(long amount) {
+        return amount <= MIN_CHIPS;
     }
 }

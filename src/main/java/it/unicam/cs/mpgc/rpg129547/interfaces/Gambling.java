@@ -5,6 +5,6 @@ package it.unicam.cs.mpgc.rpg129547.interfaces;
  */
 public interface Gambling
 {
-    int getChips();
-    void setChips(int value);
+    long getChips();
+    void setChips(long value);
 }

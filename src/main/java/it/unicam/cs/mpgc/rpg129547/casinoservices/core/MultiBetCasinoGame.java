@@ -10,9 +10,9 @@ import it.unicam.cs.mpgc.rpg129547.services.GamblingManager;
 public abstract class MultiBetCasinoGame extends CasinoGame {
 
     // Total value of all chips currently sitting on the table board
-    private int totalAccumulatedChipsOnTable = 0;
+    private long totalAccumulatedChipsOnTable = 0;
 
-    public MultiBetCasinoGame(String gameName, int minBet, int maxBet) {
+    public MultiBetCasinoGame(String gameName, long minBet, long maxBet) {
         super(gameName, minBet, maxBet);
     }
 
@@ -20,14 +20,14 @@ public abstract class MultiBetCasinoGame extends CasinoGame {
      * UI ACTION: Player clicks/drags a chip onto a table option (e.g., "Red" or a number).
      * Deducts chips from wallet. If the layout rejects the placement, refunds the player instantly.
      */
-    public final boolean placeMultiBet(Player player, Object betOption, int chips) {
+    public final boolean placeMultiBet(Player player, Object betOption, long chips) {
         // Stop if the player is broke.
         if (!GamblingManager.removeChips(player, chips)) {
             return false;
         }
 
         // Tells the game to register the bet.
-        int chipsAccepted = this.registerBetOnBoard(betOption, chips);
+        long chipsAccepted = this.registerBetOnBoard(betOption, chips);
 
         // ROLLBACK: If the game can't register the bet, refunds the player immediately.
         if (chipsAccepted <= 0) {
@@ -35,7 +35,7 @@ public abstract class MultiBetCasinoGame extends CasinoGame {
             return false;
         } else if (chipsAccepted != chips)
         {
-            int chipsNotAccepted = chips - chipsAccepted;
+            long chipsNotAccepted = chips - chipsAccepted;
             GamblingManager.addChips(player, chipsNotAccepted);
         }
 
@@ -57,7 +57,7 @@ public abstract class MultiBetCasinoGame extends CasinoGame {
         this.clearRegisteredBets();
     }
 
-    public void refundPlayer(Player player, int amount) {
+    public void refundPlayer(Player player, long amount) {
         GamblingManager.addChips(player, amount);
     }
 
@@ -74,7 +74,7 @@ public abstract class MultiBetCasinoGame extends CasinoGame {
         }
 
         // Saves the total chips bet (to calculate the earnings) and resets the counter.
-        int finalRoundBet = this.totalAccumulatedChipsOnTable;
+        long finalRoundBet = this.totalAccumulatedChipsOnTable;
         this.totalAccumulatedChipsOnTable = 0;
 
         // Starts the game round.
@@ -88,7 +88,7 @@ public abstract class MultiBetCasinoGame extends CasinoGame {
     /**
      * Tell the actual game to save this bet.
      */
-    protected abstract int registerBetOnBoard(Object betOption, int chips);
+    protected abstract long registerBetOnBoard(Object betOption, long chips);
 
     /**
      * Tell the actual game to clear its bets.

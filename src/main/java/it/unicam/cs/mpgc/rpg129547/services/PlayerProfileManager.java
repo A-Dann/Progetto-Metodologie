@@ -111,7 +111,7 @@ public class PlayerProfileManager
             int playerThirst = (thirstNode != null) ? Integer.parseInt(thirstNode.getTextContent()) : STARTING_THIRST;
 
             Node chipsNode = root.getElementsByTagName("chips").item(0);
-            int playerChips = (chipsNode != null) ? Integer.parseInt(chipsNode.getTextContent()) : STARTING_CHIPS;
+            long playerChips = (chipsNode != null) ? Long.parseLong(chipsNode.getTextContent()) : STARTING_CHIPS;
 
             currentPlayer = new Player(playerId, playerName, playerHealth, playerHunger, playerThirst, playerChips);
 
@@ -271,7 +271,7 @@ public class PlayerProfileManager
 
         // 3. Extract the current chips balance tag
         Node chipsNode = root.getElementsByTagName("chips").item(0);
-        int chips = (chipsNode != null) ? Integer.parseInt(chipsNode.getTextContent()) : 0;
+        long chips = (chipsNode != null) ? Long.parseLong(chipsNode.getTextContent()) : 0;
 
         // Return the lightweight data package
         return new SavePreview(id, name, chips);

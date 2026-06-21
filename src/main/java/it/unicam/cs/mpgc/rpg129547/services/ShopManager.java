@@ -80,7 +80,7 @@ public class ShopManager
         return InventoryManager.addLuckCharm(player,item);
     }
 
-    private static void refundPlayer(Player player, int amount){
+    private static void refundPlayer(Player player, long amount){
         GamblingManager.addChips(player, amount);
     }
 

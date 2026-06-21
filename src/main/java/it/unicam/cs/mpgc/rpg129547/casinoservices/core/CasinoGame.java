@@ -15,13 +15,13 @@ public abstract class CasinoGame
     /**
      * Represents the generic outcome of any playable casino game.
      */
-    public record GameResult(int payoutAmount, String outcomeDescription) {}
+    public record GameResult(long payoutAmount, String outcomeDescription) {}
 
     private final String gameName;
-    private final int minBet;
-    private final int maxBet;
+    private final long minBet;
+    private final long maxBet;
 
-    public CasinoGame(String gameName, int minBet, int maxBet) {
+    public CasinoGame(String gameName, long minBet, long maxBet) {
         this.gameName = gameName;
         this.minBet = minBet;
         this.maxBet = maxBet;
@@ -31,11 +31,11 @@ public abstract class CasinoGame
         return gameName;
     }
 
-    public int getMinTierBet() {
+    public long getMinTierBet() {
         return minBet;
     }
 
-    public int getMaxTierBet() {
+    public long getMaxTierBet() {
         return maxBet;
     }
 
@@ -46,7 +46,7 @@ public abstract class CasinoGame
      * @param totalRoundBet The finalized aggregate value of chips risked during this round.
      * @return true if the lifecycle completed successfully; false otherwise.
      */
-    protected final boolean executeGameRound(Player player, int totalRoundBet) {
+    protected final boolean executeGameRound(Player player, long totalRoundBet) {
         // 1. Evaluate the player's luck for the round
         LuckManager.LuckOutcome luck = LuckManager.evaluateLuck(player);
 
@@ -58,13 +58,13 @@ public abstract class CasinoGame
         SurvivalManager.decreaseEntityThirst(player, getThirstCost());
 
         // 4. Adds chips to the player's wallet if the round results in a win
-        int payout = result.payoutAmount();
+        long payout = result.payoutAmount();
         if (payout > 0) {
             GamblingManager.addChips(player, payout);
         }
 
         // 5. Post-round metrics: Calculate the earnings and trace confirmation
-        int earnings = payout - totalRoundBet;
+        long earnings = payout - totalRoundBet;
         System.out.println("[" + gameName + "] Total Wagered: " + totalRoundBet + " | Net Outcome: " + earnings);
         System.out.println("[" + gameName + "] " + result.outcomeDescription());
         return true;

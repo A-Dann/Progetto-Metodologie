@@ -1,5 +1,8 @@
 package it.unicam.cs.mpgc.rpg129547.casinoservices.core;
 
+// Static import to get GameConfig constants
+import static it.unicam.cs.mpgc.rpg129547.config.GameConfig.*;
+
 import it.unicam.cs.mpgc.rpg129547.casinoservices.blackjack.BlackjackLuckConfig;
 import it.unicam.cs.mpgc.rpg129547.casinoservices.roulette.RouletteLuckConfig;
 import it.unicam.cs.mpgc.rpg129547.casinoservices.slotmachine.SlotLuckConfig;
@@ -20,9 +23,9 @@ public class CasinoLuckEngine {
      */
     public SlotLuckConfig getSlotConfig(LuckManager.LuckOutcome luck) {
         return switch (luck) {
-            case HIGH   -> new SlotLuckConfig(-8, -8, 6, 10, 24, 24);
-            case MEDIUM -> new SlotLuckConfig(-4, -4, 3, 5, 14, 14);
-            case LOW    -> new SlotLuckConfig(-2, -2, 2, 2, 6, 6);
+            case LOW    -> new SlotLuckConfig(SLOT_LOW_CHERRY, SLOT_LOW_LEMON, SLOT_LOW_BAR, SLOT_LOW_SEVEN, SLOT_LOW_REEL2_BOOST, SLOT_LOW_REEL3_BOOST);
+            case MEDIUM -> new SlotLuckConfig(SLOT_MED_CHERRY, SLOT_MED_LEMON, SLOT_MED_BAR, SLOT_MED_SEVEN, SLOT_MED_REEL2_BOOST, SLOT_MED_REEL3_BOOST);
+            case HIGH   -> new SlotLuckConfig(SLOT_HIGH_CHERRY, SLOT_HIGH_LEMON, SLOT_HIGH_BAR, SLOT_HIGH_SEVEN, SLOT_HIGH_REEL2_BOOST, SLOT_HIGH_REEL3_BOOST);
             case NONE   -> new SlotLuckConfig(0, 0, 0, 0, 0, 0);
         };
     }
@@ -37,9 +40,9 @@ public class CasinoLuckEngine {
      */
     public RouletteLuckConfig getRouletteConfig(LuckManager.LuckOutcome luck) {
         return switch (luck) {
-            case HIGH   -> new RouletteLuckConfig(50, 20, 50);
-            case MEDIUM -> new RouletteLuckConfig(45, 15, 45);
-            case LOW    -> new RouletteLuckConfig(40, 10, 40);
+            case LOW    -> new RouletteLuckConfig(ROULETTE_LOW_INTENTION_CHANCE, ROULETTE_LOW_SINGLE_BET_CHANCE, ROULETTE_LOW_GROUP_BET_CHANCE);
+            case MEDIUM -> new RouletteLuckConfig(ROULETTE_MED_INTENTION_CHANCE, ROULETTE_MED_SINGLE_BET_CHANCE, ROULETTE_MED_GROUP_BET_CHANCE);
+            case HIGH   -> new RouletteLuckConfig(ROULETTE_HIGH_INTENTION_CHANCE, ROULETTE_HIGH_SINGLE_BET_CHANCE, ROULETTE_HIGH_GROUP_BET_CHANCE);
             case NONE   -> new RouletteLuckConfig(0, 0, 0);
         };
     }
@@ -53,23 +56,20 @@ public class CasinoLuckEngine {
      * @return a BlackjackLuckConfig containing the calibrated parameters for the card dealer.
      */
     public BlackjackLuckConfig getBlackjackConfig(LuckManager.LuckOutcome luck) {
-        int LOW_DEACTIVATION_GAP = 2;
-        int MEDIUM_DEACTIVATION_GAP = 1;
-        int HIGH_DEACTIVATION_GAP = 0;
         int activationChance;
 
         switch (luck) {
-            case HIGH   -> activationChance = 60;
-            case MEDIUM -> activationChance = 65;
-            case LOW    -> activationChance = 75;
+            case LOW    -> activationChance = BJ_LOW_CHANCE;
+            case MEDIUM -> activationChance = BJ_MED_CHANCE;
+            case HIGH   -> activationChance = BJ_HIGH_CHANCE;
             case NONE   -> activationChance = 0;
             default -> throw new IllegalStateException("Unexpected luck value: " + luck);
-        };
+        }
 
         return new BlackjackLuckConfig(
-                    activationChance,
-                   LOW_DEACTIVATION_GAP,
-                MEDIUM_DEACTIVATION_GAP,
-                   HIGH_DEACTIVATION_GAP );
+                activationChance,
+                BJ_LOW_DEACTIVATE_GAP,
+                BJ_MED_DEACTIVATE_GAP,
+                BJ_HIGH_DEACTIVATE_GAP );
     }
 }

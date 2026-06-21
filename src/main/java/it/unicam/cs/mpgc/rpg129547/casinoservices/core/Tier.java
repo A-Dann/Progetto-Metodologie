@@ -10,10 +10,10 @@ public enum Tier
     ROYAL("Royal Club", 1000000, "royal_skin");
 
     private final String tierName;
-    private final int baseBet;
+    private final long baseBet;
     private final String skinFolder;
 
-    Tier(String tierName, int baseBet, String skinFolder) {
+    Tier(String tierName, long baseBet, String skinFolder) {
         this.tierName = tierName;
         this.baseBet = baseBet;
         this.skinFolder = skinFolder;
@@ -27,18 +27,18 @@ public enum Tier
         return skinFolder;
     }
 
-    public int getMinBet() {
+    public long getMinBet() {
         return baseBet;
     }
 
-    public int getMaxBet() {
+    public long getMaxBet() {
         return baseBet * 3;
     }
 
     /**
      * Renamed to match the SingleBetCasinoGame constructor expectation (midBet)
      */
-    public int getMidBet() {
+    public long getMidBet() {
         return baseBet * 2;
     }
 }

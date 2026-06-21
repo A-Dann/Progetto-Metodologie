@@ -20,7 +20,7 @@ public class Player extends Entity implements IPlayer
 
     private int hunger;
     private int thirst;
-    private int chips;
+    private long chips;
     private int luck;
 
     /**
@@ -54,7 +54,7 @@ public class Player extends Entity implements IPlayer
      * @param thirst    The player's thirst points.
      * @param chips     The player's chips.
      */
-    public Player(String id, String name, int health, int hunger, int thirst, int chips) {
+    public Player(String id, String name, int health, int hunger, int thirst, long chips) {
         super(id, health);
 
         if (name == null || name.trim().isEmpty()) {
@@ -86,7 +86,7 @@ public class Player extends Entity implements IPlayer
         return this.thirst;
     }
 
-    public int getChips() {
+    public long getChips() {
         return this.chips;
     }
 
@@ -114,7 +114,7 @@ public class Player extends Entity implements IPlayer
         this.thirst = thirst;
     }
 
-    public void setChips(int chips) {
+    public void setChips(long chips) {
         this.chips = chips;
     }
 

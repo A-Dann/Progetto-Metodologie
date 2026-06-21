@@ -94,7 +94,7 @@ public class SlotMachine extends SingleBetCasinoGame {
         int multiplier = paytable.getMultiplier(spinResult);
 
         // Calculates the payout using the standardized roundBet parameter
-        int payoutAmount = getCurrentSelectedBet() * multiplier;
+        long payoutAmount = getCurrentSelectedBet() * multiplier;
 
         // Generates a win/loss description depending on the result.
         String description = generateDescription(spinResult, multiplier);

@@ -60,27 +60,27 @@ public class Roulette extends MultiBetCasinoGame {
      * @return the exact amount of chips successfully registered and accepted on the board (0 if rejected).
      */
     @Override
-    protected int registerBetOnBoard(Object rawBetData, int chipsBet) {
+    protected long registerBetOnBoard(Object rawBetData, long chipsBet) {
         // 1. Wrap the data in the official RouletteBetOption
         RouletteBetOption currentBetOption = wrapBetOption(rawBetData);
 
         // Reject the bet if it couldn't bet wrapped (raw data was wrong)
         if(currentBetOption == null)
-            return 0;
+            return 0L;
 
         // 2. Check if this specific bet option already exists on the board
         Bet<RouletteBetOption> matchingBet = searchBet(currentBetOption);
-        int chipsAlreadyBet = (matchingBet != null) ? matchingBet.getChipsPlaced() : 0;
+        long chipsAlreadyBet = (matchingBet != null) ? matchingBet.getChipsPlaced() : 0L;
 
         // 3. Calculate how many chips can actually be accepted based on Tier limits
-        int acceptedChips = chipsBet;
+        long acceptedChips = chipsBet;
         if (chipsAlreadyBet + chipsBet > getMaxTierBet()) {
             acceptedChips = getMaxTierBet() - chipsAlreadyBet;
         }
 
         // 4. If table limit for this option is already reached (or chips <= 0), reject the bet
         if (acceptedChips <= 0) {
-            return 0;
+            return 0L;
         }
 
         // 5. Register or update the bet on the board
@@ -140,7 +140,7 @@ public class Roulette extends MultiBetCasinoGame {
     /**
      * Creates and returns a new empty bet.
      */
-    private Bet<RouletteBetOption> createActiveBet(RouletteBetOption betOption, int chips) {
+    private Bet<RouletteBetOption> createActiveBet(RouletteBetOption betOption, long chips) {
         Bet<RouletteBetOption> newBet = new Bet<>(betOption, chips);
         this.activeBets.add(newBet);
         return newBet;
@@ -153,9 +153,9 @@ public class Roulette extends MultiBetCasinoGame {
      * @param chips     the amount of chips the player is trying to add.
      * @return the exact amount of chips successfully accepted.
      */
-    private int calculateAcceptedChips(Bet<RouletteBetOption> activeBet, int chips) {
-        int oldBetChips = activeBet.getChipsPlaced();
-        int currentChips = oldBetChips + chips;
+    private long calculateAcceptedChips(Bet<RouletteBetOption> activeBet, long chips) {
+        long oldBetChips = activeBet.getChipsPlaced();
+        long currentChips = oldBetChips + chips;
 
         // If the current total of chips surpasses the limit, clamp it and calculate the accepted amount of chips
         if (currentChips > getMaxTierBet()) {
@@ -169,7 +169,7 @@ public class Roulette extends MultiBetCasinoGame {
     /**
      * Updates the bet data structure, forcing a clamp if the limit is hit.
      */
-    private void applyChipsToBet(Bet<RouletteBetOption> betSelected, int amount){
+    private void applyChipsToBet(Bet<RouletteBetOption> betSelected, long amount){
         betSelected.addChips(amount);
     }
 
@@ -195,7 +195,7 @@ public class Roulette extends MultiBetCasinoGame {
     protected GameResult runGameLogic(Player player, LuckManager.LuckOutcome luck) {
         // Check to ensure that bets are placed
         if (activeBets.isEmpty()) {
-            return new GameResult(0, "Error: No bets were placed on the table!");
+            return new GameResult(0L, "Error: No bets were placed on the table!");
         }
 
         // Spin the wheel using the luck modifier
@@ -209,7 +209,7 @@ public class Roulette extends MultiBetCasinoGame {
                 .append(winningNumber.getColor())
                 .append("]\n");
 
-        int totalPayout = 0;
+        long totalPayout = 0L;
 
         // Process every individual bet on the table
         for (Bet<RouletteBetOption> bet : activeBets) {
@@ -224,7 +224,7 @@ public class Roulette extends MultiBetCasinoGame {
 
             if (isWin) {
                 // Calculate the specific winning amount of this bet
-                int winAmount = bet.getChipsPlaced() * paytable.getMultiplier(bet);
+                long winAmount = bet.getChipsPlaced() * paytable.getMultiplier(bet);
 
                 // Update the cumulative payout
                 totalPayout = addPayoutToTotal(bet, totalPayout);
@@ -249,10 +249,10 @@ public class Roulette extends MultiBetCasinoGame {
      * @param totalPayout the current accumulated payout.
      * @return the updated total payout.
      */
-    private int addPayoutToTotal(Bet<RouletteBetOption> bet, int totalPayout) {
+    private long addPayoutToTotal(Bet<RouletteBetOption> bet, long totalPayout) {
         if (paytable == null) return totalPayout;
         int multiplier = paytable.getMultiplier(bet);
-        int winAmount = bet.getChipsPlaced() * multiplier;
+        long winAmount = bet.getChipsPlaced() * multiplier;
         return totalPayout + winAmount;
     }
 

@@ -10,18 +10,18 @@ import it.unicam.cs.mpgc.rpg129547.services.GamblingManager;
 public abstract class SingleBetCasinoGame extends CasinoGame {
 
     // Currently selected bet value from the UI
-    private int currentSelectedBet;
+    private long currentSelectedBet;
 
     // Middle-tier bet value for quick UI button mapping
-    private final int midBet;
+    private final long midBet;
 
-    public SingleBetCasinoGame(String gameName, int minBet, int midBet, int maxBet) {
+    public SingleBetCasinoGame(String gameName, long minBet, long midBet, long maxBet) {
         super(gameName, minBet, maxBet);
         this.midBet = midBet;
         this.currentSelectedBet = getMinTierBet();
     }
 
-    public final int getMidBet() {
+    public final long getMidBet() {
         return this.midBet;
     }
 
@@ -29,7 +29,7 @@ public abstract class SingleBetCasinoGame extends CasinoGame {
      * UI ACTION: Player clicks a bet button (e.g., "Min Bet", "Mid Bet", "Max Bet").
      * Saves the bet if it matches one of the betting options.
      */
-    public final void setCurrentBet(int amount) {
+    public final void setCurrentBet(long amount) {
         if (amount == getMinTierBet() || amount == this.midBet || amount == getMaxTierBet()) {
             this.currentSelectedBet = amount;
         } else {
@@ -37,7 +37,7 @@ public abstract class SingleBetCasinoGame extends CasinoGame {
         }
     }
 
-    protected int getCurrentSelectedBet() {
+    protected long getCurrentSelectedBet() {
         return this.currentSelectedBet;
     }
 

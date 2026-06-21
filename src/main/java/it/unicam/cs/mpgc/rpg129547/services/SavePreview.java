@@ -8,4 +8,4 @@ package it.unicam.cs.mpgc.rpg129547.services;
  * @param name   The character name.
  * @param chips  Amount of chips the player has.
  */
-public record SavePreview(String id, String name, int chips) {}
+public record SavePreview(String id, String name, long chips) {}
