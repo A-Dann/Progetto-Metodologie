@@ -11,13 +11,21 @@ import java.util.Objects;
  */
 public class VictoryItem extends GenericObject implements UsableItem
 {
-    public VictoryItem(String id, String nome, String descrizione, int price) {
+    private final String status;
+
+    public VictoryItem(String id, String nome, String descrizione, int price, String status) {
         super(id, nome, descrizione, price);
+
+        if (status.isBlank()) {
+            throw new IllegalArgumentException("Object Status cannot be blank");
+        }
+        this.status = status;
     }
 
     @Override
     public void applyEffect(Player player) {
         Objects.requireNonNull(player, "Cannot use the object with a null player");
-        //implementare
+
+        player.addState(status);
     }
 }

@@ -2,10 +2,7 @@ package it.unicam.cs.mpgc.rpg129547.services;
 
 import static it.unicam.cs.mpgc.rpg129547.config.GameConfig.ITEMS_DATABASE_PATH;
 import it.unicam.cs.mpgc.rpg129547.coreItems.GenericObject;
-import it.unicam.cs.mpgc.rpg129547.items.Food;
-import it.unicam.cs.mpgc.rpg129547.items.Drink;
-import it.unicam.cs.mpgc.rpg129547.items.LuckyCharm;
-import it.unicam.cs.mpgc.rpg129547.items.Medicine;
+import it.unicam.cs.mpgc.rpg129547.items.*;
 import it.unicam.cs.mpgc.rpg129547.models.Shop;
 
 import org.w3c.dom.Document;
@@ -101,18 +98,28 @@ public class ItemLoader
      * @return A subclass instance of GenericObject, or null if the category is unknown.
      */
     private static GenericObject createItemFromElement(Element itemElement) {
-        int price = Integer.parseInt(itemElement.getAttribute("price"));
-        int value = Integer.parseInt(itemElement.getAttribute("value"));
-        String id = itemElement.getAttribute("id");
-        String name = itemElement.getAttribute("name");
-        String description = itemElement.getAttribute("description");
         String category = itemElement.getParentNode().getNodeName();
 
+        String id = itemElement.getAttribute("id");
+        String name = itemElement.getAttribute("name");
+        int price = Integer.parseInt(itemElement.getAttribute("price"));
+        String description = itemElement.getAttribute("description");
+
+        String status = "NONE";
+        int points = 0;
+
+        if(category.equals("victoryitems")) {
+            status = itemElement.getAttribute("status");
+        }
+        else
+            points = Integer.parseInt(itemElement.getAttribute("points"));
+
         return switch (category) {
-            case "foods" -> new Food(id, name, description, price, value);
-            case "drinks" -> new Drink(id, name, description, price, value);
-            case "medicines" -> new Medicine(id, name, description, price, value);
-            case "luckycharms" -> new LuckyCharm(id, name, description, price, value);
+            case "foods" -> new Food(id, name, description, price, points);
+            case "drinks" -> new Drink(id, name, description, price, points);
+            case "medicines" -> new Medicine(id, name, description, price, points);
+            case "luckycharms" -> new LuckyCharm(id, name, description, price, points);
+            case "victoryitems" -> new VictoryItem(id, name, description, price, status);
             default -> {
                 System.err.println("[Database] Warning: Unknown item category detected '" + category + "' for item: " + name);
                 yield null;
