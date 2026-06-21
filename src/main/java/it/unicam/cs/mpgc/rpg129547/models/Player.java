@@ -1,6 +1,10 @@
 package it.unicam.cs.mpgc.rpg129547.models;
 
 import it.unicam.cs.mpgc.rpg129547.interfaces.IPlayer;
+
+import java.util.HashSet;
+import java.util.Set;
+
 import static it.unicam.cs.mpgc.rpg129547.config.GameConfig.*;
 
 /**
@@ -11,6 +15,7 @@ public class Player extends Entity implements IPlayer
 {
     private String name;
 
+    private final Set<String> activeStates;
     private final Inventory inventory;
 
     private int hunger;
@@ -30,6 +35,7 @@ public class Player extends Entity implements IPlayer
         }
         this.name = name.trim();
 
+        this.activeStates = new HashSet<>();
         this.inventory = new Inventory();
 
         this.hunger = STARTING_HUNGER;
@@ -56,6 +62,7 @@ public class Player extends Entity implements IPlayer
         }
         this.name = name.trim();
 
+        this.activeStates = new HashSet<>();
         this.inventory = new Inventory();
 
         this.hunger = hunger;
@@ -113,5 +120,48 @@ public class Player extends Entity implements IPlayer
 
     public void setLuck(int luck) {
         this.luck = luck;
+    }
+
+    /* ---------------------------------------------------------------------------------
+     * STATE METHODS
+     * These methods are used to manage the player's states.
+     * ---------------------------------------------------------------------------------- */
+    /**
+     * Adds an active state/effect to the player.
+     * @param state The name of the state.
+     */
+    public void addState(String state) {
+        if (state != null && !state.isBlank()) {
+            this.activeStates.add(state.toUpperCase());
+        }
+    }
+
+    /**
+     * Removes an active state/effect from the player.
+     * @param state The name of the state to remove.
+     */
+    public void removeState(String state) {
+        if (state != null) {
+            this.activeStates.remove(state.toUpperCase());
+        }
+    }
+
+    /**
+     * Checks if the player currently has a specific state.
+     * @param state The name of the state to check.
+     * @return true if the state is active, false otherwise.
+     */
+    public boolean hasState(String state) {
+        if (state == null)
+            return false;
+
+        return this.activeStates.contains(state.toUpperCase());
+    }
+
+    /**
+     * @return A copy of all active states.
+     */
+    public Set<String> getActiveStates() {
+        return new HashSet<>(this.activeStates);
     }
 }

@@ -9,6 +9,7 @@ import it.unicam.cs.mpgc.rpg129547.models.Player;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -64,6 +65,7 @@ public class PlayerProfileManager
             root.appendChild(XMLUtil.createTextElement(document, "hunger", String.valueOf(STARTING_HUNGER)));
             root.appendChild(XMLUtil.createTextElement(document, "thirst", String.valueOf(STARTING_THIRST)));
             root.appendChild(XMLUtil.createTextElement(document, "chips", String.valueOf(STARTING_CHIPS)));
+            root.appendChild(XMLUtil.buildStatesElement(document, Set.of()));
             root.appendChild(XMLUtil.buildInventoryElement(document, new Inventory()));
 
             // Tell the Serializer to save everything into the XML file
@@ -113,7 +115,17 @@ public class PlayerProfileManager
 
             currentPlayer = new Player(playerId, playerName, playerHealth, playerHunger, playerThirst, playerChips);
 
-            // 2. Loads items into the inventory
+            // 2. Loads every state into the player's activeStates Set
+            // Get all <state> tags and load them into the currentPlayer Set
+            NodeList states = root.getElementsByTagName("state");
+            for (int i = 0; i < states.getLength(); i++)
+            {
+                Element stateElement = (Element) states.item(i);
+                String stateName = stateElement.getTextContent().trim();
+                currentPlayer.addState(stateName);
+            }
+
+            // 3. Loads items into the inventory
             // Get all <slot> tags and use ItemLoader to reconstruct the actual game objects
             NodeList slots = root.getElementsByTagName("slot");
             for (int i = 0; i < slots.getLength(); i++) {
@@ -131,7 +143,7 @@ public class PlayerProfileManager
                 }
             }
 
-            // 3. Loads the equipped lucky charm
+            // 4. Loads the equipped lucky charm
             // Check if there was an item equipped inside the <equipped_lucky> tag
             Node luckyNode = root.getElementsByTagName("equipped_lucky").item(0);
             if (luckyNode != null) {
@@ -176,11 +188,15 @@ public class PlayerProfileManager
             root.setAttribute("id", playerId);
             document.appendChild(root);
 
+            root.appendChild(XMLUtil.createTextElement(document, "name", currentPlayer.getName()));
+
             // Get live values from the Player object in RAM and write them into the XML tags
             root.appendChild(XMLUtil.createTextElement(document, "health", String.valueOf(currentPlayer.getHealth())));
             root.appendChild(XMLUtil.createTextElement(document, "hunger", String.valueOf(currentPlayer.getHunger())));
             root.appendChild(XMLUtil.createTextElement(document, "thirst", String.valueOf(currentPlayer.getThirst())));
             root.appendChild(XMLUtil.createTextElement(document, "chips", String.valueOf(currentPlayer.getChips())));
+
+            root.appendChild(XMLUtil.buildStatesElement(document, currentPlayer.getActiveStates()));
             root.appendChild(XMLUtil.buildInventoryElement(document, currentPlayer.getInventory()));
 
             // Permanently save the updated file to the disk

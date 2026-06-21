@@ -8,6 +8,8 @@ import it.unicam.cs.mpgc.rpg129547.models.Inventory;
 import java.io.File;
 import java.io.InputStream;
 import java.nio.file.Paths;
+import java.util.Set;
+
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import javax.xml.parsers.DocumentBuilder;
@@ -88,6 +90,20 @@ public final class XMLUtil
         Element element = doc.createElement(tagName);
         element.appendChild(doc.createTextNode(value));
         return element;
+    }
+
+    /**
+     * Generates a structural <states> DOM element populated with each player state.
+     */
+    public static Element buildStatesElement(Document doc, Set<String> playerStates) {
+        Element statesElement = doc.createElement("states");
+
+        for (String state : playerStates) {
+            Element stateElement = createTextElement(doc, "state", state);
+            statesElement.appendChild(stateElement);
+        }
+
+        return statesElement;
     }
 
     /**
