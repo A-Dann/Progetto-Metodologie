@@ -18,25 +18,19 @@ public abstract class CasinoGame
     public record GameResult(long payoutAmount, String outcomeDescription) {}
 
     private final String gameName;
-    private final long minBet;
-    private final long maxBet;
+    protected Tier currentTier;
 
-    public CasinoGame(String gameName, long minBet, long maxBet) {
+    public CasinoGame(String gameName, Tier currentTier) {
         this.gameName = gameName;
-        this.minBet = minBet;
-        this.maxBet = maxBet;
+        this.currentTier = currentTier;
     }
 
     public final String getGameName() {
         return gameName;
     }
 
-    public long getMinTierBet() {
-        return minBet;
-    }
-
-    public long getMaxTierBet() {
-        return maxBet;
+    public String getTierName(){
+        return this.currentTier.getTierName();
     }
 
     /**
@@ -67,6 +61,32 @@ public abstract class CasinoGame
         long earnings = payout - totalRoundBet;
         System.out.println("[" + gameName + "] Total Wagered: " + totalRoundBet + " | Net Outcome: " + earnings);
         System.out.println("[" + gameName + "] " + result.outcomeDescription());
+        return true;
+    }
+
+    /**
+     * UI ACTION: Changes the current table tier when triggered.
+     * Updates the game limits dynamically and resets any active bets on the layout to prevent exploits.
+     *
+     * @param player     The active playing entity requesting the tier change.
+     * @param targetTier The specific tier selected by the user.
+     * @return true always, as tier access validation is handled strictly by the UI layer.
+     */
+    public final boolean changeTableTier(Player player, Tier targetTier) {
+        // 1. Safety reset: Refund and clear active layout bets if it's a multi-bet game
+        if (this instanceof MultiBetCasinoGame multiGame) {
+            multiGame.clearMultiBetsAndRefund(player);
+        }
+
+        // 2. Dynamic limit synchronization using the concrete setters
+        this.currentTier = targetTier;
+
+        // 3. Default selection adjustment if it's a quick-button single bet game
+        if (this instanceof SingleBetCasinoGame singleGame) {
+            singleGame.setCurrentBet(targetTier.getMinBet());
+        }
+
+        System.out.println("[" + gameName + "] Table switched successfully! Welcome to the " + targetTier.getTierName() + ".");
         return true;
     }
 

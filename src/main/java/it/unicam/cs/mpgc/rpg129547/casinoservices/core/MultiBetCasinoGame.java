@@ -12,8 +12,8 @@ public abstract class MultiBetCasinoGame extends CasinoGame {
     // Total value of all chips currently sitting on the table board
     private long totalAccumulatedChipsOnTable = 0;
 
-    public MultiBetCasinoGame(String gameName, long minBet, long maxBet) {
-        super(gameName, minBet, maxBet);
+    public MultiBetCasinoGame(String gameName, Tier initialTier) {
+        super(gameName, initialTier);
     }
 
     /**

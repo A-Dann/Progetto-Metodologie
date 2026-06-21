@@ -20,8 +20,7 @@ public class Roulette extends MultiBetCasinoGame {
     // ====================================================================================
 
     private final Random random = new Random();
-    private final Tier tier;
-    private final RoulettePaytable paytable;
+    private final RoulettePayTable payTable;
     private final CasinoLuckEngine luckEngine; // Injected Engine
     
     // Container for active bets placed on the table
@@ -29,19 +28,16 @@ public class Roulette extends MultiBetCasinoGame {
 
     /**
      * Constructor initializing the Roulette engine with its tier configuration,
-     * its dedicated external paytable, and the centralized luck engine.
+     * its dedicated external payTable, and the centralized luck engine.
      *
-     * @param tier       the slot tier defining betting limits.
-     * @param paytable   the external paytable containing the game rules and multipliers.
-     * @param luckEngine the centralized engine managing casino luck configurations.
+     * @param initialTier the tier in which the game opens on.
+     * @param payTable    the external payTable containing the game rules and multipliers.
+     * @param luckEngine  the centralized engine managing casino luck configurations.
      */
-    public Roulette(Tier tier, RoulettePaytable paytable, CasinoLuckEngine luckEngine) {
-        super(
-                tier.name() + " Roulette",
-                tier.getMinBet(),
-                tier.getMaxBet() );
-        this.tier = tier;
-        this.paytable = paytable;
+    public Roulette(Tier initialTier, RoulettePayTable payTable, CasinoLuckEngine luckEngine) {
+        super(initialTier.getTierName() + " Roulette", initialTier);
+
+        this.payTable = payTable;
         this.luckEngine = luckEngine;
     }
 
@@ -72,13 +68,14 @@ public class Roulette extends MultiBetCasinoGame {
         Bet<RouletteBetOption> matchingBet = searchBet(currentBetOption);
         long chipsAlreadyBet = (matchingBet != null) ? matchingBet.getChipsPlaced() : 0L;
 
-        // 3. Calculate how many chips can actually be accepted based on Tier limits
-        long acceptedChips = chipsBet;
-        if (chipsAlreadyBet + chipsBet > getMaxTierBet()) {
-            acceptedChips = getMaxTierBet() - chipsAlreadyBet;
+        // 3. If it's a new bet placement, it MUST meet the minimum Tier bet
+        if (matchingBet == null && chipsBet < currentTier.getMinBet()) {
+            System.out.println("[" + getGameName() + "] Bet rejected: New placement on this option must be at least " + currentTier.getMinBet());
+            return 0L; // Complete rejection, MultiBetCasinoGame will handle the refund
         }
 
-        // 4. If table limit for this option is already reached (or chips <= 0), reject the bet
+        // 4. Calculate accepted chips via helper and reject if limit is hit
+        long acceptedChips = calculateAcceptedChips(matchingBet, chipsBet);
         if (acceptedChips <= 0) {
             return 0L;
         }
@@ -154,12 +151,12 @@ public class Roulette extends MultiBetCasinoGame {
      * @return the exact amount of chips successfully accepted.
      */
     private long calculateAcceptedChips(Bet<RouletteBetOption> activeBet, long chips) {
-        long oldBetChips = activeBet.getChipsPlaced();
+        long oldBetChips = (activeBet != null) ? activeBet.getChipsPlaced() : 0L;
         long currentChips = oldBetChips + chips;
 
         // If the current total of chips surpasses the limit, clamp it and calculate the accepted amount of chips
-        if (currentChips > getMaxTierBet()) {
-            return getMaxTierBet() - oldBetChips;
+        if (currentChips > currentTier.getMaxBet()) {
+            return currentTier.getMaxBet() - oldBetChips;
         }
 
         // If it doesn't exceed the limit, we accept all the chips
@@ -216,7 +213,7 @@ public class Roulette extends MultiBetCasinoGame {
             RouletteBetOption betType = bet.getGameType();
 
             // Payout and win evaluation is entirely delegated to the Paytable
-            boolean isWin = (paytable != null) && paytable.evaluateBet(bet, winningNumber);
+            boolean isWin = (payTable != null) && payTable.evaluateBet(bet, winningNumber);
 
             String betDetails = (betType.type() == RouletteBetOption.BetType.SINGLE_NUMBER)
                     ? "Single Number #" + betType.chosenNumber()
@@ -224,7 +221,7 @@ public class Roulette extends MultiBetCasinoGame {
 
             if (isWin) {
                 // Calculate the specific winning amount of this bet
-                long winAmount = bet.getChipsPlaced() * paytable.getMultiplier(bet);
+                long winAmount = bet.getChipsPlaced() * payTable.getMultiplier(bet);
 
                 // Update the cumulative payout
                 totalPayout = addPayoutToTotal(bet, totalPayout);
@@ -250,8 +247,8 @@ public class Roulette extends MultiBetCasinoGame {
      * @return the updated total payout.
      */
     private long addPayoutToTotal(Bet<RouletteBetOption> bet, long totalPayout) {
-        if (paytable == null) return totalPayout;
-        int multiplier = paytable.getMultiplier(bet);
+        if (payTable == null) return totalPayout;
+        int multiplier = payTable.getMultiplier(bet);
         long winAmount = bet.getChipsPlaced() * multiplier;
         return totalPayout + winAmount;
     }
@@ -279,7 +276,7 @@ public class Roulette extends MultiBetCasinoGame {
         }
 
         // Safety check, if something didn't load spins normally
-        if (paytable == null || luckEngine == null) {
+        if (payTable == null || luckEngine == null) {
             return numbers[random.nextInt(numbers.length)];
         }
 
@@ -306,7 +303,7 @@ public class Roulette extends MultiBetCasinoGame {
             if (random.nextInt(100) < nudgeChance) {
                 List<RouletteNumber> winningOptions = new ArrayList<>();
                 for (RouletteNumber num : numbers) {
-                    if (paytable.evaluateBet(targetBet, num)) {
+                    if (payTable.evaluateBet(targetBet, num)) {
                         winningOptions.add(num);
                     }
                 }

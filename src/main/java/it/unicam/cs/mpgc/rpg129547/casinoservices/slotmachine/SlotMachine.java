@@ -56,8 +56,7 @@ public class SlotMachine extends SingleBetCasinoGame {
     private static final int REEL_3_BOOST = 46; // Base boost to match Reel 1 & Reel 2
 
     private final Random random = new Random();
-    private final Tier tier;
-    private final Paytable<SpinResult> paytable;
+    private final Paytable<SpinResult> payTable;
     private final CasinoLuckEngine luckEngine; // Injected Engine
 
     /**
@@ -69,16 +68,10 @@ public class SlotMachine extends SingleBetCasinoGame {
      * Constructor initializing the Slot Machine with its dynamic tier configuration,
      * its dedicated external paytable, and the centralized luck engine.
      */
-    public SlotMachine(Tier tier, Paytable<SpinResult> paytable, CasinoLuckEngine luckEngine) {
-        // Aligned with the new 4-parameter constructor of SingleBetCasinoGame
-        super(
-                tier.name() + " Slot Machine",
-                tier.getMinBet(),
-                tier.getMidBet(),   // Added to support the mid button
-                tier.getMaxBet()    // Added to support the max button
-        );
-        this.tier = tier;
-        this.paytable = paytable;
+    public SlotMachine(Tier initialTier, Paytable<SpinResult> payTable, CasinoLuckEngine luckEngine) {
+        super(initialTier.getTierName() + " Slot Machine", initialTier);
+
+        this.payTable = payTable;
         this.luckEngine = luckEngine;
     }
 
@@ -91,7 +84,7 @@ public class SlotMachine extends SingleBetCasinoGame {
         SpinResult spinResult = this.spin(luck);
 
         // Let the Paytable evaluate the spin result to get the multiplier
-        int multiplier = paytable.getMultiplier(spinResult);
+        int multiplier = payTable.getMultiplier(spinResult);
 
         // Calculates the payout using the standardized roundBet parameter
         long payoutAmount = getCurrentSelectedBet() * multiplier;
@@ -236,6 +229,10 @@ public class SlotMachine extends SingleBetCasinoGame {
         int remainingSpace = TOTAL_PROBABILITY_RANGE - newBoostedWeight;
         int totalWeight = newBoostedWeight;
 
+        // Safety check: if no space remains or symbols are missing, prevent division by zero
+        if (weightSumOfNonBoostedSymbols <= 0 || remainingSpace <= 0)
+            return totalWeight;
+
         for (Map.Entry<Symbols, Integer> symbolProbability : sourceMap.entrySet()) {
             Symbols symbol = symbolProbability.getKey();
 
@@ -244,8 +241,8 @@ public class SlotMachine extends SingleBetCasinoGame {
             }
 
             int originalWeight = symbolProbability.getValue();
-            float ratio = (float) originalWeight / weightSumOfNonBoostedSymbols;
-            int newWeight = Math.round(ratio * remainingSpace);
+            double ratio = (double) originalWeight / weightSumOfNonBoostedSymbols;
+            int newWeight = Math.max(1, (int) Math.round(ratio * remainingSpace));
 
             map.put(symbol, newWeight);
             totalWeight += newWeight;
@@ -260,7 +257,10 @@ public class SlotMachine extends SingleBetCasinoGame {
             for (Symbols symbol : Symbols.values()) {
                 if (symbol != boostedSymbol && map.containsKey(symbol)) {
                     int currentValue = map.get(symbol);
-                    map.put(symbol, Math.max(0, currentValue + difference));
+
+                    int newValue = currentValue + difference;
+                    if(newValue > 0)
+                        map.put(symbol, newValue);
                     break;
                 }
             }

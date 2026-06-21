@@ -12,17 +12,10 @@ public abstract class SingleBetCasinoGame extends CasinoGame {
     // Currently selected bet value from the UI
     private long currentSelectedBet;
 
-    // Middle-tier bet value for quick UI button mapping
-    private final long midBet;
+    public SingleBetCasinoGame(String gameName, Tier initialTier) {
+        super(gameName, initialTier);
 
-    public SingleBetCasinoGame(String gameName, long minBet, long midBet, long maxBet) {
-        super(gameName, minBet, maxBet);
-        this.midBet = midBet;
-        this.currentSelectedBet = getMinTierBet();
-    }
-
-    public final long getMidBet() {
-        return this.midBet;
+        this.currentSelectedBet = initialTier.getMinBet();
     }
 
     /**
@@ -30,7 +23,7 @@ public abstract class SingleBetCasinoGame extends CasinoGame {
      * Saves the bet if it matches one of the betting options.
      */
     public final void setCurrentBet(long amount) {
-        if (amount == getMinTierBet() || amount == this.midBet || amount == getMaxTierBet()) {
+        if (amount == currentTier.getMinBet() || amount == currentTier.getMidBet() || amount == currentTier.getMaxBet()) {
             this.currentSelectedBet = amount;
         } else {
             System.out.println("[" + getGameName() + "] Selection Rejection: " + amount + " is not a valid tier.");

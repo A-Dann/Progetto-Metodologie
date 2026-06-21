@@ -10,13 +10,13 @@ import java.util.Map;
  * Handles the payout rules and multipliers for the Roulette game.
  * Implements the Paytable interface tailored for generic roulette Bets using RouletteBetOption.
  */
-public class RoulettePaytable implements Paytable<Bet<RouletteBetOption>>
+public class RoulettePayTable implements Paytable<Bet<RouletteBetOption>>
 {
 
     /**
      * The single static instance of the paytable (Singleton Pattern).
      */
-    private static final RoulettePaytable INSTANCE = new RoulettePaytable();
+    private static final RoulettePayTable INSTANCE = new RoulettePayTable();
 
     /**
      * Map that stores the association between roulette bet types and their winning multipliers.
@@ -48,15 +48,15 @@ public class RoulettePaytable implements Paytable<Bet<RouletteBetOption>>
     /**
      * Private constructor to prevent external instantiation.
      */
-    private RoulettePaytable() {
+    private RoulettePayTable() {
     }
 
     /**
      * Provides global access to the single instance of this class.
      *
-     * @return the RoulettePaytable instance.
+     * @return the RoulettePayTable instance.
      */
-    public static RoulettePaytable getInstance() {
+    public static RoulettePayTable getInstance() {
         return INSTANCE;
     }
 

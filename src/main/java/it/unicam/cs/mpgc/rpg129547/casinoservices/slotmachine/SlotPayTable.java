@@ -8,12 +8,12 @@ import java.util.Map;
 /**
  * Handles the payout rules and multipliers for the Slot Machine.
  */
-public class SlotPaytable implements Paytable<SlotMachine.SpinResult>
+public class SlotPayTable implements Paytable<SlotMachine.SpinResult>
 {
     /**
-     * The single static instance of the paytable.
+     * The single static instance of the payTable.
      */
-    private static final SlotPaytable INSTANCE = new SlotPaytable();
+    private static final SlotPayTable INSTANCE = new SlotPayTable();
 
     /**
      * Map that stores the association between slot symbols and their winning multipliers.
@@ -34,13 +34,13 @@ public class SlotPaytable implements Paytable<SlotMachine.SpinResult>
     /**
      * Private constructor to prevent external instantiation.
      */
-    private SlotPaytable() {}
+    private SlotPayTable() {}
 
     /**
      * Provides global access to the single instance of this class.
-     * @return the SlotPaytable instance.
+     * @return the SlotPayTable instance.
      */
-    public static SlotPaytable getInstance() {
+    public static SlotPayTable getInstance() {
         return INSTANCE;
     }
 
