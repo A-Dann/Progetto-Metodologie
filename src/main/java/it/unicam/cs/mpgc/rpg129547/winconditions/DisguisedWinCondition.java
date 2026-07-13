@@ -6,7 +6,7 @@ import it.unicam.cs.mpgc.rpg129547.models.Player;
 /**
  * This win condition is satisfied when the player is disguised
  */
-public class DisguiseWinCondition implements WinCondition {
+public class DisguisedWinCondition implements WinCondition {
     @Override
     public boolean isSatisfied(Player player) {
         if(player == null)

@@ -1,16 +1,18 @@
 import it.unicam.cs.mpgc.rpg129547.casinoservices.blackjack.BlackjackHand;
-import it.unicam.cs.mpgc.rpg129547.casinoservices.casinomodels.Card;
+import it.unicam.cs.mpgc.rpg129547.models.casino.Card;
 import it.unicam.cs.mpgc.rpg129547.casinoservices.core.CasinoLuckEngine;
 import it.unicam.cs.mpgc.rpg129547.casinoservices.core.Tier;
 import it.unicam.cs.mpgc.rpg129547.casinoservices.roulette.Roulette;
-import it.unicam.cs.mpgc.rpg129547.casinoservices.roulette.RoulettePaytable;
+import it.unicam.cs.mpgc.rpg129547.casinoservices.roulette.RoulettePayTable;
 import it.unicam.cs.mpgc.rpg129547.casinoservices.slotmachine.SlotMachine;
-import it.unicam.cs.mpgc.rpg129547.casinoservices.slotmachine.SlotPaytable; // Verifica che il nome coincida
-import it.unicam.cs.mpgc.rpg129547.casinoservices.slotmachine.SlotPaytable;
+import it.unicam.cs.mpgc.rpg129547.casinoservices.slotmachine.SlotPayTable;
 import it.unicam.cs.mpgc.rpg129547.config.GameConfig;
 import it.unicam.cs.mpgc.rpg129547.models.Inventory;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
-import it.unicam.cs.mpgc.rpg129547.services.*;
+import it.unicam.cs.mpgc.rpg129547.services.persistence.XMLUtil;
+import it.unicam.cs.mpgc.rpg129547.services.player.GamblingManager;
+import it.unicam.cs.mpgc.rpg129547.services.player.HealthManager;
+import it.unicam.cs.mpgc.rpg129547.services.player.SurvivalManager;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,7 +35,7 @@ class FullGameIntegrationTest {
     @BeforeEach
     void setUp() {
         Inventory inventory = new Inventory();
-        player = new Player("UltimateTester", inventory);
+        player = new Player("UltimateTester");
     }
 
     @AfterAll
@@ -102,7 +104,7 @@ class FullGameIntegrationTest {
 
         // --- 3.2. Roulette ---
         CasinoLuckEngine casinoLuckEngine = new CasinoLuckEngine();
-        Roulette roulette = new Roulette(Tier.ROOKIE, RoulettePaytable.getInstance(), casinoLuckEngine);
+        Roulette roulette = new Roulette(Tier.ROOKIE, RoulettePayTable.getInstance(), casinoLuckEngine);
 
         try {
             roulette.placeMultiBet(player, 17, 20); // Puntiamo 20 fiches sul 17
@@ -110,27 +112,23 @@ class FullGameIntegrationTest {
             roulette.placeMultiBet(player, 20, 17);
         }
 
-        int chipsDopoPuntata = player.getChips();
+        long chipsDopoPuntata = player.getChips();
         assertTrue(chipsDopoPuntata == 380 || chipsDopoPuntata == 383, "Le fiches devono essere scalate dalla Roulette");
 
         roulette.clearMultiBetsAndRefund(player);
         assertEquals(400, player.getChips(), "Il rimborso deve riportare il portafoglio a 400");
 
         // --- 3.3. Slot Machine (SINGLE BET) ---
-        SlotMachine slotMachine = new SlotMachine(Tier.ROOKIE, SlotPaytable.getInstance(), casinoLuckEngine);
+        SlotMachine slotMachine = new SlotMachine(Tier.ROOKIE, SlotPayTable.getInstance(), casinoLuckEngine);
 
-        // 🔥 IL FIX: Diamo da mangiare e da bere al giocatore per evitare danni da inedia durante il gioco!
-        SurvivalManager.increaseEntityHunger(player, 50); // La fame va a 50
-        SurvivalManager.increaseEntityThirst(player, 50); // La sete va a 50
+        SurvivalManager.increaseEntityHunger(player, 50);
+        SurvivalManager.increaseEntityThirst(player, 50);
 
-        // Seleziona l'opzione desiderata tramite il metodo centralizzato della classe madre (Scommessa Media = 20)
-        slotMachine.setCurrentBet(slotMachine.getMidBet());
+        slotMachine.setCurrentBet(slotMachine.getCurrentTier().getMinBet());
 
-        // Gioca il round: consumerà 1 di fame e 1 di sete (salendo a 49), senza toccare la salute (che resta a 100)
         boolean slotResult = slotMachine.play(player);
         assertTrue(slotResult, "Le fiches devono essere scalate dalla Slot Machine");
 
-        // Forziamo il ripristino a 400 fiches per la Fase 4 dell'XML
         player.setChips(400);
 
         // ====================================================================================
@@ -152,7 +150,8 @@ class FullGameIntegrationTest {
         Element rootElement = docToWrite.createElement("player_profile");
         docToWrite.appendChild(rootElement);
 
-        rootElement.appendChild(XMLUtil.createTextElement(docToWrite, "name", player.getId()));
+        // Scriviamo usando il tag "name" coerentemente col test di lettura sotto
+        rootElement.appendChild(XMLUtil.createTextElement(docToWrite, "name", player.getName()));
         rootElement.appendChild(XMLUtil.createTextElement(docToWrite, "health", String.valueOf(player.getHealth())));
         rootElement.appendChild(XMLUtil.createTextElement(docToWrite, "hunger", String.valueOf(player.getHunger())));
         rootElement.appendChild(XMLUtil.createTextElement(docToWrite, "thirst", String.valueOf(player.getThirst())));
@@ -168,11 +167,12 @@ class FullGameIntegrationTest {
         Document docToRead = assertDoesNotThrow(() -> XMLUtil.readDocument(new File(TEST_SAVE_PATH)));
         assertNotNull(docToRead);
 
-        String loadedName = docToRead.getElementsByTagName("name").item(0).getTextContent();
+        // Lettura corretta del tag "name" senza causare NullPointerException
+        String loadedID = docToRead.getElementsByTagName("name").item(0).getTextContent();
         int loadedHealth = Integer.parseInt(docToRead.getElementsByTagName("health").item(0).getTextContent());
         int loadedChips = Integer.parseInt(docToRead.getElementsByTagName("chips").item(0).getTextContent());
 
-        assertEquals("UltimateTester", loadedName);
+        assertEquals("UltimateTester", loadedID);
         assertEquals(90, loadedHealth);
         assertEquals(650, loadedChips);
     }

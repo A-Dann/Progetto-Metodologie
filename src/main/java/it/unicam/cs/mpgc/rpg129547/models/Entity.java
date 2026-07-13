@@ -9,11 +9,13 @@ public abstract class Entity implements Health
 {
 
     private final String id;
+    private boolean isDead;
     private int health;
 
 
     public Entity(String id,  int health) {
         this.id = id;
+        this.isDead = false;
         this.health = health;
     }
 
@@ -22,8 +24,16 @@ public abstract class Entity implements Health
         return id;
     }
 
+    public boolean isDead() {
+        return isDead;
+    }
+
     public int getHealth() {
         return health;
+    }
+
+    public void declareDead(){
+        this.isDead = true;
     }
 
     public void setHealth(int health) {

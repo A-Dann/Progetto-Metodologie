@@ -320,18 +320,4 @@ public class Roulette extends MultiBetCasinoGame {
         // ==========================================
         return numbers[random.nextInt(numbers.length)];
     }
-
-    // ====================================================================================
-    // 4. OVERRIDES (PHYSICAL STRAIN)
-    // ====================================================================================
-
-    @Override
-    public int getHungerCost() {
-        return 3;
-    }
-
-    @Override
-    public int getThirstCost() {
-        return 2;
-    }
 }

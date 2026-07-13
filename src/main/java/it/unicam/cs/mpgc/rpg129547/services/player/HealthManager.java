@@ -22,7 +22,7 @@ public class HealthManager
             applyMaxHealth(entity);
         } else if (isDead(entity, value)) {
             entity.setHealth(MIN_STAT);
-            // TODO: Implement death logic here (e.g., game over if save file is corrupted at 0 HP)
+            entity.declareDead();
         } else {
             entity.setHealth(value);
         }
@@ -56,7 +56,8 @@ public class HealthManager
 
         if (isDead(entity, newHealth))
         {
-            // TODO: Implement death logic here (e.g., game over or trigger defeat state)
+            entity.setHealth(MIN_STAT);
+            entity.declareDead();
         } else
         {
             entity.setHealth(newHealth);

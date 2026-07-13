@@ -27,6 +27,32 @@
         </luckycharms>
     </shop>
 
+    <!-- The VENDING MACHINE -->
+    <shop name="vending_machine">
+        <foods>
+            <item id="vending_foods_gum"       name="Gum"       price="1" points="2"  description="Loses its flavor after three chews. At least it temporarily kills the taste of being broke." />
+            <item id="vending_foods_peanuts"   name="Peanuts"   price="2" points="5"  description="Soft, rancid, and completely stripped of salt. Chewing on these feels like eating gravel." />
+            <item id="vending_foods_crackers"  name="Crackers"  price="3" points="10" description="I don't see a single intact cracker. They expire next month, but they already taste like dust and sadness." />
+            <item id="vending_foods_chocolate" name="Chocolate" price="4" points="15" description="A melted chocolate bar covered in a sketchy white coating. It will probably give me a stomach ache, but it's cheap." />
+        </foods>
+
+        <drinks>
+            <item id="vending_drinks_water" name="Water" price="1" points="5"  description="Bottled water, but the machine's cooling system broke down in 1998. It tastes like warm plastic." />
+            <item id="vending_drinks_juice" name="Juice" price="2" points="10" description="Supposed to taste like orange, but it feels like drinking liquid chalk mixed with battery fluid." />
+            <item id="vending_drinks_soda"  name="Soda"  price="3" points="15" description="An off-brand soda with zero carbonation left. Tastes like pure high-fructose corn syrup and chemical dye." />
+            <item id="vending_drinks_beer"  name="Beer"  price="4" points="20" description="Smells like cough syrup and copper. Drinking this warm sludge is depressing, but my throat is completely parched." />
+        </drinks>
+
+        <medicines>
+            <item id="vending_medicines_aspirin" name="Aspirin" price="3" points="8" description="A single generic pill rattling in a plastic capsule. Might dull the headache from the slot machine's flashing lights." />
+        </medicines>
+
+        <luckycharms>
+            <item id="vending_luckycharms_penny" name="Penny" price="1" points="1" description="A plastic capsule containing a fake collector coin, and I am buying it with real money. Peak capitalism." />
+        </luckycharms>
+    </shop>
+
+
     <!-- The SHADY GUY -->
     <shop name="shady_guy">
         <foods>

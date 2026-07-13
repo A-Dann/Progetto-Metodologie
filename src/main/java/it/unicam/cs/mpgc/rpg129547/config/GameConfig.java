@@ -18,8 +18,26 @@ public final class GameConfig
 
     public static final String ITEMS_DATABASE_PATH = "/items_database.xml";
 
+    public static final String MAIN_MENU_FXML_PATH = "/MainMenu.fxml";
     // ============================================================
-    // WIN CONDITION PARARMETERS
+    // GLOBAL INITIALIZATION PARAMETERS
+    // ============================================================
+    public static final String STARTING_ROOM = GameConfig.BATHROOM;
+    public static final String SHADY_GUY_SPAWN_ROOM = GameConfig.LOBBY;
+
+    // ============================================================
+    // MAP ROOM NAMES & PARAMETERS
+    // ============================================================
+    public static final String EXIT = "Exit";
+    public static final String LOBBY = "Lobby";
+    public static final String GAMES_ARES = "Games Area";
+    public static final String TABLE_GAMES = "Table Games";
+    public static final String SLOTS = "Slots Room";
+    public static final String CAFETERIA = "Cafeteria";
+    public static final String BATHROOM = "Bathroom";
+
+    // ============================================================
+    // WIN CONDITION PARAMETERS
     // ============================================================
     public static final long RICH_AMOUNT_NEEDED = 10_000_000_000L;
 
@@ -42,12 +60,27 @@ public final class GameConfig
     public static final int STARTING_LUCK = 0;
 
     // ============================================================
-    // SURVIVAL DAMAGE VALUES
+    // SURVIVAL DAMAGE VALUES & SURVIVAL CONSUMPTION
     // ============================================================
+    public static final int BEATING_FROM_BOUNCERS = 25;
     public static final int OVEREATING_DAMAGE = 20;
     public static final int OVERDRINKING_DAMAGE = 15;
     public static final int STARVATION_DAMAGE = 40;
     public static final int DEHYDRATION_DAMAGE = 50;
+
+    // Movement costs
+    public static final int MOVEMENT_HUNGER_COST = 1;
+    public static final int MOVEMENT_THIRST_COST = 2;
+
+    // Casino games costs (different amounts for each game)
+    public static final int SLOTS_HUNGER_COST = 2;
+    public static final int SLOTS_THIRST_COST = 3;
+
+    public static final int ROULETTE_HUNGER_COST = 3;
+    public static final int ROULETTE_THIRST_COST = 4;
+
+    public static final int BLACKJACK_HUNGER_COST = 4;
+    public static final int BLACKJACK_THIRST_COST = 5;
 
     // ============================================================
     // CHIPS MIN AND MAX VALUES
@@ -60,9 +93,9 @@ public final class GameConfig
     // ============================================================
     public static final float SELL_PRICE_MULTIPLIER = 0.8F;
 
-    /* ---------------------------------------------------------
-     * CASINO BALANCING SYSTEM (LUCK PARAMETERS)
-     * --------------------------------------------------------- */
+    // ============================================================
+    //  CASINO BALANCING SYSTEM (LUCK PARAMETERS)
+    // ============================================================
 
     // SLOT MACHINE: SYMBOLS WEIGHT SHIFTS AND REEL BOOSTS
     // SYMBOLS SHIFT SHOULD ALWAYS ADD UP TO 0.

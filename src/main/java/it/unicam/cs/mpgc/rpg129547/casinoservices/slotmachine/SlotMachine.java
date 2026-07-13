@@ -116,16 +116,6 @@ public class SlotMachine extends SingleBetCasinoGame {
             return description;
     }
 
-    @Override
-    public int getHungerCost() {
-        return 1;
-    }
-
-    @Override
-    public int getThirstCost() {
-        return 1;
-    }
-
     // ====================================================================================
     // 2. CORE GAME LOOP (THE SPIN)
     // ====================================================================================
