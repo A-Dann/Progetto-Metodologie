@@ -17,6 +17,11 @@ public class Player extends Entity implements IPlayer
 
     private final Set<String> activeStates;
     private final Inventory inventory;
+    private String currentRoomName;
+
+    // TODO: Move this property to a dedicated WorldSave system in the future.
+    // It is currently stored here as it's the only persistent global state that doesn't strictly belong to the player model.
+    private String shadyGuyRoomName;
 
     private int hunger;
     private int thirst;
@@ -54,7 +59,7 @@ public class Player extends Entity implements IPlayer
      * @param thirst    The player's thirst points.
      * @param chips     The player's chips.
      */
-    public Player(String id, String name, int health, int hunger, int thirst, long chips) {
+    public Player(String id, String name, int health, int hunger, int thirst, long chips, String currentRoom) {
         super(id, health);
 
         if (name == null || name.trim().isEmpty()) {
@@ -64,6 +69,8 @@ public class Player extends Entity implements IPlayer
 
         this.activeStates = new HashSet<>();
         this.inventory = new Inventory();
+
+        this.currentRoomName = (currentRoom == null || currentRoom.trim().isEmpty()) ? STARTING_ROOM : currentRoom;
 
         this.hunger = hunger;
         this.thirst = thirst;
@@ -98,6 +105,16 @@ public class Player extends Entity implements IPlayer
         return this.inventory;
     }
 
+    public String getCurrentRoomName() {
+        return this.currentRoomName;
+    }
+
+    // TODO: Move this property to a dedicated WorldSave system in the future.
+    // It is currently stored here as it's the only persistent global state that doesn't strictly belong to the player model.
+    public String getShadyGuyRoomName() {
+        return this.shadyGuyRoomName;
+    }
+
     /* ---------------------------------------------------------------------------------
      * SETTER METHODS
      * These methods allow updating the player's attributes.
@@ -120,6 +137,16 @@ public class Player extends Entity implements IPlayer
 
     public void setLuck(int luck) {
         this.luck = luck;
+    }
+
+    public void setCurrentRoomName(String currentRoomName) {
+        this.currentRoomName = currentRoomName;
+    }
+
+    // TODO: Move this property to a dedicated WorldSave system in the future.
+    // It is currently stored here as it's the only persistent global state that doesn't strictly belong to the player model.
+    public void setShadyGuyRoomName(String roomName) {
+        this.shadyGuyRoomName = roomName;
     }
 
     /* ---------------------------------------------------------------------------------

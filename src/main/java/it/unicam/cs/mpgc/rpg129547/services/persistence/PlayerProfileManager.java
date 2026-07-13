@@ -1,6 +1,7 @@
 package it.unicam.cs.mpgc.rpg129547.services.persistence;
 
 import static it.unicam.cs.mpgc.rpg129547.config.GameConfig.*;
+
 import it.unicam.cs.mpgc.rpg129547.models.items.GenericObject;
 import it.unicam.cs.mpgc.rpg129547.models.items.LuckyCharm;
 import it.unicam.cs.mpgc.rpg129547.models.Inventory;
@@ -18,13 +19,13 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 /**
- * This manager handles all the information regarding the player currently active in the game.
+ * Utility class that handles player profile persistence via XML.
+ * This class is stateless and operates through static methods.
  */
-public class PlayerProfileManager
+public final class PlayerProfileManager
 {
-    private Player currentPlayer;
-
-    public PlayerProfileManager() {
+    // Static initializer block
+    static {
         // At startup, if the save folder doesn't exist, create it
         File folder = new File(PLAYER_PROFILES_FOLDER_PATH);
         if (!folder.exists()) {
@@ -36,17 +37,20 @@ public class PlayerProfileManager
     }
 
     /**
-     * Returns the Player currently active in the game session.
+     * Private constructor to prevent instantiation of this utility class.
      */
-    public Player getCurrentPlayer() {
-        return this.currentPlayer;
+    private PlayerProfileManager() {
+        throw new UnsupportedOperationException("This is a utility class and cannot be instantiated.");
     }
 
     /**
-     * Creates a brand-new XML file for a new player.
-     * If the file already exists, it automatically loads it instead.
+     * Creates a new XML save file on disk with default starting stats.
+     * Automatically loads and returns the newly created player profile.
+     *
+     * @param playerName The name of the new player character.
+     * @return The newly created Player, or null if creation fails.
      */
-    public void createNewProfile(String playerName) {
+    public static Player createNewProfile(String playerName) {
         try {
             Player player = new Player(playerName);
 
@@ -66,6 +70,12 @@ public class PlayerProfileManager
             root.appendChild(XMLUtil.createTextElement(document, "hunger", String.valueOf(STARTING_HUNGER)));
             root.appendChild(XMLUtil.createTextElement(document, "thirst", String.valueOf(STARTING_THIRST)));
             root.appendChild(XMLUtil.createTextElement(document, "chips", String.valueOf(STARTING_CHIPS)));
+            root.appendChild(XMLUtil.createTextElement(document, "current_room", player.getCurrentRoomName()));
+
+            // TODO: Move this property to a dedicated WorldSave system in the future.
+            // It is currently stored here as it's the only persistent global state that doesn't strictly belong to the player model.
+            root.appendChild(XMLUtil.createTextElement(document, "shady_guy_room", ""));
+
             root.appendChild(XMLUtil.buildStatesElement(document, Set.of()));
             root.appendChild(XMLUtil.buildInventoryElement(document, new Inventory()));
 
@@ -74,24 +84,30 @@ public class PlayerProfileManager
             System.out.println("New XML profile successfully created for: " + playerName);
 
             // Loads the newly created player
-            loadPlayerProfile(player.getId());
+            return loadPlayerProfile(player.getId());
 
         } catch (Exception e) {
             System.err.println("Error while creating the profile!");
             e.printStackTrace();
         }
+
+        return null;
     }
 
     /**
-     * Reads the XML file, extracts the data, and recreates the Player.
+     * Reads the XML profile that has the same playerID, parses its data nodes,
+     * and reconstructs the Player instance.
+     *
+     * @param playerId The unique profile identifier matching the filename.
+     * @return The fully populated Player instance, or null if the file is missing or corrupted.
      */
-    public void loadPlayerProfile(String playerId) {
+    public static Player loadPlayerProfile(String playerId) {
         try {
             File file = XMLUtil.getProfileFilePath(playerId);
 
             if (!file.exists()) {
                 System.err.println("[Load] Error: The file for '" + playerId + "' does not exist!");
-                return;
+                return null;
             }
 
             // Read the XML file and get the root tag
@@ -114,7 +130,16 @@ public class PlayerProfileManager
             Node chipsNode = root.getElementsByTagName("chips").item(0);
             long playerChips = (chipsNode != null) ? Long.parseLong(chipsNode.getTextContent()) : STARTING_CHIPS;
 
-            currentPlayer = new Player(playerId, playerName, playerHealth, playerHunger, playerThirst, playerChips);
+            Node currentRoomNode = root.getElementsByTagName("current_room").item(0);
+            String playerCurrentRoom = (currentRoomNode != null) ? currentRoomNode.getTextContent() : STARTING_ROOM;
+
+            Player player = new Player(playerId, playerName, playerHealth, playerHunger, playerThirst, playerChips, playerCurrentRoom);
+
+            // TODO: Move this property to a dedicated WorldSave system in the future.
+            // It is currently stored here as it's the only persistent global state that doesn't strictly belong to the player model.
+            Node currentShadyGuyRoomNode = root.getElementsByTagName("shady_guy_room").item(0);
+            String playerCurrentShadyGuyRoom = (currentShadyGuyRoomNode != null) ? currentShadyGuyRoomNode.getTextContent() : SHADY_GUY_SPAWN_ROOM;
+            player.setShadyGuyRoomName(playerCurrentShadyGuyRoom);
 
             // 2. Loads every state into the player's activeStates Set
             // Get all <state> tags and load them into the currentPlayer Set
@@ -123,7 +148,7 @@ public class PlayerProfileManager
             {
                 Element stateElement = (Element) states.item(i);
                 String stateName = stateElement.getTextContent().trim();
-                currentPlayer.addState(stateName);
+                player.addState(stateName);
             }
 
             // 3. Loads items into the inventory
@@ -136,7 +161,7 @@ public class PlayerProfileManager
                 if (!itemID.isEmpty()) {
                     GenericObject item = ItemLoader.findObjectById(itemID);
                     if (item != null) {
-                        InventoryManager.addObjectToSlot(currentPlayer, item);
+                        InventoryManager.addObjectToSlot(player, item);
                         System.out.println("[Load] Added '" + itemID + "' to inventory.");
                     } else {
                         System.err.println("[Load] Warning: Item '" + itemID + "' not found in database.");
@@ -154,39 +179,43 @@ public class PlayerProfileManager
                 if (!luckyCharmID.isEmpty()) {
                     GenericObject foundCharm = ItemLoader.findObjectById(luckyCharmID);
                     if (foundCharm != null) {
-                        InventoryManager.addLuckCharm(this.currentPlayer, (LuckyCharm) foundCharm);
+                        InventoryManager.addLuckCharm(player, (LuckyCharm) foundCharm);
                         System.out.println("[Load] Equipped lucky charm '" + luckyCharmID + "'.");
                     }
                 }
             }
 
             System.out.println("Profile for \"" + playerName + "\" successfully loaded and synced via Managers!");
+            return player;
 
         } catch (Exception e) {
             System.err.println("Critical error while loading the profile!");
             e.printStackTrace();
         }
+        return null;
     }
 
     /**
-     * Takes the current player data and overwrites the XML file.
-     * This is used to save the game progress.
+     * Serializes changes from the current Player and overwrites
+     * the matching profile XML save file.
+     *
+     * @param currentPlayer The active player object containing dirty properties to save.
      */
-    public void updatePlayerChanges() {
-        if (this.currentPlayer == null) {
+    public static void savePlayerChanges(Player currentPlayer) {
+        if (currentPlayer == null) {
             System.err.println("[Save] Error: No active player in RAM to save!");
             return;
         }
 
-        String playerId = this.currentPlayer.getId();
+        String currentPlayerId = currentPlayer.getId();
 
         try {
-            File file = XMLUtil.getProfileFilePath(playerId);
+            File file = XMLUtil.getProfileFilePath(currentPlayerId);
             Document document = XMLUtil.createNewDocument();
 
             // Create the main structural root for the save file
             Element root = document.createElement("player");
-            root.setAttribute("id", playerId);
+            root.setAttribute("id", currentPlayerId);
             document.appendChild(root);
 
             root.appendChild(XMLUtil.createTextElement(document, "name", currentPlayer.getName()));
@@ -196,6 +225,11 @@ public class PlayerProfileManager
             root.appendChild(XMLUtil.createTextElement(document, "hunger", String.valueOf(currentPlayer.getHunger())));
             root.appendChild(XMLUtil.createTextElement(document, "thirst", String.valueOf(currentPlayer.getThirst())));
             root.appendChild(XMLUtil.createTextElement(document, "chips", String.valueOf(currentPlayer.getChips())));
+            root.appendChild(XMLUtil.createTextElement(document, "current_room", currentPlayer.getCurrentRoomName()));
+
+            // TODO: Move this property to a dedicated WorldSave system in the future.
+            // It is currently stored here as it's the only persistent global state that doesn't strictly belong to the player model.
+            root.appendChild(XMLUtil.createTextElement(document, "shady_guy_room", currentPlayer.getShadyGuyRoomName()));
 
             root.appendChild(XMLUtil.buildStatesElement(document, currentPlayer.getActiveStates()));
             root.appendChild(XMLUtil.buildInventoryElement(document, currentPlayer.getInventory()));
@@ -211,22 +245,29 @@ public class PlayerProfileManager
     }
 
     /**
-     * Saves current progress and unloads the player from RAM.
-     * Use this when logging out or returning to the main menu.
+     * Deletes a player profile XML file from the disk based on the provided player ID.
+     *
+     * @param playerId The unique identifier of the player whose file has to be deleted.
      */
-    public void clearCurrentProfile() {
-        if (this.currentPlayer != null) {
-            updatePlayerChanges();
-            System.out.println("[Manager] Profile for '" + this.currentPlayer.getName() + "' cleared from RAM.");
-            this.currentPlayer = null;
+    public static void deletePlayerProfile(String playerId) {
+        try {
+            File file = XMLUtil.getProfileFilePath(playerId);
+            if (file.exists()) {
+                boolean deleted = file.delete();
+                if (deleted) {
+                    System.out.println("[Persistence] Profilo eliminato definitivamente dal disco.");
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("[Persistence Error] Impossibile eliminare il profilo: " + e.getMessage());
         }
     }
 
     /**
      * Scans the profiles directory and returns a list of lightweight previews for the UI menu.
-     * * @return A list of SavePreview records found on disk.
+     * @return A list of SavePreview records found on disk.
      */
-    public List<SavePreview> getAllSavePreviews() {
+    public static List<SavePreview> getAllSavePreviews() {
         List<SavePreview> previews = new ArrayList<>();
         File folder = new File(PLAYER_PROFILES_FOLDER_PATH);
 
@@ -255,7 +296,7 @@ public class PlayerProfileManager
      * @return A populated SavePreview record.
      * @throws Exception If the XML structure is invalid or tag parsing fails.
      */
-    private SavePreview extractSavePreview(File file) throws Exception {
+    private static SavePreview extractSavePreview(File file) throws Exception {
         // We use XMLUtil to parse the file into a DOM Document
         Document document = XMLUtil.readDocument(file);
         Element root = document.getDocumentElement();

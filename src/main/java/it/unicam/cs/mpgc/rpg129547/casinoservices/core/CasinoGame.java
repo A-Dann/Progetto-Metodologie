@@ -2,7 +2,6 @@ package it.unicam.cs.mpgc.rpg129547.casinoservices.core;
 
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 import it.unicam.cs.mpgc.rpg129547.services.player.LuckManager;
-import it.unicam.cs.mpgc.rpg129547.services.player.SurvivalManager;
 import it.unicam.cs.mpgc.rpg129547.services.player.GamblingManager;
 
 /**
@@ -33,6 +32,10 @@ public abstract class CasinoGame
         return this.currentTier.getTierName();
     }
 
+    public Tier getCurrentTier() {
+        return currentTier;
+    }
+
     /**
      * Core execution of a single game round.
      *
@@ -46,10 +49,6 @@ public abstract class CasinoGame
 
         // 2. Lets the game return the result of the round
         GameResult result = runGameLogic(player, luck);
-
-        // 3. Survival Strain: Apply physical degradation for time spent playing
-        SurvivalManager.decreaseEntityHunger(player, getHungerCost());
-        SurvivalManager.decreaseEntityThirst(player, getThirstCost());
 
         // 4. Adds chips to the player's wallet if the round results in a win
         long payout = result.payoutAmount();
@@ -109,7 +108,4 @@ public abstract class CasinoGame
      * @return A GameResult object containing the finalized payout amount and the descriptive log trace.
      */
     protected abstract GameResult runGameLogic(Player player, LuckManager.LuckOutcome luck);
-
-    public abstract int getHungerCost();
-    public abstract int getThirstCost();
 }
