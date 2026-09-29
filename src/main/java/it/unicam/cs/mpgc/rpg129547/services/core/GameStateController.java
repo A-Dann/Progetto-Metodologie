@@ -2,7 +2,8 @@ package it.unicam.cs.mpgc.rpg129547.services.core;
 
 import it.unicam.cs.mpgc.rpg129547.casinoservices.core.CasinoGame;
 import it.unicam.cs.mpgc.rpg129547.config.Direction;
-import it.unicam.cs.mpgc.rpg129547.config.GameConfig;
+import it.unicam.cs.mpgc.rpg129547.config.PlayerConfig;
+import it.unicam.cs.mpgc.rpg129547.config.RoomsConfig;
 import it.unicam.cs.mpgc.rpg129547.interfaces.WinCondition;
 import it.unicam.cs.mpgc.rpg129547.models.MapRoom;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
@@ -13,6 +14,7 @@ import it.unicam.cs.mpgc.rpg129547.winconditions.DisguisedWinCondition;
 import it.unicam.cs.mpgc.rpg129547.winconditions.UltraRichWinCondition;
 
 import java.util.Random;
+
 
 /**
  * The Core Controller of the game. It's an event-driven Game Loop.
@@ -163,7 +165,7 @@ public class GameStateController
             System.out.println("\n🚨 SECURITY ALERT! 🚨");
             System.out.println(disguiseWin.getFailureMessage());
 
-            HealthManager.decreaseHealth(currentPlayer, GameConfig.BEATING_FROM_BOUNCERS);
+            HealthManager.decreaseHealth(currentPlayer, PlayerConfig.BEATING_FROM_BOUNCERS);
             System.out.println("The bouncers beat you up and throw you back outside!");
 
             if (isPlayerDead()) return;
@@ -177,32 +179,35 @@ public class GameStateController
     }
 
     /**
-     * Moves the player to the selected room and applies hunger/thirst consumptions,
-     * if the player is going towards the exit, it calls the method handle exit attempt.
+     * Moves the current player to an adjacent room in the selected direction.
+     * Applies the survival costs (hunger/thirst), checks for death or victory exit conditions.
+     *
+     * @param direction The direction chosen by the player.
      */
-    public void changeRoom(Direction direction){
-        if(currentGameState != GameStates.PLAYING)
-            return;
-
-        MapRoom previousRoom = getCurrentRoom();
-        MapRoom connectedRoom = getCurrentRoom().getConnectedRoom(direction);
-
-        if(connectedRoom == null || connectedRoom == previousRoom){
+    public void changeRoom(Direction direction) {
+        if (currentGameState != GameStates.PLAYING) {
             return;
         }
 
-        currentPlayer.setCurrentRoomName(connectedRoom.getRoomName());
+        MapRoom previousRoom = getCurrentRoom();
+        if (previousRoom == null) {
+            return;
+        }
+
+        MapRoom selectedRoom = previousRoom.getConnectedRoom(direction);
+        currentPlayer.setCurrentRoomName(selectedRoom.getRoomName());
 
         applyMovementSurvivalCost();
-        if (isPlayerDead()) return;
+        if (isPlayerDead()) {
+            return;
+        }
 
-        if (connectedRoom.getRoomName().equalsIgnoreCase(GameConfig.EXIT)) {
+        if (selectedRoom.getRoomName().equals(RoomsConfig.EXIT)) {
             handleExitAttempt(previousRoom);
             return;
         }
 
         updateEnvironmentalEvents();
-
         PlayerProfileManager.savePlayerChanges(currentPlayer);
     }
 
@@ -210,8 +215,8 @@ public class GameStateController
      * Applies the hunger and thirst drain for changing room.
      */
     public void applyMovementSurvivalCost(){
-        SurvivalManager.decreaseEntityHunger(currentPlayer, GameConfig.MOVEMENT_HUNGER_COST);
-        SurvivalManager.decreaseEntityThirst(currentPlayer,  GameConfig.MOVEMENT_THIRST_COST);
+        SurvivalManager.decreaseEntityHunger(currentPlayer, PlayerConfig.MOVEMENT_HUNGER_COST);
+        SurvivalManager.decreaseEntityThirst(currentPlayer,  PlayerConfig.MOVEMENT_THIRST_COST);
     }
 
     /**
@@ -251,16 +256,16 @@ public class GameStateController
 
         switch (gameNameClean) {
             case "slot_machine":
-                hungerCost = GameConfig.SLOTS_HUNGER_COST;
-                thirstCost = GameConfig.SLOTS_THIRST_COST;
+                hungerCost = PlayerConfig.SLOTS_HUNGER_COST;
+                thirstCost = PlayerConfig.SLOTS_THIRST_COST;
                 break;
             case "roulette":
-                hungerCost = GameConfig.ROULETTE_HUNGER_COST;
-                thirstCost = GameConfig.ROULETTE_THIRST_COST;
+                hungerCost = PlayerConfig.ROULETTE_HUNGER_COST;
+                thirstCost = PlayerConfig.ROULETTE_THIRST_COST;
                 break;
             case "blackjack":
-                hungerCost = GameConfig.BLACKJACK_HUNGER_COST;
-                thirstCost = GameConfig.BLACKJACK_THIRST_COST;
+                hungerCost = PlayerConfig.BLACKJACK_HUNGER_COST;
+                thirstCost = PlayerConfig.BLACKJACK_THIRST_COST;
                 break;
             default:
                 hungerCost = 2;

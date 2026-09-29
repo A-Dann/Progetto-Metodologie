@@ -20,7 +20,7 @@ public class Main extends Application {
         stage.setResizable(false);
 
         // Pass the root layout to the SceneManager so it can swap views inside it
-        SceneManager sceneManager = new SceneManager(rootLayout);
+        SceneManager sceneManager = new SceneManager(stage, rootLayout);
         sceneManager.showMainMenu();
 
         stage.show();

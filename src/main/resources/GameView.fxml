@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.text.Font?>
+
+<StackPane prefHeight="720.0" prefWidth="1280.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unicam.cs.mpgc.rpg129547.gui.controllers.GameViewController">
+    <children>
+        <!-- LAYER 1: BACKGROUND IMAGE -->
+        <ImageView fx:id="backgroundImageView" fitHeight="720.0" fitWidth="1280.0" pickOnBounds="true"/>
+
+        <!-- LAYER 2: OVERLAY FOR HOTSPOTS AND DIRECTIONAL BUTTONS -->
+        <AnchorPane fx:id="hotspotsContainer" prefHeight="720.0" prefWidth="1280.0">
+            <children>
+                <!-- DIRECTIONAL BUTTONS -->
+                <Button fx:id="btnUp" focusTraversable="false" layoutX="0.0" layoutY="0.0" mnemonicParsing="false" visible="false" />
+                <Button fx:id="btnDown" focusTraversable="false" layoutX="0.0" layoutY="0.0" mnemonicParsing="false" visible="false" />
+                <Button fx:id="btnLeft" focusTraversable="false" layoutX="0.0" layoutY="0.0" mnemonicParsing="false" visible="false" />
+                <Button fx:id="btnRight" focusTraversable="false" layoutX="0.0" layoutY="0.0" mnemonicParsing="false" visible="false" />
+
+                <!-- ROOM NAME BANNER -->
+                <Label fx:id="dialogueLabel" alignment="CENTER" layoutX="340.0" layoutY="640.0" prefHeight="50.0" prefWidth="600.0" style="-fx-background-color: rgba(0, 0, 0, 0.75); -fx-text-fill: white; -fx-background-radius: 10; -fx-border-color: #d4af37; -fx-border-radius: 10; -fx-border-width: 2;" text="Entering Casino..." textAlignment="CENTER">
+                    <font>
+                        <Font name="System Bold" size="18.0" />
+                    </font>
+                </Label>
+            </children>
+        </AnchorPane>
+    </children>
+</StackPane>
