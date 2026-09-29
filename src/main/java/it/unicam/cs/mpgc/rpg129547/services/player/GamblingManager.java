@@ -1,7 +1,7 @@
 package it.unicam.cs.mpgc.rpg129547.services.player;
 
 import it.unicam.cs.mpgc.rpg129547.models.Player;
-import static it.unicam.cs.mpgc.rpg129547.config.GameConfig.*;
+import static it.unicam.cs.mpgc.rpg129547.config.PlayerConfig.*;
 
 /**
  * Handles currency (Chips) and luck modifications.

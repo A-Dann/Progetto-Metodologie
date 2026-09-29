@@ -1,6 +1,10 @@
 package it.unicam.cs.mpgc.rpg129547.services.persistence;
 
-import static it.unicam.cs.mpgc.rpg129547.config.GameConfig.*;
+
+import static it.unicam.cs.mpgc.rpg129547.config.PathsConfig.PLAYER_PROFILES_FOLDER_PATH;
+import static it.unicam.cs.mpgc.rpg129547.config.PlayerConfig.INVENTORY_SLOTS;
+
+import it.unicam.cs.mpgc.rpg129547.config.PlayerConfig.*;
 import it.unicam.cs.mpgc.rpg129547.models.items.GenericObject;
 import it.unicam.cs.mpgc.rpg129547.models.items.LuckyCharm;
 import it.unicam.cs.mpgc.rpg129547.models.Inventory;

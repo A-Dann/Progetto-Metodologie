@@ -1,7 +1,7 @@
 package it.unicam.cs.mpgc.rpg129547.casinoservices.core;
 
 // Static import to get GameConfig constants
-import static it.unicam.cs.mpgc.rpg129547.config.GameConfig.*;
+import static it.unicam.cs.mpgc.rpg129547.config.CasinoBalancingConfig.*;
 
 import it.unicam.cs.mpgc.rpg129547.casinoservices.blackjack.BlackjackLuckConfig;
 import it.unicam.cs.mpgc.rpg129547.casinoservices.roulette.RouletteLuckConfig;

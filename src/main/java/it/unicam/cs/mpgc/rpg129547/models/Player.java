@@ -1,11 +1,12 @@
 package it.unicam.cs.mpgc.rpg129547.models;
 
+import it.unicam.cs.mpgc.rpg129547.config.RoomsConfig;
 import it.unicam.cs.mpgc.rpg129547.interfaces.IPlayer;
 
 import java.util.HashSet;
 import java.util.Set;
 
-import static it.unicam.cs.mpgc.rpg129547.config.GameConfig.*;
+import static it.unicam.cs.mpgc.rpg129547.config.PlayerConfig.*;
 
 /**
  * Represents the playable character.
@@ -70,7 +71,7 @@ public class Player extends Entity implements IPlayer
         this.activeStates = new HashSet<>();
         this.inventory = new Inventory();
 
-        this.currentRoomName = (currentRoom == null || currentRoom.trim().isEmpty()) ? STARTING_ROOM : currentRoom;
+        this.currentRoomName = (currentRoom == null || currentRoom.trim().isEmpty()) ? RoomsConfig.STARTING_ROOM : currentRoom;
 
         this.hunger = hunger;
         this.thirst = thirst;

@@ -1,6 +1,6 @@
 package it.unicam.cs.mpgc.rpg129547.services.inventory;
 
-import it.unicam.cs.mpgc.rpg129547.config.GameConfig;
+import it.unicam.cs.mpgc.rpg129547.config.PlayerConfig;
 import it.unicam.cs.mpgc.rpg129547.models.items.GenericObject;
 import it.unicam.cs.mpgc.rpg129547.models.items.LuckyCharm;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
@@ -101,7 +101,7 @@ public class ShopManager
 
 
         if(InventoryManager.removeObject(player, item)) {
-            int sellPrice = (int) (item.getPrice() * GameConfig.SELL_PRICE_MULTIPLIER);
+            int sellPrice = (int) (item.getPrice() * PlayerConfig.SELL_PRICE_MULTIPLIER);
             boolean payed = GamblingManager.addChips(player, sellPrice);
 
             if(!payed)

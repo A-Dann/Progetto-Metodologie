@@ -1,6 +1,6 @@
 package it.unicam.cs.mpgc.rpg129547.services.inventory;
 
-import it.unicam.cs.mpgc.rpg129547.config.GameConfig;
+import it.unicam.cs.mpgc.rpg129547.config.PlayerConfig;
 import it.unicam.cs.mpgc.rpg129547.models.items.GenericObject;
 import it.unicam.cs.mpgc.rpg129547.models.items.LuckyCharm;
 import it.unicam.cs.mpgc.rpg129547.models.Inventory;
@@ -32,7 +32,7 @@ public final class InventoryManager
      * @return true if the index is valid, false otherwise.
      */
     public static boolean isValidIndex(int index) {
-        return index >= 0 && index < GameConfig.INVENTORY_SLOTS;
+        return index >= 0 && index < PlayerConfig.INVENTORY_SLOTS;
     }
 
     public static boolean hasItem(Player player, GenericObject item) {
@@ -87,7 +87,7 @@ public final class InventoryManager
         }
 
         GenericObject[] inv = player.getInventory().getSlotsSnapshot();
-        for (int i = 0; i < GameConfig.INVENTORY_SLOTS; i++) {
+        for (int i = 0; i < PlayerConfig.INVENTORY_SLOTS; i++) {
             if (inv[i] == null) {
                 return i;
             }
@@ -154,7 +154,7 @@ public final class InventoryManager
         }
 
         GenericObject[] slots = player.getInventory().getSlotsSnapshot();
-        for(int i = 0; i < GameConfig.INVENTORY_SLOTS; i++){
+        for(int i = 0; i < PlayerConfig.INVENTORY_SLOTS; i++){
             if(slots[i] != null && item.equals(slots[i])){
                 return i;
             }

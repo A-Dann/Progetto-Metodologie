@@ -1,6 +1,6 @@
 package it.unicam.cs.mpgc.rpg129547.models;
 
-import it.unicam.cs.mpgc.rpg129547.config.GameConfig;
+import it.unicam.cs.mpgc.rpg129547.config.PlayerConfig;
 import it.unicam.cs.mpgc.rpg129547.models.items.GenericObject;
 import it.unicam.cs.mpgc.rpg129547.models.items.LuckyCharm;
 
@@ -10,7 +10,7 @@ public class Inventory
     private LuckyCharm equippedLuckyObject;
 
     public Inventory() {
-        this.slots = new GenericObject[GameConfig.INVENTORY_SLOTS];
+        this.slots = new GenericObject[PlayerConfig.INVENTORY_SLOTS];
         this.equippedLuckyObject = null;
     }
 

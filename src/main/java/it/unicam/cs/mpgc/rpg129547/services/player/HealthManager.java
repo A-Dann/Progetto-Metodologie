@@ -3,7 +3,7 @@ package it.unicam.cs.mpgc.rpg129547.services.player;
 import it.unicam.cs.mpgc.rpg129547.interfaces.Health;
 import it.unicam.cs.mpgc.rpg129547.services.core.CoreManager;
 
-import static it.unicam.cs.mpgc.rpg129547.config.GameConfig.*;
+import static it.unicam.cs.mpgc.rpg129547.config.PlayerConfig.*;
 
 /**
  * This class handles updating the health of any entity.

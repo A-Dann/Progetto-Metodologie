@@ -1,10 +1,12 @@
 package it.unicam.cs.mpgc.rpg129547.services.core;
 
 import it.unicam.cs.mpgc.rpg129547.config.Direction;
-import it.unicam.cs.mpgc.rpg129547.config.GameConfig;
+import it.unicam.cs.mpgc.rpg129547.config.RoomsConfig;
 import it.unicam.cs.mpgc.rpg129547.models.MapRoom;
 import java.util.HashMap;
 import java.util.Map;
+
+import static it.unicam.cs.mpgc.rpg129547.config.PathsConfig.*;
 
 /**
  * Static registry and configuration manager for the casino world layout.
@@ -33,13 +35,13 @@ public final class MapManager {
      */
     private static void initializeMap() {
         // 1. Instantiate the rooms with their name and background asset path
-        MapRoom exit = new MapRoom(GameConfig.EXIT, "/assets/images/exit.jpg");
-        MapRoom lobby = new MapRoom(GameConfig.LOBBY, "/assets/images/lobby.jpg");
-        MapRoom gamesArea = new MapRoom(GameConfig.GAMES_ARES, "/assets/images/games.jpg");
-        MapRoom tableGames = new MapRoom(GameConfig.TABLE_GAMES, "/assets/images/tables.jpg");
-        MapRoom slotsRoom = new MapRoom(GameConfig.SLOTS, "/assets/images/slots.jpg");
-        MapRoom cafeteria = new MapRoom(GameConfig.CAFETERIA, "/assets/images/cafeteria.jpg");
-        MapRoom bathroom = new MapRoom(GameConfig.BATHROOM, "/assets/images/bathroom.jpg");
+        MapRoom exit = new MapRoom(RoomsConfig.EXIT, ROOM_EXIT_BG);
+        MapRoom lobby = new MapRoom(RoomsConfig.LOBBY, ROOM_LOBBY_BG);
+        MapRoom gamesArea = new MapRoom(RoomsConfig.GAMES_AREA, ROOM_GAMES_BG);
+        MapRoom tableGames = new MapRoom(RoomsConfig.TABLE_GAMES, ROOM_TABLES_BG);
+        MapRoom slotsRoom = new MapRoom(RoomsConfig.SLOTS, ROOM_SLOTS_BG);
+        MapRoom cafeteria = new MapRoom(RoomsConfig.CAFETERIA, ROOM_CAFETERIA_BG);
+        MapRoom bathroom = new MapRoom(RoomsConfig.BATHROOM, ROOM_BATHROOM_BG);
 
         // 2. Connect the rooms dynamically matching the structural UI grid
         // From Exit
@@ -84,11 +86,8 @@ public final class MapManager {
         shadyGuyValidRooms.put(bathroom.getRoomName(), bathroom);
     }
 
-    /**
-     * @return the Shady Guy spawning MapRoom.
-     */
     public static MapRoom getShadyGuySpawnRoom() {
-        return roomsRegistry.get(GameConfig.SHADY_GUY_SPAWN_ROOM);
+        return roomsRegistry.get(RoomsConfig.SHADY_GUY_SPAWN_ROOM);
     }
 
     public static MapRoom getRoomByName(String roomName) {

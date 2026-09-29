@@ -3,7 +3,7 @@ package it.unicam.cs.mpgc.rpg129547.services.player;
 import it.unicam.cs.mpgc.rpg129547.interfaces.Survival;
 import it.unicam.cs.mpgc.rpg129547.services.core.CoreManager;
 
-import static it.unicam.cs.mpgc.rpg129547.config.GameConfig.*;
+import static it.unicam.cs.mpgc.rpg129547.config.PlayerConfig.*;
 
 /**
  * This class handles updating player survival statistics (Hunger and Thirst).
