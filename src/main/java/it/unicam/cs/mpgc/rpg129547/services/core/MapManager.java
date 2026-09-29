@@ -1,12 +1,10 @@
 package it.unicam.cs.mpgc.rpg129547.services.core;
 
-import it.unicam.cs.mpgc.rpg129547.config.Direction;
 import it.unicam.cs.mpgc.rpg129547.config.RoomsConfig;
+import it.unicam.cs.mpgc.rpg129547.config.RoomsConfig.*;
 import it.unicam.cs.mpgc.rpg129547.models.MapRoom;
 import java.util.HashMap;
 import java.util.Map;
-
-import static it.unicam.cs.mpgc.rpg129547.config.PathsConfig.*;
 
 /**
  * Static registry and configuration manager for the casino world layout.
@@ -30,60 +28,34 @@ public final class MapManager {
     }
 
     /**
-     * Creates all rooms, links them via directional paths,
-     * and registers them into the central lookup registry.
+     * Reads RoomsConfig.ROOM_GRAPH to dynamically instantiate rooms,
+     * establish directional connections, and populate lookups.
      */
     private static void initializeMap() {
-        // 1. Instantiate the rooms with their name and background asset path
-        MapRoom exit = new MapRoom(RoomsConfig.EXIT, ROOM_EXIT_BG);
-        MapRoom lobby = new MapRoom(RoomsConfig.LOBBY, ROOM_LOBBY_BG);
-        MapRoom gamesArea = new MapRoom(RoomsConfig.GAMES_AREA, ROOM_GAMES_BG);
-        MapRoom tableGames = new MapRoom(RoomsConfig.TABLE_GAMES, ROOM_TABLES_BG);
-        MapRoom slotsRoom = new MapRoom(RoomsConfig.SLOTS, ROOM_SLOTS_BG);
-        MapRoom cafeteria = new MapRoom(RoomsConfig.CAFETERIA, ROOM_CAFETERIA_BG);
-        MapRoom bathroom = new MapRoom(RoomsConfig.BATHROOM, ROOM_BATHROOM_BG);
+        Map<String, RoomData> graph = RoomsConfig.ROOMS_GRAPH;
 
-        // 2. Connect the rooms dynamically matching the structural UI grid
-        // From Exit
-        exit.connectRoom(Direction.UP, lobby);
+        // 1. Creates all MapRoom objects and store them in the registry
+        for (RoomData roomData : graph.values()) {
+            roomsRegistry.put(roomData.name(), new MapRoom(roomData.name(), roomData.imagePath()));
+        }
 
-        // From Main Lobby
-        lobby.connectRoom(Direction.DOWN, exit);
-        lobby.connectRoom(Direction.UP, cafeteria);
-        lobby.connectRoom(Direction.RIGHT, gamesArea);
+        // 2. Connect rooms using destinationRoom and direction from each RoomLink
+        for (RoomData roomData : graph.values()) {
+            MapRoom sourceRoom = roomsRegistry.get(roomData.name());
 
-        // From Games Area
-        gamesArea.connectRoom(Direction.LEFT, lobby);
-        gamesArea.connectRoom(Direction.UP, tableGames);
-        gamesArea.connectRoom(Direction.DOWN, slotsRoom);
+            for (RoomLink link : roomData.links()) {
+                MapRoom targetRoom = roomsRegistry.get(link.destinationRoom());
+                if (targetRoom != null) {
+                    sourceRoom.connectRoom(link.direction(), targetRoom);
+                }
+            }
+        }
 
-        // From Table Games
-        tableGames.connectRoom(Direction.DOWN, gamesArea);
-
-        // From Slots Room
-        slotsRoom.connectRoom(Direction.UP, gamesArea);
-
-        // From Cafeteria
-        cafeteria.connectRoom(Direction.DOWN, lobby);
-        cafeteria.connectRoom(Direction.LEFT, bathroom);
-
-        // From Bathroom
-        bathroom.connectRoom(Direction.RIGHT, cafeteria);
-
-        // 3. Populate the central registry map
-        roomsRegistry.put(exit.getRoomName(), exit);
-        roomsRegistry.put(lobby.getRoomName(), lobby);
-        roomsRegistry.put(gamesArea.getRoomName(), gamesArea);
-        roomsRegistry.put(tableGames.getRoomName(), tableGames);
-        roomsRegistry.put(slotsRoom.getRoomName(), slotsRoom);
-        roomsRegistry.put(cafeteria.getRoomName(), cafeteria);
-        roomsRegistry.put(bathroom.getRoomName(), bathroom);
-
-        // 4. Populate the shady guy allowed places to go
-        shadyGuyValidRooms.put(lobby.getRoomName(), lobby);
-        shadyGuyValidRooms.put(tableGames.getRoomName(), tableGames);
-        shadyGuyValidRooms.put(slotsRoom.getRoomName(), slotsRoom);
-        shadyGuyValidRooms.put(bathroom.getRoomName(), bathroom);
+        // 3. Populate Shady Guy allowed rooms
+        shadyGuyValidRooms.put(RoomsConfig.LOBBY, roomsRegistry.get(RoomsConfig.LOBBY));
+        shadyGuyValidRooms.put(RoomsConfig.TABLE_GAMES, roomsRegistry.get(RoomsConfig.TABLE_GAMES));
+        shadyGuyValidRooms.put(RoomsConfig.SLOTS, roomsRegistry.get(RoomsConfig.SLOTS));
+        shadyGuyValidRooms.put(RoomsConfig.BATHROOM, roomsRegistry.get(RoomsConfig.BATHROOM));
     }
 
     public static MapRoom getShadyGuySpawnRoom() {

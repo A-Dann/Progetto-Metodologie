@@ -3,10 +3,9 @@ package it.unicam.cs.mpgc.rpg129547.gui.controllers;
 import it.unicam.cs.mpgc.rpg129547.config.Direction;
 import it.unicam.cs.mpgc.rpg129547.config.PathsConfig;
 import it.unicam.cs.mpgc.rpg129547.config.RoomsConfig;
-import it.unicam.cs.mpgc.rpg129547.config.RoomsConfig.ArrowPos;
+import it.unicam.cs.mpgc.rpg129547.config.RoomsConfig.*;
 import it.unicam.cs.mpgc.rpg129547.gui.SceneManager;
 import it.unicam.cs.mpgc.rpg129547.models.MapRoom;
-import it.unicam.cs.mpgc.rpg129547.models.Player;
 import it.unicam.cs.mpgc.rpg129547.services.core.GameStateController;
 import it.unicam.cs.mpgc.rpg129547.services.core.MapManager;
 
@@ -19,7 +18,6 @@ import javafx.scene.layout.Pane;
 
 import java.io.InputStream;
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -145,8 +143,8 @@ public class GameViewController {
     }
 
     /**
-     * Evaluates connected rooms against coordinate registries
-     * to position, rotate, and toggle visibility for active arrow buttons.
+     * Positions and displays the navigation arrows for the current room.
+     * Reads directions and coordinates from the currentRoom links to show only the available arrows.
      */
     private void renderDirectionalArrows() {
         if (currentRoom == null) {
@@ -160,24 +158,19 @@ public class GameViewController {
             }
         });
 
-        // 2. Retrieve active connected rooms and coordinate mappings for current room
-        Map<Direction, MapRoom> connections = currentRoom.getConnectedRooms();
-        List<ArrowPos> positions = RoomsConfig.ROOM_ARROW_POSITIONS.get(currentRoom.getRoomName());
-
-        if (positions == null || connections == null) {
+        // 2. Fetch the current room data from RoomsConfig
+        RoomData roomData = RoomsConfig.ROOMS_GRAPH.get(currentRoom.getRoomName());
+        if (roomData == null || roomData.links() == null) {
             return;
         }
 
-        // 3. Position and display arrows only for existing directional room links
-        for (ArrowPos pos : positions) {
-            Direction dir = pos.direction();
-            if (connections.containsKey(dir)) {
-                Button btn = arrowButtons.get(dir);
-                if (btn != null) {
-                    btn.setLayoutX(pos.x());
-                    btn.setLayoutY(pos.y());
-                    btn.setVisible(true);
-                }
+        // 3. Position and display arrows for each existing link
+        for (RoomLink link : roomData.links()) {
+            Button btn = arrowButtons.get(link.direction());
+            if (btn != null) {
+                btn.setLayoutX(link.x());
+                btn.setLayoutY(link.y());
+                btn.setVisible(true);
             }
         }
     }

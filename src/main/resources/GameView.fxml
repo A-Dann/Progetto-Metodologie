@@ -15,11 +15,11 @@
         <!-- LAYER 2: OVERLAY FOR HOTSPOTS AND DIRECTIONAL BUTTONS -->
         <AnchorPane fx:id="hotspotsContainer" prefHeight="720.0" prefWidth="1280.0">
             <children>
-                <!-- DIRECTIONAL BUTTONS -->
-                <Button fx:id="btnUp" focusTraversable="false" layoutX="0.0" layoutY="0.0" mnemonicParsing="false" visible="false" />
-                <Button fx:id="btnDown" focusTraversable="false" layoutX="0.0" layoutY="0.0" mnemonicParsing="false" visible="false" />
-                <Button fx:id="btnLeft" focusTraversable="false" layoutX="0.0" layoutY="0.0" mnemonicParsing="false" visible="false" />
-                <Button fx:id="btnRight" focusTraversable="false" layoutX="0.0" layoutY="0.0" mnemonicParsing="false" visible="false" />
+                <!-- DIRECTIONAL BUTTONS (FALLBACK POSITIONS: UP, DOWN, LEFT, RIGHT) -->
+                <Button fx:id="btnUp" focusTraversable="false" layoutX="616.0" layoutY="20.0" mnemonicParsing="false" visible="false" />
+                <Button fx:id="btnDown" focusTraversable="false" layoutX="616.0" layoutY="650.0" mnemonicParsing="false" visible="false" />
+                <Button fx:id="btnLeft" focusTraversable="false" layoutX="20.0" layoutY="336.0" mnemonicParsing="false" visible="false" />
+                <Button fx:id="btnRight" focusTraversable="false" layoutX="1212.0" layoutY="336.0" mnemonicParsing="false" visible="false" />
 
                 <!-- ROOM NAME BANNER -->
                 <Label fx:id="dialogueLabel" alignment="CENTER" layoutX="340.0" layoutY="640.0" prefHeight="50.0" prefWidth="600.0" style="-fx-background-color: rgba(0, 0, 0, 0.75); -fx-text-fill: white; -fx-background-radius: 10; -fx-border-color: #d4af37; -fx-border-radius: 10; -fx-border-width: 2;" text="Entering Casino..." textAlignment="CENTER">
