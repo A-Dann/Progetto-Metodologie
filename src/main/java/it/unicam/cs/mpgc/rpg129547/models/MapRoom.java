@@ -28,6 +28,15 @@ public class MapRoom {
     }
 
     /**
+     * Retrieves an unmodifiable view of all directional connections from this room.
+     *
+     * @return Map of Direction to connected MapRoom instances.
+     */
+    public Map<Direction, MapRoom> getConnectedRooms() {
+        return java.util.Collections.unmodifiableMap(connectedRooms);
+    }
+
+    /**
      * Establishes a one-way directional link from this room to anoter room.
      *
      * @param direction  The structural layout keyword (e.g., "UP", "RIGHT", "LEFT", "DOWN")
