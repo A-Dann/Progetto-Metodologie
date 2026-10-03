@@ -40,8 +40,8 @@
 
         <!-- TOP RIGHT: AVATAR BOX + CHIPS LABEL -->
         <VBox alignment="TOP_CENTER" spacing="6.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="15.0">
-            <!-- AVATAR / PORTRAIT BOX -->
-            <StackPane prefHeight="64.0" prefWidth="64.0" style="-fx-background-color: rgba(0, 0, 0, 0.75); -fx-border-color: #d4af37; -fx-border-radius: 8; -fx-background-radius: 8; -fx-border-width: 2;">
+            <!-- PORTRAIT BOX -->
+            <StackPane prefHeight="200.0" prefWidth="266.0" style="-fx-background-color: rgba(0, 0, 0, 0.75); -fx-border-color: #d4af37; -fx-border-radius: 8; -fx-background-radius: 8; -fx-border-width: 2;">
                 <ImageView fx:id="playerPortraitView" fitHeight="64.0" fitWidth="64.0" preserveRatio="true" />
             </StackPane>
 
@@ -56,7 +56,7 @@
         <Label fx:id="dialogueLabel" alignment="CENTER" layoutX="20.0" layoutY="640.0" prefHeight="50.0" prefWidth="250.0" style="-fx-background-color: rgba(0, 0, 0, 0.75); -fx-text-fill: white; -fx-background-radius: 10; -fx-border-color: #d4af37; -fx-border-radius: 10; -fx-border-width: 2; -fx-padding: 0 15; -fx-font-weight: bold; -fx-font-size: 18px;" text="Entering Casino..." />
     </AnchorPane>
 
-    <!-- LAYER 3: OVERLAY FOR HOTSPOTS AND DIRECTIONAL BUTTONS -->
+    <!-- LAYER 3: INTERACTIVE BUTTONS -->
     <AnchorPane prefHeight="720.0" prefWidth="1280.0">
         <!-- SETTINGS BUTTON -->
         <Button onAction="#handleOpenSettings" prefHeight="48.0" prefWidth="48.0" style="-fx-font-size: 16px; -fx-padding: 0; -fx-alignment: center; -fx-text-fill: #fff3cd; -fx-background-color: linear-gradient(to bottom, rgba(45, 12, 18, 0.92), rgba(20, 5, 8, 0.95)); -fx-background-radius: 8px; -fx-border-color: linear-gradient(to bottom, #ffe066, #b8860b); -fx-border-width: 1.5px; -fx-border-radius: 8px; -fx-cursor: hand; -fx-font-weight: bold; -fx-effect: dropshadow(three-pass-box, rgba(212, 175, 55, 0.35), 10, 0, 0, 2);" text="⚙" AnchorPane.rightAnchor="290.0" AnchorPane.topAnchor="15.0" />
