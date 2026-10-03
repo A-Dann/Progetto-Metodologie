@@ -23,7 +23,7 @@
             </padding>
 
             <!-- LEFT COLUMN: Save game preview and LOAD button -->
-            <VBox fx:id="leftDetailsPane" alignment="CENTER" spacing="25.0" HBox.hgrow="ALWAYS"
+            <VBox alignment="CENTER" spacing="25.0" HBox.hgrow="ALWAYS"
                   style="-fx-background-color: #1a1a1a; -fx-background-radius: 10;">
                 <padding>
                     <Insets bottom="30.0" left="30.0" right="30.0" top="30.0" />
@@ -32,7 +32,7 @@
                 <!-- Instruction text before selection -->
                 <Label fx:id="detailTitleLabel" wrapText="true" textAlignment="CENTER"
                        text="Select a playthrough from the list to preview details"
-                       style="-fx-font-size: 18px; -fx-text-fill: #888888; -fx-font-style: italic;" />
+                       style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #ffffff;" />
 
                 <!-- Details body text for selected save -->
                 <Label fx:id="detailBodyLabel" wrapText="true" textAlignment="CENTER"
@@ -41,7 +41,7 @@
                 <!-- Load game trigger button -->
                 <Button fx:id="loadGameButton" disable="true" prefWidth="300.0" text="LOAD GAME"
                         onAction="#handleLoadGame"
-                        style="-fx-background-color: #333; -fx-text-fill: #888; -fx-background-radius: 5; -fx-font-size: 20px; -fx-font-weight: bold;" />
+                        style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-background-radius: 5; -fx-font-size: 20px; -fx-font-weight: bold; -fx-cursor: hand;" />
             </VBox>
 
             <!-- RIGHT COLUMN: Saved profile cards list -->

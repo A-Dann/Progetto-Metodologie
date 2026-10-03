@@ -2,53 +2,68 @@ package it.unicam.cs.mpgc.rpg129547.gui.controllers;
 
 import it.unicam.cs.mpgc.rpg129547.config.PathsConfig;
 import it.unicam.cs.mpgc.rpg129547.gui.SceneManager;
+import it.unicam.cs.mpgc.rpg129547.interfaces.InitializableController;
+import it.unicam.cs.mpgc.rpg129547.services.core.GameStateController;
 
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.scene.layout.*;
-import it.unicam.cs.mpgc.rpg129547.config.Gender;
-import javafx.scene.control.*;
+import javafx.scene.paint.Color;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import javafx.stage.StageStyle;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.util.Optional;
+import java.net.URL;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Controller managing the Main Menu interface events (New Game, Continue, Credits, Exit).
  */
-public class MainMenuController {
+public class MainMenuController implements InitializableController {
 
     @FXML private BorderPane mainMenuPane;
-    @FXML private Button newGameButton;
-    @FXML private Button continueButton;
-    @FXML private Button creditsButton;
-    @FXML private Button exitButton;
 
-    private final SceneManager sceneManager;
+    private final Map<String, Image> imageCache = new HashMap<>();
+    private SceneManager sceneManager;
+    private GameStateController gameStateController;
 
     /**
-     * Dependency-injected constructor invoked by SceneManager ControllerFactory.
-     *
-     * @param sceneManager Central view navigation manager.
+     * Default no-arg constructor required by JavaFX.
      */
-    public MainMenuController(SceneManager sceneManager) {
-        this.sceneManager = sceneManager;
+    public MainMenuController() {
     }
 
+    /**
+     * Initializes the controller with the required core service managers.
+     *
+     * @param sceneManager        Manager used to switch scenes.
+     * @param gameStateController Manager tracking the player and game state.
+     */
+    @Override
+    public void init(SceneManager sceneManager, GameStateController gameStateController) {
+        this.sceneManager = sceneManager;
+        this.gameStateController = gameStateController;
+    }
 
     @FXML
     public void initialize() {
-        InputStream imgStream = getClass().getResourceAsStream(PathsConfig.MAIN_MENU_BG);
-        if (imgStream != null) {
+        // Safe background loading using image cache
+        Image bgImage = fetchCachedImage();
+        if (bgImage != null && mainMenuPane != null) {
             mainMenuPane.setBackground(new Background(new BackgroundImage(
-                    new Image(imgStream),
+                    bgImage,
                     BackgroundRepeat.NO_REPEAT,
                     BackgroundRepeat.NO_REPEAT,
                     BackgroundPosition.CENTER,
                     new BackgroundSize(100, 100, true, true, true, true)
             )));
+        } else {
+            System.err.println("Failed to locate main menu background asset: " + PathsConfig.MAIN_MENU_BG);
         }
     }
 
@@ -58,49 +73,37 @@ public class MainMenuController {
     @FXML
     private void handleNewGame() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource(PathsConfig.NEW_GAME_DIALOG_FXML_PATH));
+            URL dialogUrl = getClass().getResource(PathsConfig.NEW_GAME_DIALOG_FXML_PATH);
+            if (dialogUrl == null) {
+                System.err.println("Failed to load new game dialog FXML: " + PathsConfig.NEW_GAME_DIALOG_FXML_PATH);
+                return;
+            }
+
+            FXMLLoader loader = new FXMLLoader(dialogUrl);
             VBox dialogContent = loader.load();
 
-            javafx.stage.Stage dialogStage = new javafx.stage.Stage();
-            dialogStage.initModality(javafx.stage.Modality.APPLICATION_MODAL);
-            dialogStage.initStyle(javafx.stage.StageStyle.UNDECORATED); // Removes Windows/Mac title bar
+            // Generic initialization via InitializableController interface
+            Object controller = loader.getController();
+            if (controller instanceof InitializableController initializable) {
+                initializable.init(this.sceneManager, this.gameStateController);
+            }
 
-            if (mainMenuPane.getScene() != null) {
+            Stage dialogStage = new Stage();
+            dialogStage.initModality(Modality.APPLICATION_MODAL);
+            dialogStage.initStyle(StageStyle.UNDECORATED); // Removes window title bar
+
+            if (mainMenuPane != null && mainMenuPane.getScene() != null) {
                 dialogStage.initOwner(mainMenuPane.getScene().getWindow());
             }
 
-            javafx.scene.Scene scene = new javafx.scene.Scene(dialogContent);
-            scene.setFill(javafx.scene.paint.Color.TRANSPARENT); // Transparent background for rounded corners
+            Scene scene = new Scene(dialogContent);
+            scene.setFill(Color.TRANSPARENT); // Transparent background for rounded corners
             dialogStage.setScene(scene);
-
-            // Get component references from FXML
-            Button startBtn = (Button) dialogContent.lookup("#startButton");
-            Button cancelBtn = (Button) dialogContent.lookup("#cancelButton");
-            TextField nameInput = (TextField) dialogContent.lookup("#nameInput");
-            RadioButton femaleRadio = (RadioButton) dialogContent.lookup("#femaleRadio");
-
-            // START button
-            if (startBtn != null) {
-                startBtn.setOnAction(e -> {
-                    String playerName = nameInput.getText().trim();
-                    if (playerName.isEmpty()) playerName = "John Doe";
-
-                    Gender playerGender = (femaleRadio != null && femaleRadio.isSelected()) ? Gender.FEMALE : Gender.MALE;
-
-                    dialogStage.close(); // Close dialog window
-                    sceneManager.startNewGame(playerName, playerGender); // Switch scene
-                });
-            }
-
-            // CANCEL button
-            if (cancelBtn != null) {
-                cancelBtn.setOnAction(e -> dialogStage.close());
-            }
 
             dialogStage.showAndWait();
 
         } catch (IOException e) {
-            e.printStackTrace();
+            System.err.println("Error while loading character creation dialog: " + e.getMessage());
         }
     }
 
@@ -109,7 +112,9 @@ public class MainMenuController {
      */
     @FXML
     private void handleContinue() {
-        sceneManager.navigateTo(PathsConfig.CONTINUE_MENU_FXML_PATH);
+        if (sceneManager != null) {
+            sceneManager.navigateTo(PathsConfig.CONTINUE_MENU_FXML_PATH);
+        }
     }
 
     /**
@@ -117,7 +122,9 @@ public class MainMenuController {
      */
     @FXML
     private void handleCredits() {
-        sceneManager.navigateTo(PathsConfig.CREDITS_FXML_PATH);
+        if (sceneManager != null) {
+            sceneManager.navigateTo(PathsConfig.CREDITS_FXML_PATH);
+        }
     }
 
     /**
@@ -127,5 +134,18 @@ public class MainMenuController {
     private void handleExit() {
         Platform.exit();
         System.exit(0);
+    }
+
+    /**
+     * Helper method to cache and retrieve image assets by resource path.
+     *
+     * @return Loaded Image instance, or null if not found.
+     */
+    private Image fetchCachedImage() {
+
+        return imageCache.computeIfAbsent(PathsConfig.MAIN_MENU_BG, p -> {
+            URL url = getClass().getResource(p);
+            return (url != null) ? new Image(url.toExternalForm()) : null;
+        });
     }
 }

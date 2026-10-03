@@ -8,85 +8,63 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
 
 <StackPane prefHeight="720.0" prefWidth="1280.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unicam.cs.mpgc.rpg129547.gui.controllers.GameViewController">
-    <children>
-        <!-- LAYER 1: BACKGROUND IMAGE -->
-        <ImageView fx:id="backgroundImageView" fitHeight="720.0" fitWidth="1280.0" pickOnBounds="true" />
 
-        <!-- LAYER 2: HUD & BANNER DISPLAY LAYER -->
-        <AnchorPane prefHeight="720.0" prefWidth="1280.0" pickOnBounds="false">
-            <children>
-                <!-- TOP LEFT: STATS CONTAINER -->
-                <HBox alignment="CENTER_LEFT" spacing="8.0" AnchorPane.leftAnchor="20.0" AnchorPane.topAnchor="15.0">
-                    <children>
-                        <!-- HEALTH -->
-                        <HBox alignment="CENTER_LEFT" spacing="6.0" style="-fx-background-color: rgba(0, 0, 0, 0.6); -fx-padding: 4 10; -fx-background-radius: 15;">
-                            <children>
-                                <Label text="❤️" textFill="WHITE"><font><Font size="13.0" /></font></Label>
-                                <ProgressBar fx:id="healthBar" prefWidth="125.0" prefHeight="25" style="-fx-accent: #e74c3c;" />
-                            </children>
-                        </HBox>
+    <!-- LAYER 1: BACKGROUND IMAGE -->
+    <ImageView fx:id="backgroundImageView" fitHeight="720.0" fitWidth="1280.0" />
 
-                        <!-- HUNGER -->
-                        <HBox alignment="CENTER_LEFT" spacing="6.0" style="-fx-background-color: rgba(0, 0, 0, 0.6); -fx-padding: 4 10; -fx-background-radius: 15;">
-                            <children>
-                                <Label text="🍗" textFill="WHITE"><font><Font size="13.0" /></font></Label>
-                                <ProgressBar fx:id="hungerBar" prefWidth="125.0" prefHeight="25" style="-fx-accent: #8b4513;" />
-                            </children>
-                        </HBox>
+    <!-- LAYER 2: HUD & BANNER DISPLAY LAYER -->
+    <AnchorPane prefHeight="720.0" prefWidth="1280.0" pickOnBounds="false">
 
-                        <!-- THIRST -->
-                        <HBox alignment="CENTER_LEFT" spacing="6.0" style="-fx-background-color: rgba(0, 0, 0, 0.6); -fx-padding: 4 10; -fx-background-radius: 15;">
-                            <children>
-                                <Label text="💧" textFill="WHITE"><font><Font size="13.0" /></font></Label>
-                                <ProgressBar fx:id="thirstBar" prefWidth="125.0" prefHeight="25" style="-fx-accent: #3498db;" />
-                            </children>
-                        </HBox>
-                    </children>
-                </HBox>
+        <!-- TOP LEFT: STATS CONTAINER -->
+        <HBox alignment="CENTER_LEFT" spacing="8.0" AnchorPane.leftAnchor="20.0" AnchorPane.topAnchor="15.0">
+            <!-- HEALTH -->
+            <HBox alignment="CENTER_LEFT" spacing="6.0" style="-fx-background-color: rgba(0, 0, 0, 0.6); -fx-padding: 4 10; -fx-background-radius: 15;">
+                <Label text="❤️" style="-fx-font-size: 13px;" textFill="WHITE" />
+                <ProgressBar fx:id="healthBar" prefHeight="25.0" prefWidth="125.0" style="-fx-accent: #e74c3c;" />
+            </HBox>
 
-                <!-- TOP RIGHT: AVATAR BOX + CHIPS LABEL -->
-                <VBox alignment="TOP_CENTER" spacing="6.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="15.0">
-                    <children>
-                        <!-- AVATAR / PORTRAIT BOX (QUADRATO 64x64) -->
-                        <StackPane minHeight="200.0" minWidth="266.0" prefHeight="64.0" prefWidth="64.0" style="-fx-background-color: rgba(0, 0, 0, 0.75); -fx-border-color: #d4af37; -fx-border-radius: 8; -fx-background-radius: 8; -fx-border-width: 2;">
-                            <children>
-                                <ImageView fx:id="playerPortraitView" fitHeight="64.0" fitWidth="64.0" pickOnBounds="true" preserveRatio="true" />
-                            </children>
-                        </StackPane>
+            <!-- HUNGER -->
+            <HBox alignment="CENTER_LEFT" spacing="6.0" style="-fx-background-color: rgba(0, 0, 0, 0.6); -fx-padding: 4 10; -fx-background-radius: 15;">
+                <Label text="🍗" style="-fx-font-size: 13px;" textFill="WHITE" />
+                <ProgressBar fx:id="hungerBar" prefHeight="25.0" prefWidth="125.0" style="-fx-accent: #8b4513;" />
+            </HBox>
 
-                        <!-- CHIPS LABEL -->
-                        <HBox alignment="CENTER" prefWidth="64.0" style="-fx-background-color: rgba(0, 0, 0, 0.6); -fx-padding: 3 4; -fx-background-radius: 10; -fx-border-color: #2ecc71; -fx-border-radius: 10; -fx-border-width: 1;">
-                            <children>
-                                <Label text="💰" textFill="WHITE"><font><Font size="20.0" /></font></Label>
-                                <Label fx:id="chipsLabel" textFill="#2ecc71" prefHeight="20">
-                                    <font><Font name="System Bold" size="15.0" /></font>
-                                </Label>
-                            </children>
-                        </HBox>
-                    </children>
-                </VBox>
+            <!-- THIRST -->
+            <HBox alignment="CENTER_LEFT" spacing="6.0" style="-fx-background-color: rgba(0, 0, 0, 0.6); -fx-padding: 4 10; -fx-background-radius: 15;">
+                <Label text="💧" style="-fx-font-size: 13px;" textFill="WHITE" />
+                <ProgressBar fx:id="thirstBar" prefHeight="25.0" prefWidth="125.0" style="-fx-accent: #3498db;" />
+            </HBox>
+        </HBox>
 
-                <!-- ROOM NAME BANNER (IN BASSO A SINISTRA) -->
-                <Label fx:id="dialogueLabel" alignment="CENTER" layoutX="20.0" layoutY="640.0" prefHeight="50.0" prefWidth="250.0" style="-fx-background-color: rgba(0, 0, 0, 0.75); -fx-text-fill: white; -fx-background-radius: 10; -fx-border-color: #d4af37; -fx-border-radius: 10; -fx-border-width: 2; -fx-padding: 0 15;" text="Entering Casino..." textAlignment="LEFT">
-                    <font>
-                        <Font name="System Bold" size="18.0" />
-                    </font>
-                </Label>
-            </children>
-        </AnchorPane>
+        <!-- TOP RIGHT: AVATAR BOX + CHIPS LABEL -->
+        <VBox alignment="TOP_CENTER" spacing="6.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="15.0">
+            <!-- AVATAR / PORTRAIT BOX -->
+            <StackPane prefHeight="64.0" prefWidth="64.0" style="-fx-background-color: rgba(0, 0, 0, 0.75); -fx-border-color: #d4af37; -fx-border-radius: 8; -fx-background-radius: 8; -fx-border-width: 2;">
+                <ImageView fx:id="playerPortraitView" fitHeight="64.0" fitWidth="64.0" preserveRatio="true" />
+            </StackPane>
 
-        <!-- LAYER 3: OVERLAY FOR HOTSPOTS AND DIRECTIONAL BUTTONS -->
-        <AnchorPane fx:id="hotspotsContainer" prefHeight="720.0" prefWidth="1280.0">
-            <children>
-                <!-- DIRECTIONAL BUTTONS -->
-                <Button fx:id="btnUp" focusTraversable="false" layoutX="616.0" layoutY="75.0" mnemonicParsing="false" visible="false" />
-                <Button fx:id="btnDown" focusTraversable="false" layoutX="616.0" layoutY="570.0" mnemonicParsing="false" visible="false" />
-                <Button fx:id="btnLeft" focusTraversable="false" layoutX="20.0" layoutY="336.0" mnemonicParsing="false" visible="false" />
-                <Button fx:id="btnRight" focusTraversable="false" layoutX="1212.0" layoutY="336.0" mnemonicParsing="false" visible="false" />
-            </children>
-        </AnchorPane>
-    </children>
+            <!-- CHIPS LABEL -->
+            <HBox alignment="CENTER" prefWidth="64.0" style="-fx-background-color: rgba(0, 0, 0, 0.6); -fx-padding: 3 4; -fx-background-radius: 10; -fx-border-color: #2ecc71; -fx-border-radius: 10; -fx-border-width: 1;">
+                <Label text="💰" style="-fx-font-size: 20px;" textFill="WHITE" />
+                <Label fx:id="chipsLabel" prefHeight="20.0" style="-fx-font-weight: bold; -fx-font-size: 15px;" textFill="#2ecc71" />
+            </HBox>
+        </VBox>
+
+        <!-- ROOM NAME BANNER -->
+        <Label fx:id="dialogueLabel" alignment="CENTER" layoutX="20.0" layoutY="640.0" prefHeight="50.0" prefWidth="250.0" style="-fx-background-color: rgba(0, 0, 0, 0.75); -fx-text-fill: white; -fx-background-radius: 10; -fx-border-color: #d4af37; -fx-border-radius: 10; -fx-border-width: 2; -fx-padding: 0 15; -fx-font-weight: bold; -fx-font-size: 18px;" text="Entering Casino..." />
+    </AnchorPane>
+
+    <!-- LAYER 3: OVERLAY FOR HOTSPOTS AND DIRECTIONAL BUTTONS -->
+    <AnchorPane prefHeight="720.0" prefWidth="1280.0">
+        <!-- SETTINGS BUTTON -->
+        <Button onAction="#handleOpenSettings" prefHeight="48.0" prefWidth="48.0" style="-fx-font-size: 16px; -fx-padding: 0; -fx-alignment: center; -fx-text-fill: #fff3cd; -fx-background-color: linear-gradient(to bottom, rgba(45, 12, 18, 0.92), rgba(20, 5, 8, 0.95)); -fx-background-radius: 8px; -fx-border-color: linear-gradient(to bottom, #ffe066, #b8860b); -fx-border-width: 1.5px; -fx-border-radius: 8px; -fx-cursor: hand; -fx-font-weight: bold; -fx-effect: dropshadow(three-pass-box, rgba(212, 175, 55, 0.35), 10, 0, 0, 2);" text="⚙" AnchorPane.rightAnchor="290.0" AnchorPane.topAnchor="15.0" />
+
+        <!-- DIRECTIONAL BUTTONS -->
+        <Button fx:id="btnUp" focusTraversable="false" layoutX="616.0" layoutY="75.0" visible="false" />
+        <Button fx:id="btnDown" focusTraversable="false" layoutX="616.0" layoutY="570.0" visible="false" />
+        <Button fx:id="btnLeft" focusTraversable="false" layoutX="20.0" layoutY="336.0" visible="false" />
+        <Button fx:id="btnRight" focusTraversable="false" layoutX="1212.0" layoutY="336.0" visible="false" />
+    </AnchorPane>
 </StackPane>

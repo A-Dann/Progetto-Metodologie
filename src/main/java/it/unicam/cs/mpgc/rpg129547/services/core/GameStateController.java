@@ -100,7 +100,7 @@ public class GameStateController
             if (isPlayerDead()) return;
 
             initializeGameWorld();
-            System.out.println("[Controller] New game started for: " + currentPlayer.getName());
+            System.out.println("[Controller] Game loaded successfully for: " + currentPlayer.getName());
         }
     }
 
@@ -118,6 +118,23 @@ public class GameStateController
         }
         else{
             shadyGuyCurrentRoom = MapManager.getRoomByName(currentPlayer.getShadyGuyRoomName());
+        }
+    }
+
+    /**
+     * Saves the player's current state
+     */
+    public void saveGame() {
+        if (currentGameState != GameStates.PLAYING || currentPlayer == null) {
+            System.err.println("[Controller] Cannot save: No active playing session.");
+            return;
+        }
+
+        try {
+            PlayerProfileManager.savePlayerChanges(currentPlayer);
+            System.out.println("[Controller] Game explicitly saved for: " + currentPlayer.getName());
+        } catch (Exception e) {
+            System.err.println("[Controller] Failed to save game: " + e.getMessage());
         }
     }
 
@@ -153,28 +170,21 @@ public class GameStateController
     }
 
     /**
-     * Checks if the player satisfies the DisguisedWinCondition when entering the exit node,
-     * rejecting and penalizing the player who does not satisfy it.
+     * Checks if the player satisfies the DisguisedWinCondition when entering the exit node, rejecting and penalizing the player who does not satisfy it.
      */
     private void handleExitAttempt(MapRoom previousRoom) {
-        System.out.println("\n[Exit Gate] You approach the sliding doors guarded by heavy security...");
-
         if (disguiseWin.isSatisfied(currentPlayer)) {
-            System.out.println("\n🎉🎉🎉 SUCCESSFUL ESCAPE! 🎉🎉🎉");
             terminateGameSession(GameStates.VICTORY);
         } else {
-            System.out.println("\n🚨 SECURITY ALERT! 🚨");
-            System.out.println(disguiseWin.getFailureMessage());
-
             HealthManager.decreaseHealth(currentPlayer, PlayerConfig.BEATING_FROM_BOUNCERS);
-            System.out.println("The bouncers beat you up and throw you back outside!");
 
             if (isPlayerDead()) return;
 
-            this.currentPlayer.setCurrentRoomName(previousRoom.getRoomName());
+            if (previousRoom != null) {
+                this.currentPlayer.setCurrentRoomName(previousRoom.getRoomName());
+            }
 
             updateEnvironmentalEvents();
-
             PlayerProfileManager.savePlayerChanges(currentPlayer);
         }
     }
@@ -186,7 +196,7 @@ public class GameStateController
      * @param direction The direction chosen by the player.
      */
     public void changeRoom(Direction direction) {
-        if (currentGameState != GameStates.PLAYING) {
+        if (currentGameState != GameStates.PLAYING || currentPlayer == null) {
             return;
         }
 
@@ -196,6 +206,10 @@ public class GameStateController
         }
 
         MapRoom selectedRoom = previousRoom.getConnectedRoom(direction);
+        if (selectedRoom == null) {
+            return;
+        }
+
         currentPlayer.setCurrentRoomName(selectedRoom.getRoomName());
 
         applyMovementSurvivalCost();

@@ -3,8 +3,10 @@ package it.unicam.cs.mpgc.rpg129547.gui.controllers;
 import it.unicam.cs.mpgc.rpg129547.config.Direction;
 import it.unicam.cs.mpgc.rpg129547.config.PathsConfig;
 import it.unicam.cs.mpgc.rpg129547.config.RoomsConfig;
-import it.unicam.cs.mpgc.rpg129547.config.RoomsConfig.*;
+import it.unicam.cs.mpgc.rpg129547.config.RoomsConfig.RoomData;
+import it.unicam.cs.mpgc.rpg129547.config.RoomsConfig.RoomLink;
 import it.unicam.cs.mpgc.rpg129547.gui.SceneManager;
+import it.unicam.cs.mpgc.rpg129547.interfaces.InitializableController;
 import it.unicam.cs.mpgc.rpg129547.models.MapRoom;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 import it.unicam.cs.mpgc.rpg129547.services.core.GameStateController;
@@ -16,9 +18,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.Pane;
 
-import java.io.InputStream;
+import java.net.URL;
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -27,10 +28,9 @@ import java.util.Map;
  * HUD status updates (health, hunger, thirst, chips), dynamic mood portrait changes,
  * and directional navigation arrows driven by backend room connectivity.
  */
-public class GameViewController {
+public class GameViewController implements InitializableController {
 
     @FXML private ImageView backgroundImageView;
-    @FXML private Pane hotspotsContainer;
     @FXML private Label dialogueLabel;
 
     // HUD FXML Bindings
@@ -40,26 +40,35 @@ public class GameViewController {
     @FXML private Label chipsLabel;
     @FXML private ImageView playerPortraitView;
 
-    // Navigation Buttons
+    // Directional Navigation Buttons
     @FXML private Button btnUp;
     @FXML private Button btnDown;
     @FXML private Button btnLeft;
     @FXML private Button btnRight;
 
     private final Map<Direction, Button> arrowButtons = new EnumMap<>(Direction.class);
-    private final SceneManager sceneManager;
-    private final GameStateController gameStateController;
+    private SceneManager sceneManager;
+    private GameStateController gameStateController;
     private MapRoom currentRoom;
 
     /**
-     * Dependency-injected constructor aligned with SceneManager ControllerFactory.
-     *
-     * @param sceneManager        The central UI navigation manager.
-     * @param gameStateController Core session and player state manager.
+     * Default no-arg constructor required by JavaFX.
      */
-    public GameViewController(SceneManager sceneManager, GameStateController gameStateController) {
+    public GameViewController() {
+    }
+
+    /**
+     * Saves the managers passed by SceneManager and refreshes the screen.
+     *
+     * @param sceneManager        Manager used to switch scenes.
+     * @param gameStateController Manager tracking the player and game state.
+     */
+    @Override
+    public void init(SceneManager sceneManager, GameStateController gameStateController) {
         this.sceneManager = sceneManager;
         this.gameStateController = gameStateController;
+
+        updateGameState();
     }
 
     @FXML
@@ -71,8 +80,8 @@ public class GameViewController {
         arrowButtons.put(Direction.LEFT, btnLeft);
 
         // 2. Load the arrow asset and apply directional rotations
-        InputStream iconStream = getClass().getResourceAsStream(PathsConfig.NAV_ARROW_ICON_PATH);
-        Image arrowImage = (iconStream != null) ? new Image(iconStream) : null;
+        URL iconUrl = getClass().getResource(PathsConfig.NAV_ARROW_ICON_PATH);
+        Image arrowImage = (iconUrl != null) ? new Image(iconUrl.toExternalForm()) : null;
 
         configureArrowButton(btnUp, arrowImage, 0.0);
         configureArrowButton(btnRight, arrowImage, 90.0);
@@ -82,12 +91,19 @@ public class GameViewController {
         // 3. Attach movement handlers to directional buttons
         arrowButtons.forEach((dir, btn) -> {
             if (btn != null) {
-                btn.setOnAction(e -> moveToDirection(dir));
+                btn.setOnAction(_ -> moveToDirection(dir));
             }
         });
+    }
 
-        // 4. Perform initial full UI refresh (room layout and player stats)
-        updateGameState();
+    /**
+     * Opens the custom pause and settings modal dialog.
+     */
+    @FXML
+    private void handleOpenSettings() {
+        if (sceneManager != null) {
+            sceneManager.navigateTo(PathsConfig.PAUSE_MENU_FXML_PATH);
+        }
     }
 
     /**
@@ -121,9 +137,12 @@ public class GameViewController {
      * updates the room view and refreshes all player HUD components.
      */
     private void updateGameState() {
+        if (gameStateController == null) {
+            return;
+        }
+
         Player player = gameStateController.getCurrentPlayer();
         if (player != null) {
-
             // Load the current bg image
             loadRoom(MapManager.getRoomByName(player.getCurrentRoomName()));
 
@@ -164,12 +183,12 @@ public class GameViewController {
 
     /**
      * Evaluates the player's physical and financial condition to decide
-     * witch avatar portrait represents their current mood.
+     * which avatar portrait represents their current mood.
      *
      * @param player The active Player.
      */
     private void updatePlayerPortrait(Player player) {
-        if (playerPortraitView == null) {
+        if (playerPortraitView == null || player == null) {
             return;
         }
 
@@ -195,15 +214,13 @@ public class GameViewController {
         }
 
         // Load portrait asset with a safe fallback mechanism
-        InputStream portraitStream = getClass().getResourceAsStream(portraitPath);
-        if (portraitStream != null) {
-            playerPortraitView.setImage(new Image(portraitStream));
-        } else {
-            // Fallback to normal portrait if specific mood image resource is missing
-            InputStream defaultStream = getClass().getResourceAsStream("/assets/images/player/portrait_normal.png");
-            if (defaultStream != null) {
-                playerPortraitView.setImage(new Image(defaultStream));
-            }
+        URL portraitUrl = getClass().getResource(portraitPath);
+        if (portraitUrl == null) {
+            portraitUrl = getClass().getResource("/assets/images/player/portrait_normal.png");
+        }
+
+        if (portraitUrl != null) {
+            playerPortraitView.setImage(new Image(portraitUrl.toExternalForm()));
         }
     }
 
@@ -221,9 +238,9 @@ public class GameViewController {
         this.currentRoom = room;
 
         // Safely load room background image
-        InputStream imgStream = getClass().getResourceAsStream(room.getImagePath());
-        if (imgStream != null) {
-            backgroundImageView.setImage(new Image(imgStream));
+        URL imgUrl = getClass().getResource(room.getImagePath());
+        if (imgUrl != null) {
+            backgroundImageView.setImage(new Image(imgUrl.toExternalForm()));
         } else {
             System.err.println("Failed to locate room asset resource: " + room.getImagePath());
         }
@@ -238,7 +255,7 @@ public class GameViewController {
 
     /**
      * Positions and displays navigation arrows for the current room.
-     * Reads direction  and coordinate  from the currentRoom links to show only the available arrows.
+     * Reads direction and coordinate from the currentRoom links to show only the available arrows.
      */
     private void renderDirectionalArrows() {
         if (currentRoom == null) {

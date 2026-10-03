@@ -1,6 +1,7 @@
 package it.unicam.cs.mpgc.rpg129547.gui.controllers;
 
 import it.unicam.cs.mpgc.rpg129547.gui.SceneManager;
+import it.unicam.cs.mpgc.rpg129547.interfaces.InitializableController;
 import it.unicam.cs.mpgc.rpg129547.services.core.GameStateController;
 import it.unicam.cs.mpgc.rpg129547.services.persistence.PlayerProfileManager;
 import it.unicam.cs.mpgc.rpg129547.services.persistence.SavePreview;
@@ -21,31 +22,28 @@ import java.util.List;
  * Controller managing the save selection menu, displaying player save profiles,
  * and initiating session restoration via SceneManager.
  */
-public class ContinueMenuController {
+public class ContinueMenuController implements InitializableController {
 
     private static final String CARD_IDLE_STYLE = "-fx-background-color: #262626; -fx-background-radius: 5; -fx-cursor: hand;";
     private static final String CARD_HOVER_STYLE = "-fx-background-color: #333333; -fx-background-radius: 5; -fx-cursor: hand;";
-    private static final String LOAD_BTN_ENABLED_STYLE = "-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-background-radius: 5; -fx-font-size: 20px; -fx-font-weight: bold; -fx-cursor: hand;";
 
-    @FXML private VBox leftDetailsPane;
     @FXML private VBox saveCardsContainer;
     @FXML private Label detailTitleLabel;
     @FXML private Label detailBodyLabel;
     @FXML private Button loadGameButton;
 
-    private final SceneManager sceneManager;
-    private final GameStateController gameStateController;
+    private SceneManager sceneManager;
     private SavePreview selectedSave;
 
     /**
-     * Dependency-injected constructor invoked by SceneManager ControllerFactory.
-     *
-     * @param sceneManager        Central view navigation manager.
-     * @param gameStateController Core session and player state manager.
+     * Default no-arg constructor required by JavaFX.
      */
-    public ContinueMenuController(SceneManager sceneManager, GameStateController gameStateController) {
+    public ContinueMenuController() {
+    }
+
+    @Override
+    public void init(SceneManager sceneManager, GameStateController gameStateController) {
         this.sceneManager = sceneManager;
-        this.gameStateController = gameStateController;
     }
 
     @FXML
@@ -60,8 +58,8 @@ public class ContinueMenuController {
      * Loads the selected save game profile and switches to the main game view.
      */
     @FXML
-    public void handleLoadGame() {
-        if (selectedSave != null) {
+    private void handleLoadGame() {
+        if (selectedSave != null && sceneManager != null) {
             sceneManager.loadExistingGame(selectedSave.id());
         }
     }
@@ -70,14 +68,20 @@ public class ContinueMenuController {
      * Navigates back to the main menu screen.
      */
     @FXML
-    public void handleBack() {
-        sceneManager.showMainMenu();
+    private void handleBack() {
+        if (sceneManager != null) {
+            sceneManager.showMainMenu();
+        }
     }
 
     /**
      * Reads all existing save previews from persistence and renders save card items.
      */
     private void populateSaveList() {
+        if (saveCardsContainer == null) {
+            return;
+        }
+
         saveCardsContainer.getChildren().clear();
         List<SavePreview> saves = PlayerProfileManager.getAllSavePreviews();
 
@@ -124,11 +128,11 @@ public class ContinueMenuController {
         saveCard.getChildren().addAll(cardTitle, cardSub);
 
         // Selection event listener
-        saveCard.setOnMouseClicked(event -> showDetails(save));
+        saveCard.setOnMouseClicked(_ -> showDetails(save));
 
-        // Hover visual effects
-        saveCard.setOnMouseEntered(e -> saveCard.setStyle(CARD_HOVER_STYLE));
-        saveCard.setOnMouseExited(e -> saveCard.setStyle(CARD_IDLE_STYLE));
+        // Hover visual effects without unused event parameters
+        saveCard.setOnMouseEntered(_ -> saveCard.setStyle(CARD_HOVER_STYLE));
+        saveCard.setOnMouseExited(_ -> saveCard.setStyle(CARD_IDLE_STYLE));
 
         return saveCard;
     }
@@ -142,18 +146,19 @@ public class ContinueMenuController {
         this.selectedSave = save;
 
         // Header Title
-        detailTitleLabel.setText(save.name().toUpperCase());
-        detailTitleLabel.setStyle("-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #ffffff;");
+        if (detailTitleLabel != null) {
+            detailTitleLabel.setText(save.name().toUpperCase());
+        }
 
         // Body Details
-        String detailsText = String.format("Profile Identifier: %s\n\nWallet Balance: %d Chips", save.id(), save.chips());
-        detailBodyLabel.setText(detailsText);
-        detailBodyLabel.setStyle("-fx-font-size: 18px; -fx-text-fill: #d3d3d3;");
+        if (detailBodyLabel != null) {
+            String detailsText = String.format("Profile Identifier: %s\n\nWallet Balance: %d Chips", save.id(), save.chips());
+            detailBodyLabel.setText(detailsText);
+        }
 
         // Enable Load Game Button
         if (loadGameButton != null) {
             loadGameButton.setDisable(false);
-            loadGameButton.setStyle(LOAD_BTN_ENABLED_STYLE);
         }
     }
 }

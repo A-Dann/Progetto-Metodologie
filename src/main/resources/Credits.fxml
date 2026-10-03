@@ -13,7 +13,7 @@
             style="-fx-background-color: black;"
             prefWidth="1280.0" prefHeight="720.0">
 
-    <!-- Istruzione in alto a sinistra -->
+    <!-- Screen instructions -->
     <Text fx:id="instructionText" text="Click to scroll faster" fill="GRAY"
           AnchorPane.topAnchor="40.0" AnchorPane.leftAnchor="40.0">
         <font>
@@ -21,10 +21,11 @@
         </font>
     </Text>
 
-    <!-- Contenitore centrale con tutti i testi dei crediti -->
-    <VBox fx:id="textContainer" alignment="CENTER" spacing="30.0"
+    <!-- Main credits container -->
+    <VBox fx:id="textContainer" alignment="TOP_CENTER" spacing="30.0"
           AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
 
+        <!-- Team roles -->
         <VBox alignment="CENTER" spacing="5.0">
             <Text text="GAME DIRECTOR" fill="DARKGRAY"><font><Font name="Arial Bold" size="30.0" /></font></Text>
             <Text text="Adriano D'Annunzio" fill="WHITE"><font><Font name="Arial" size="24.0" /></font></Text>
@@ -40,20 +41,23 @@
             <Text text="Adriano D'Annunzio" fill="WHITE"><font><Font name="Arial" size="24.0" /></font></Text>
         </VBox>
 
+        <!-- Dedication message -->
         <Text text="This game is dedicated to all those people who pour their hearts into creating new projects..."
               fill="LIGHTGRAY" textAlignment="CENTER" wrappingWidth="900.0">
             <font><Font name="Arial Italic" size="22.0" /></font>
-            <VBox.margin><Insets top="150.0" /></VBox.margin>
+            <VBox.margin><Insets top="400.0" /></VBox.margin>
         </Text>
 
+        <!-- Acknowledgments -->
         <Text text="Thank you for everything." fill="WHITE" textAlignment="CENTER">
             <font><Font name="Arial Bold" size="26.0" /></font>
-            <VBox.margin><Insets top="400.0" /></VBox.margin>
+            <VBox.margin><Insets top="600.0" /></VBox.margin>
         </Text>
 
+        <!-- Closing text -->
         <Text fx:id="trulyText" text="truly..." fill="GRAY" textAlignment="CENTER">
             <font><Font name="Arial Italic" size="20.0" /></font>
-            <VBox.margin><Insets top="400.0" /></VBox.margin>
+            <VBox.margin><Insets top="600.0" /></VBox.margin>
         </Text>
 
     </VBox>

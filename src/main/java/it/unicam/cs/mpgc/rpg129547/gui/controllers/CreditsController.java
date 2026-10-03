@@ -1,9 +1,12 @@
 package it.unicam.cs.mpgc.rpg129547.gui.controllers;
 
 import it.unicam.cs.mpgc.rpg129547.gui.SceneManager;
+import it.unicam.cs.mpgc.rpg129547.interfaces.InitializableController;
+import it.unicam.cs.mpgc.rpg129547.services.core.GameStateController;
 
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.application.Platform;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.fxml.FXML;
@@ -18,7 +21,7 @@ import javafx.util.Duration;
  * Controller managing animated scrolling credits with interactive mouse controls
  * and automatic transition back to the main menu.
  */
-public class CreditsController {
+public class CreditsController implements InitializableController {
 
     private static final double VIEWPORT_WIDTH = 1280.0;
     private static final double VIEWPORT_HEIGHT = 720.0;
@@ -33,16 +36,18 @@ public class CreditsController {
     @FXML private Text instructionText;
     @FXML private Text trulyText;
 
-    private final SceneManager sceneManager;
+    private SceneManager sceneManager;
     private final IntegerProperty scrollDirection = new SimpleIntegerProperty(DIRECTION_FORWARD);
     private Timeline timeline;
 
     /**
-     * Dependency-injected constructor aligned with SceneManager ControllerFactory.
-     *
-     * @param sceneManager Central view navigation manager.
+     * Default no-arg constructor required by JavaFX.
      */
-    public CreditsController(SceneManager sceneManager) {
+    public CreditsController() {
+    }
+
+    @Override
+    public void init(SceneManager sceneManager, GameStateController gameStateController) {
         this.sceneManager = sceneManager;
     }
 
@@ -53,7 +58,7 @@ public class CreditsController {
         setupAnimationTimeline();
         setupMouseInteractions();
 
-        timeline.play();
+        Platform.runLater(() -> timeline.play());
     }
 
     /**
@@ -65,7 +70,7 @@ public class CreditsController {
     }
 
     /**
-     * Places the credits text container directly below the visible screen layout.
+     * Places the credits text container directly at the bottom edge of the screen layout.
      */
     private void setupInitialPosition() {
         textContainer.setTranslateY(VIEWPORT_HEIGHT);
@@ -90,8 +95,10 @@ public class CreditsController {
         textContainer.setTranslateY(textContainer.getTranslateY() - (speed * dir));
 
         if (dir == DIRECTION_FORWARD && hasFinishedScrolling()) {
-            timeline.stop();
-            sceneManager.showMainMenu();
+            stopAnimation();
+            if (sceneManager != null) {
+                sceneManager.showMainMenu();
+            }
         } else if (dir == DIRECTION_REWIND && textContainer.getTranslateY() > VIEWPORT_HEIGHT) {
             textContainer.setTranslateY(VIEWPORT_HEIGHT);
         }
@@ -103,8 +110,16 @@ public class CreditsController {
      * @return True if all credits text has exited the screen, false otherwise.
      */
     private boolean hasFinishedScrolling() {
-        double trulyBottomOffset = trulyText.getBoundsInParent().getMaxY();
-        return (textContainer.getTranslateY() + trulyBottomOffset) < 0;
+        if (trulyText == null) {
+            return false;
+        }
+
+        double contentHeight = textContainer.getBoundsInLocal().getHeight();
+        if (contentHeight <= 0) {
+            return false;
+        }
+
+        return (textContainer.getTranslateY() + contentHeight) < 0;
     }
 
     /**
@@ -113,14 +128,27 @@ public class CreditsController {
     private void setupMouseInteractions() {
         rootCreditsPane.setOnMousePressed(event -> {
             scrollDirection.set(DIRECTION_REWIND);
-            instructionText.setText("Seriously, can't you just wait?");
-            instructionText.setFill(Color.RED);
+            if (instructionText != null) {
+                instructionText.setText("Seriously, can't you just wait?");
+                instructionText.setFill(Color.RED);
+            }
         });
 
         rootCreditsPane.setOnMouseReleased(event -> {
             scrollDirection.set(DIRECTION_FORWARD);
-            instructionText.setText("Click to scroll faster");
-            instructionText.setFill(Color.GRAY);
+            if (instructionText != null) {
+                instructionText.setText("Click to scroll faster");
+                instructionText.setFill(Color.GRAY);
+            }
         });
+    }
+
+    /**
+     * Stops the animation timeline to prevent memory leaks when navigating away.
+     */
+    public void stopAnimation() {
+        if (timeline != null) {
+            timeline.stop();
+        }
     }
 }

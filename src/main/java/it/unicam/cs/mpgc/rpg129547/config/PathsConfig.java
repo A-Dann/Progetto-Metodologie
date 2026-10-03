@@ -17,7 +17,7 @@ public class PathsConfig
     public static final String CONTINUE_MENU_FXML_PATH = "/ContinueMenu.fxml";
     public static final String CREDITS_FXML_PATH = "/Credits.fxml";
     public static final String GAME_VIEW_FXML_PATH = "/GameView.fxml";
-
+    public static final String PAUSE_MENU_FXML_PATH = "/PauseMenu.fxml";
     // ============================================================
     // UI ASSET PATHS
     // ============================================================

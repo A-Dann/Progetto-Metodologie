@@ -12,52 +12,44 @@
 <!-- Custom Player Creation Dialog -->
 <VBox alignment="CENTER" spacing="20.0" prefWidth="400.0"
       style="-fx-background-color: linear-gradient(to bottom, #1e0f0f, #0a0303); -fx-border-color: #d4af37; -fx-border-width: 2px; -fx-border-radius: 10px; -fx-background-radius: 10px;"
-      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="it.unicam.cs.mpgc.rpg129547.gui.controllers.NewGameDialogController">
 
     <padding>
         <Insets top="25.0" right="30.0" bottom="25.0" left="30.0" />
     </padding>
 
-    <children>
-        <!-- Title Header -->
-        <Label text="CREATE YOUR CHARACTER"
-               style="-fx-font-size: 20px; -fx-text-fill: #ffe066; -fx-font-weight: bold; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.8), 10, 0, 0, 3);" />
+    <!-- Title Header -->
+    <Label text="CREATE YOUR CHARACTER"
+           style="-fx-font-size: 20px; -fx-text-fill: #ffe066; -fx-font-weight: bold; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.8), 10, 0, 0, 3);" />
 
-        <!-- Name Input -->
-        <VBox spacing="8.0" fillWidth="true">
-            <children>
-                <Label text="Character Name:" style="-fx-text-fill: #fff3cd; -fx-font-weight: bold;" />
-                <TextField fx:id="nameInput" promptText="Enter name..."
-                           style="-fx-background-color: rgba(0,0,0,0.6); -fx-text-fill: #ffffff; -fx-border-color: #d4af37; -fx-border-radius: 5px; -fx-background-radius: 5px; -fx-padding: 8px; -fx-font-size: 14px;" />
-            </children>
-        </VBox>
+    <!-- Name Input -->
+    <VBox spacing="8.0">
+        <Label text="Character Name:" style="-fx-text-fill: #fff3cd; -fx-font-weight: bold;" />
+        <TextField fx:id="nameInput" promptText="Enter name..."
+                   style="-fx-background-color: rgba(0,0,0,0.6); -fx-text-fill: #ffffff; -fx-border-color: #d4af37; -fx-border-radius: 5px; -fx-background-radius: 5px; -fx-padding: 8px; -fx-font-size: 14px;" />
+    </VBox>
 
-        <!-- Gender Selection -->
-        <VBox spacing="8.0" fillWidth="true">
-            <children>
-                <Label text="Gender:" style="-fx-text-fill: #fff3cd; -fx-font-weight: bold;" />
-                <HBox spacing="25.0" alignment="CENTER_LEFT">
-                    <children>
-                        <RadioButton fx:id="maleRadio" text="Male" selected="true" style="-fx-text-fill: #fff3cd;">
-                            <toggleGroup>
-                                <ToggleGroup fx:id="genderGroup" />
-                            </toggleGroup>
-                        </RadioButton>
-                        <RadioButton fx:id="femaleRadio" text="Female" toggleGroup="$genderGroup" style="-fx-text-fill: #fff3cd;" />
-                    </children>
-                </HBox>
-            </children>
-        </VBox>
-
-        <!-- Action Buttons -->
-        <HBox spacing="15.0" alignment="CENTER" style="-fx-padding: 10px 0 0 0;">
-            <children>
-                <Button fx:id="startButton" text="START" prefWidth="120.0" prefHeight="40.0"
-                        style="-fx-font-size: 14px; -fx-text-fill: #fff3cd; -fx-background-color: linear-gradient(to bottom, rgba(45, 12, 18, 0.92), rgba(20, 5, 8, 0.95)); -fx-background-radius: 6px; -fx-border-color: #d4af37; -fx-border-width: 1.5px; -fx-border-radius: 6px; -fx-cursor: hand; -fx-font-weight: bold;" />
-
-                <Button fx:id="cancelButton" text="CANCEL" prefWidth="120.0" prefHeight="40.0"
-                        style="-fx-font-size: 14px; -fx-text-fill: #f8d7da; -fx-background-color: linear-gradient(to bottom, rgba(50, 10, 10, 0.92), rgba(20, 0, 0, 0.95)); -fx-background-radius: 6px; -fx-border-color: #8b0000; -fx-border-width: 1.5px; -fx-border-radius: 6px; -fx-cursor: hand; -fx-font-weight: bold;" />
-            </children>
+    <!-- Gender Selection -->
+    <VBox spacing="8.0">
+        <Label text="Gender:" style="-fx-text-fill: #fff3cd; -fx-font-weight: bold;" />
+        <HBox spacing="25.0" alignment="CENTER_LEFT">
+            <RadioButton text="Male" selected="true" style="-fx-text-fill: #fff3cd;">
+                <toggleGroup>
+                    <ToggleGroup fx:id="genderGroup" />
+                </toggleGroup>
+            </RadioButton>
+            <RadioButton fx:id="femaleRadio" text="Female" toggleGroup="$genderGroup" style="-fx-text-fill: #fff3cd;" />
         </HBox>
-    </children>
+    </VBox>
+
+    <!-- Action Buttons -->
+    <HBox spacing="15.0" alignment="CENTER" style="-fx-padding: 10px 0 0 0;">
+        <Button fx:id="startButton" text="START" prefWidth="120.0" prefHeight="40.0" onAction="#handleStart"
+                style="-fx-font-size: 14px; -fx-text-fill: #fff3cd; -fx-background-color: linear-gradient(to bottom, rgba(45, 12, 18, 0.92), rgba(20, 5, 8, 0.95)); -fx-background-radius: 6px; -fx-border-color: #d4af37; -fx-border-width: 1.5px; -fx-border-radius: 6px; -fx-cursor: hand; -fx-font-weight: bold;" />
+
+        <Button text="CANCEL" prefWidth="120.0" prefHeight="40.0" onAction="#handleCancel"
+                style="-fx-font-size: 14px; -fx-text-fill: #f8d7da; -fx-background-color: linear-gradient(to bottom, rgba(50, 10, 10, 0.92), rgba(20, 0, 0, 0.95)); -fx-background-radius: 6px; -fx-border-color: #8b0000; -fx-border-width: 1.5px; -fx-border-radius: 6px; -fx-cursor: hand; -fx-font-weight: bold;" />
+    </HBox>
 </VBox>
