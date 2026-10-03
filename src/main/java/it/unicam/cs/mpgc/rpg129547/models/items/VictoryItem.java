@@ -12,8 +12,8 @@ public class VictoryItem extends GenericObject implements UsableItem
 {
     private final String status;
 
-    public VictoryItem(String id, String nome, String descrizione, int price, String status) {
-        super(id, nome, descrizione, price);
+    public VictoryItem(String id, String nome, String description, int price, String status) {
+        super(id, nome, description, price);
 
         if (status.isBlank()) {
             throw new IllegalArgumentException("Object Status cannot be blank");

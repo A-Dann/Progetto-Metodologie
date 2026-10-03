@@ -8,48 +8,54 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
+<!-- Main layout container for the Continue Menu -->
 <BorderPane prefHeight="720.0" prefWidth="1280.0"
             style="-fx-background-color: #121212;"
             xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="it.unicam.cs.mpgc.rpg129547.gui.controllers.ContinueMenuController">
 
-    <!-- CENTER: Split Layout (Dettagli a sinistra, Lista salvataggi a destra) -->
+    <!-- CENTER: Split layout (Details preview on the left, Save profiles list on the right) -->
     <center>
         <HBox spacing="20.0" style="-fx-background-color: #121212;">
             <padding>
                 <Insets bottom="40.0" left="40.0" right="40.0" top="40.0" />
             </padding>
 
-            <!-- COLONNA SINISTRA: Anteprima Save & Pulsante LOAD -->
+            <!-- LEFT COLUMN: Save game preview and LOAD button -->
             <VBox fx:id="leftDetailsPane" alignment="CENTER" spacing="25.0" HBox.hgrow="ALWAYS"
                   style="-fx-background-color: #1a1a1a; -fx-background-radius: 10;">
                 <padding>
                     <Insets bottom="30.0" left="30.0" right="30.0" top="30.0" />
                 </padding>
 
+                <!-- Instruction text before selection -->
                 <Label fx:id="detailTitleLabel" wrapText="true" textAlignment="CENTER"
                        text="Select a playthrough from the list to preview details"
                        style="-fx-font-size: 18px; -fx-text-fill: #888888; -fx-font-style: italic;" />
 
+                <!-- Details body text for selected save -->
                 <Label fx:id="detailBodyLabel" wrapText="true" textAlignment="CENTER"
                        style="-fx-font-size: 18px; -fx-text-fill: #d3d3d3;" />
 
+                <!-- Load game trigger button -->
                 <Button fx:id="loadGameButton" disable="true" prefWidth="300.0" text="LOAD GAME"
                         onAction="#handleLoadGame"
                         style="-fx-background-color: #333; -fx-text-fill: #888; -fx-background-radius: 5; -fx-font-size: 20px; -fx-font-weight: bold;" />
             </VBox>
 
-            <!-- COLONNA DESTRA: Lista dei profili salvati -->
+            <!-- RIGHT COLUMN: Saved profile cards list -->
             <VBox alignment="TOP_CENTER" prefWidth="450.0" spacing="15.0"
                   style="-fx-background-color: #1a1a1a; -fx-background-radius: 10;">
                 <padding>
                     <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
                 </padding>
 
+                <!-- Section title -->
                 <Label text="EXISTING PROFILES"
                        style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #d3d3d3;" />
 
+                <!-- Scrollable list container for save files -->
                 <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
                             style="-fx-background: #1a1a1a; -fx-border-color: transparent; -fx-background-color: transparent;">
                     <content>
@@ -60,7 +66,7 @@
         </HBox>
     </center>
 
-    <!-- BOTTOM: Pulsante BACK -->
+    <!-- BOTTOM: Back button area -->
     <bottom>
         <HBox alignment="CENTER">
             <padding>

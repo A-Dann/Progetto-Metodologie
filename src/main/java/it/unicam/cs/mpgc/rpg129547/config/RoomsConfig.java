@@ -54,12 +54,11 @@ public class RoomsConfig
     // ROOMS GRAPH & LINKS REGISTRY
     // ============================================================
     public static final Map<String, RoomData> ROOMS_GRAPH = Map.of(
-
             EXIT, new RoomData(
                     EXIT,
                     PathsConfig.ROOM_EXIT_BG,
                     List.of(
-                            new RoomLink(Direction.UP, LOBBY, 600.0, 50.0)
+                            new RoomLink(Direction.DOWN, LOBBY, 600.0, 50.0)
                     )
             ),
 
@@ -67,9 +66,26 @@ public class RoomsConfig
                     LOBBY,
                     PathsConfig.ROOM_LOBBY_BG,
                     List.of(
-                            new RoomLink(Direction.DOWN, EXIT, 600.0, 600.0),
-                            new RoomLink(Direction.UP, CAFETERIA, 600.0, 80.0),
-                            new RoomLink(Direction.RIGHT, GAMES_AREA, 1150.0, 330.0)
+                            new RoomLink(Direction.UP, CAFETERIA, 485.0, 275.0),
+                            new RoomLink(Direction.DOWN, EXIT, 600.0, 575.0),
+                            new RoomLink(Direction.RIGHT, GAMES_AREA, 1050.0, 330.0)
+                    )
+            ),
+
+            CAFETERIA, new RoomData(
+                    CAFETERIA,
+                    PathsConfig.ROOM_CAFETERIA_BG,
+                    List.of(
+                            new RoomLink(Direction.DOWN, LOBBY, 600.0, 575.0),
+                            new RoomLink(Direction.LEFT, BATHROOM, 150.0, 330.0)
+                    )
+            ),
+
+            BATHROOM, new RoomData(
+                    BATHROOM,
+                    PathsConfig.ROOM_BATHROOM_BG,
+                    List.of(
+                            new RoomLink(Direction.DOWN, CAFETERIA, 600.0, 575.0)
                     )
             ),
 
@@ -77,9 +93,10 @@ public class RoomsConfig
                     GAMES_AREA,
                     PathsConfig.ROOM_GAMES_BG,
                     List.of(
-                            new RoomLink(Direction.LEFT, LOBBY, 50.0, 330.0),
-                            new RoomLink(Direction.UP, TABLE_GAMES, 600.0, 80.0),
-                            new RoomLink(Direction.DOWN, SLOTS, 600.0, 600.0)
+                            new RoomLink(Direction.DOWN, LOBBY, 600.0, 575.0),
+                            new RoomLink(Direction.LEFT, SLOTS, 425.0, 330.0),
+                            new RoomLink(Direction.RIGHT, TABLE_GAMES, 775.0, 330.0)
+
                     )
             ),
 
@@ -95,24 +112,7 @@ public class RoomsConfig
                     SLOTS,
                     PathsConfig.ROOM_SLOTS_BG,
                     List.of(
-                            new RoomLink(Direction.UP, GAMES_AREA, 600.0, 80.0)
-                    )
-            ),
-
-            CAFETERIA, new RoomData(
-                    CAFETERIA,
-                    PathsConfig.ROOM_CAFETERIA_BG,
-                    List.of(
-                            new RoomLink(Direction.DOWN, LOBBY, 600.0, 600.0),
-                            new RoomLink(Direction.LEFT, BATHROOM, 50.0, 330.0)
-                    )
-            ),
-
-            BATHROOM, new RoomData(
-                    BATHROOM,
-                    PathsConfig.ROOM_BATHROOM_BG,
-                    List.of(
-                            new RoomLink(Direction.RIGHT, CAFETERIA, 1150.0, 330.0)
+                            new RoomLink(Direction.DOWN, GAMES_AREA, 600.0, 600.0)
                     )
             )
     );
