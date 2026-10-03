@@ -11,6 +11,8 @@ public class PlayerConfig
     // ============================================================
     // PLAYER STARTING VALUES & STATS LIMITS
     // ============================================================
+    public static final String DEFAULT_NAME = "Leonardo";
+    public static final Gender DEFAULT_GENDER = Gender.MALE;
     public static final int MAX_STAT = 100;
     public static final int MIN_STAT = 0;
     public static final int MAX_TOLERANCE = 125;

@@ -1,5 +1,6 @@
 package it.unicam.cs.mpgc.rpg129547.models;
 
+import it.unicam.cs.mpgc.rpg129547.config.Gender;
 import it.unicam.cs.mpgc.rpg129547.config.RoomsConfig;
 import it.unicam.cs.mpgc.rpg129547.interfaces.IPlayer;
 
@@ -15,9 +16,11 @@ import static it.unicam.cs.mpgc.rpg129547.config.PlayerConfig.*;
 public class Player extends Entity implements IPlayer
 {
     private String name;
+    private Gender gender;
 
     private final Set<String> activeStates;
     private final Inventory inventory;
+
     private String currentRoomName;
 
     // TODO: Move this property to a dedicated WorldSave system in the future.
@@ -30,53 +33,140 @@ public class Player extends Entity implements IPlayer
     private int luck;
 
     /**
-     * Constructs a new Player instance with initialized stats and inventory.
-     * @param name The name of the player.
+     * Private constructor accessible by the Builder.
+     * Copies state from the Builder configuration into the Player instance.
+     *
+     * @param builder The Builder instance containing the player's configuration.
      */
-    public Player(String name) {
-        super("p_" + System.currentTimeMillis(), STARTING_HEALTH);
+    private Player(Builder builder) {
+        // Initialize immutable ID and health in the base Entity class
+        super(builder.id, builder.health);
 
-        if (name == null || name.trim().isEmpty()) {
-            throw new IllegalArgumentException("Player name cannot be empty.");
-        }
-        this.name = name.trim();
+        this.name = builder.name;
+        this.gender = builder.gender;
 
-        this.activeStates = new HashSet<>();
-        this.inventory = new Inventory();
+        this.activeStates = new HashSet<>(builder.activeStates);
+        this.inventory = builder.inventory;
 
-        this.hunger = STARTING_HUNGER;
-        this.thirst = STARTING_THIRST;
-        this.chips = STARTING_CHIPS;
-        this.luck = STARTING_LUCK;
+        this.hunger = builder.hunger;
+        this.thirst = builder.thirst;
+        this.chips = builder.chips;
+        this.luck = builder.luck;
+
+        this.currentRoomName = builder.currentRoomName;
     }
 
     /**
-     * Overloaded constructor that creates a new Player instance with specific stats and inventory.
-     * Used when loading an existing game.
-     * @param id        The unique name profile of the player character.
-     * @param name      The name of the player.
-     * @param health    The player's health points.
-     * @param hunger    The player's hunger points.
-     * @param thirst    The player's thirst points.
-     * @param chips     The player's chips.
+     * Static Builder class for controlled and flexible creation of Player instances.
+     * Implements the Builder Pattern (Fluent Interface) with default values.
      */
-    public Player(String id, String name, int health, int hunger, int thirst, long chips, String currentRoom) {
-        super(id, health);
+    public static class Builder
+    {
+        /* ---------------------------------------------------------------------------------
+         * DEFAULT VALUES FOR NEW GAMES
+         * ---------------------------------------------------------------------------------- */
+        private String id = "p_" + System.currentTimeMillis();
 
-        if (name == null || name.trim().isEmpty()) {
-            throw new IllegalArgumentException("Loaded player name cannot be empty.");
+        private String name = DEFAULT_NAME;
+        private Gender gender = DEFAULT_GENDER;
+        private int health = STARTING_HEALTH;
+        private int hunger = STARTING_HUNGER;
+        private int thirst = STARTING_THIRST;
+        private long chips = STARTING_CHIPS;
+        private int luck = STARTING_LUCK;
+        private String currentRoomName = RoomsConfig.STARTING_ROOM;
+        private Set<String> activeStates = new HashSet<>();
+        private Inventory inventory = new Inventory();
+
+        /**
+         * Sets a specific ID for the player.
+         *
+         * @param id The persistent ID loaded from storage.
+         * @return This Builder instance for method chaining.
+         */
+        public Builder id(String id) {
+            if (id != null && !id.isBlank()) {
+                this.id = id;
+            }
+            return this;
         }
-        this.name = name.trim();
 
-        this.activeStates = new HashSet<>();
-        this.inventory = new Inventory();
+        /**
+         * Sets the character's name.
+         *
+         * @param name The player's name.
+         * @return This Builder instance for method chaining.
+         */
+        public Builder name(String name) {
+            if (name != null && !name.isBlank()) this.name = name.trim();
+            return this;
+        }
 
-        this.currentRoomName = (currentRoom == null || currentRoom.trim().isEmpty()) ? RoomsConfig.STARTING_ROOM : currentRoom;
+        /**
+         * Sets the character's gender.
+         *
+         * @param gender The player's gender.
+         * @return This Builder instance for method chaining.
+         */
+        public Builder gender(Gender gender) {
+            if (gender != null) this.gender = gender;
+            return this;
+        }
 
-        this.hunger = hunger;
-        this.thirst = thirst;
-        this.chips = chips;
-        this.luck = STARTING_LUCK;
+        /**
+         * Sets the active status effects applied to the player.
+         *
+         * @param states Set of active states.
+         * @return This Builder instance for method chaining.
+         */
+        public Builder activeStates(Set<String> states) {
+            if (states != null) this.activeStates = states;
+            return this;
+        }
+
+        /**
+         * Assigns a pre-populated inventory to the player.
+         *
+         * @param inventory The inventory instance.
+         * @return This Builder instance for method chaining.
+         */
+        public Builder inventory(Inventory inventory) {
+            if (inventory != null) this.inventory = inventory;
+            return this;
+        }
+
+        public Builder health(int health) {
+            this.health = Math.max(0, health);
+            return this;
+        }
+
+        public Builder hunger(int hunger) {
+            this.hunger = Math.max(0, hunger);
+            return this;
+        }
+
+        public Builder thirst(int thirst) {
+            this.thirst = Math.max(0, thirst);
+            return this;
+        }
+
+        public Builder chips(long chips) {
+            this.chips = Math.max(0L, chips);
+            return this;
+        }
+
+        public Builder luck(int luck) { this.luck = luck; return this; }
+        public Builder currentRoomName(String room) { this.currentRoomName = room; return this; }
+
+        /**
+         * Assembles and returns the final Player instance by passing
+         * this Builder instance into the private Player constructor.
+         *
+         * @return A fully constructed Player instance.
+         */
+        public Player build() {
+            return new Player(this);
+        }
     }
 
     /* ---------------------------------------------------------------------------------
@@ -84,6 +174,10 @@ public class Player extends Entity implements IPlayer
      * ---------------------------------------------------------------------------------- */
     public String getName() {
         return name;
+    }
+
+    public Gender getGender() {
+        return gender;
     }
 
     public int getHunger() {
@@ -122,6 +216,10 @@ public class Player extends Entity implements IPlayer
      * ---------------------------------------------------------------------------------- */
     public void setName(String name) {
         this.name = name;
+    }
+
+    public void setGender(Gender gender) {
+        this.gender = gender;
     }
 
     public void setHunger(int hunger) {

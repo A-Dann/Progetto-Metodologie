@@ -2,6 +2,7 @@ package it.unicam.cs.mpgc.rpg129547.services.core;
 
 import it.unicam.cs.mpgc.rpg129547.casinoservices.core.CasinoGame;
 import it.unicam.cs.mpgc.rpg129547.config.Direction;
+import it.unicam.cs.mpgc.rpg129547.config.Gender;
 import it.unicam.cs.mpgc.rpg129547.config.PlayerConfig;
 import it.unicam.cs.mpgc.rpg129547.config.RoomsConfig;
 import it.unicam.cs.mpgc.rpg129547.interfaces.WinCondition;
@@ -74,10 +75,10 @@ public class GameStateController
     /**
      * Starts a new game by creating the player profile and initializing the world.
      */
-    public void startNewGame(String playerName) {
+    public void startNewGame(String playerName, Gender playerGender) {
         if (currentGameState != GameStates.MAIN_MENU) return;
 
-        Player newPlayer = PlayerProfileManager.createNewProfile(playerName);
+        Player newPlayer = PlayerProfileManager.createNewProfile(playerName, playerGender);
         if (newPlayer != null) {
             this.currentPlayer = newPlayer;
             initializeGameWorld();

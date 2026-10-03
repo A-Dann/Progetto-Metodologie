@@ -5,9 +5,13 @@ import it.unicam.cs.mpgc.rpg129547.gui.SceneManager;
 
 import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
-import javafx.scene.control.TextInputDialog;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.layout.VBox;
+import it.unicam.cs.mpgc.rpg129547.config.Gender;
+import javafx.geometry.Insets;
+import javafx.scene.control.*;
 
+import java.io.IOException;
 import java.util.Optional;
 
 /**
@@ -36,19 +40,33 @@ public class MainMenuController {
      */
     @FXML
     private void handleNewGame() {
-        TextInputDialog nameDialog = new TextInputDialog("John Doe");
-        nameDialog.setTitle("Creating Player Profile");
-        nameDialog.setHeaderText("New Game");
-        nameDialog.setContentText("Select your name: ");
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(PathsConfig.NEW_GAME_DIALOG_FXML_PATH));
+            VBox dialogContent = loader.load();
 
-        Optional<String> result = nameDialog.showAndWait();
+            Dialog<ButtonType> dialog = new Dialog<>();
+            dialog.setTitle("New Game");
+            dialog.setHeaderText("Create Your Character");
+            dialog.getDialogPane().setContent(dialogContent);
 
-        if (result.isPresent()) {
-            String playerName = result.get().trim();
-            if (playerName.isEmpty()) {
-                playerName = "John Doe";
+            ButtonType startButtonType = new ButtonType("Start", ButtonBar.ButtonData.OK_DONE);
+            dialog.getDialogPane().getButtonTypes().addAll(startButtonType, ButtonType.CANCEL);
+
+            Optional<ButtonType> result = dialog.showAndWait();
+
+            if (result.isPresent() && result.get() == startButtonType) {
+                TextField nameInput = (TextField) dialogContent.lookup("#nameInput");
+                RadioButton femaleRadio = (RadioButton) dialogContent.lookup("#femaleRadio");
+
+                String playerName = nameInput.getText().trim();
+                if (playerName.isEmpty()) playerName = "John Doe";
+
+                Gender playerGender = femaleRadio.isSelected() ? Gender.FEMALE : Gender.MALE;
+
+                sceneManager.startNewGame(playerName, playerGender);
             }
-            sceneManager.startNewGame(playerName);
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 

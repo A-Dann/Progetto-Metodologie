@@ -13,6 +13,7 @@ public class PathsConfig
     // ============================================================
     public static final String ITEMS_DATABASE_PATH = "/assets/data/items_database.xml";
     public static final String MAIN_MENU_FXML_PATH = "/MainMenu.fxml";
+    public static final String NEW_GAME_DIALOG_FXML_PATH = "/NewGameDialog.fxml";
     public static final String CONTINUE_MENU_FXML_PATH = "/ContinueMenu.fxml";
     public static final String CREDITS_FXML_PATH = "/Credits.fxml";
     public static final String GAME_VIEW_FXML_PATH = "/GameView.fxml";
@@ -20,6 +21,7 @@ public class PathsConfig
     // ============================================================
     // UI ASSET PATHS
     // ============================================================
+    public static final String PLAYER_PORTRAITS_PATH = "/assets/images/potraits/";
     public static final String NAV_ARROW_ICON_PATH = "/assets/images/ui/arrow.png";
 
     // ============================================================

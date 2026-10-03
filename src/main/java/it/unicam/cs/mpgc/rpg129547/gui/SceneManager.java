@@ -1,5 +1,6 @@
 package it.unicam.cs.mpgc.rpg129547.gui;
 
+import it.unicam.cs.mpgc.rpg129547.config.Gender;
 import it.unicam.cs.mpgc.rpg129547.config.PathsConfig;
 import it.unicam.cs.mpgc.rpg129547.gui.controllers.ContinueMenuController;
 import it.unicam.cs.mpgc.rpg129547.gui.controllers.CreditsController;
@@ -84,10 +85,11 @@ public class SceneManager {
     /**
      * Starts a new game session with player registration and switches to the main game view.
      *
-     * @param playerName The name chosen for the player character.
+     * @param playerName    The name chosen for the player character.
+     * @param playerGender  The gender chosen for the player character.
      */
-    public void startNewGame(String playerName) {
-        gameStateController.startNewGame(playerName);
+    public void startNewGame(String playerName, Gender playerGender) {
+        gameStateController.startNewGame(playerName, playerGender);
         navigateTo(PathsConfig.GAME_VIEW_FXML_PATH);
     }
 

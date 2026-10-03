@@ -4,6 +4,7 @@ import static it.unicam.cs.mpgc.rpg129547.config.PathsConfig.PLAYER_PROFILES_FOL
 import static it.unicam.cs.mpgc.rpg129547.config.PlayerConfig.*;
 import static it.unicam.cs.mpgc.rpg129547.config.RoomsConfig.*;
 
+import it.unicam.cs.mpgc.rpg129547.config.Gender;
 import it.unicam.cs.mpgc.rpg129547.models.items.GenericObject;
 import it.unicam.cs.mpgc.rpg129547.models.items.LuckyCharm;
 import it.unicam.cs.mpgc.rpg129547.models.Inventory;
@@ -49,12 +50,16 @@ public final class PlayerProfileManager
      * Creates a new XML save file on disk with default starting stats.
      * Automatically loads and returns the newly created player profile.
      *
-     * @param playerName The name of the new player character.
+     * @param playerName    The name of the new player character.
+     * @param gender        The gender of the new player character.
      * @return The newly created Player, or null if creation fails.
      */
-    public static Player createNewProfile(String playerName) {
+    public static Player createNewProfile(String playerName, Gender gender) {
         try {
-            Player player = new Player(playerName);
+            Player player = new Player.Builder()
+                    .name(playerName)
+                    .gender(gender)
+                    .build();
 
             File file = XMLUtil.getProfileFilePath(player.getId());
 
@@ -68,6 +73,7 @@ public final class PlayerProfileManager
 
             // Fill the file with default starting stats from GameConfig
             root.appendChild(XMLUtil.createTextElement(document, "name", playerName));
+            root.appendChild(XMLUtil.createTextElement(document, "gender", player.getGender().name()));
             root.appendChild(XMLUtil.createTextElement(document, "health", String.valueOf(STARTING_HEALTH)));
             root.appendChild(XMLUtil.createTextElement(document, "hunger", String.valueOf(STARTING_HUNGER)));
             root.appendChild(XMLUtil.createTextElement(document, "thirst", String.valueOf(STARTING_THIRST)));
@@ -120,6 +126,9 @@ public final class PlayerProfileManager
             Node nameNode = root.getElementsByTagName("name").item(0);
             String playerName = (nameNode != null) ? nameNode.getTextContent() : "Unknown";
 
+            Node genderNode = root.getElementsByTagName("gender").item(0);
+            Gender playerGender = (genderNode != null) ? Gender.valueOf(genderNode.getTextContent().trim().toUpperCase()) : Gender.MALE;
+
             Node healthNode = root.getElementsByTagName("health").item(0);
             int playerHealth = (healthNode != null) ? Integer.parseInt(healthNode.getTextContent()) : STARTING_HEALTH;
 
@@ -135,7 +144,16 @@ public final class PlayerProfileManager
             Node currentRoomNode = root.getElementsByTagName("current_room").item(0);
             String playerCurrentRoom = (currentRoomNode != null) ? currentRoomNode.getTextContent() : STARTING_ROOM;
 
-            Player player = new Player(playerId, playerName, playerHealth, playerHunger, playerThirst, playerChips, playerCurrentRoom);
+            Player player = new Player.Builder()
+                    .id(playerId)
+                    .name(playerName)
+                    .gender(playerGender)
+                    .health(playerHealth)
+                    .hunger(playerHunger)
+                    .thirst(playerThirst)
+                    .chips(playerChips)
+                    .currentRoomName(playerCurrentRoom)
+                    .build();
 
             // TODO: Move this property to a dedicated WorldSave system in the future.
             // It is currently stored here as it's the only persistent global state that doesn't strictly belong to the player model.
@@ -146,8 +164,7 @@ public final class PlayerProfileManager
             // 2. Loads every state into the player's activeStates Set
             // Get all <state> tags and load them into the currentPlayer Set
             NodeList states = root.getElementsByTagName("state");
-            for (int i = 0; i < states.getLength(); i++)
-            {
+            for (int i = 0; i < states.getLength(); i++) {
                 Element stateElement = (Element) states.item(i);
                 String stateName = stateElement.getTextContent().trim();
                 player.addState(stateName);
@@ -180,9 +197,13 @@ public final class PlayerProfileManager
 
                 if (!luckyCharmID.isEmpty()) {
                     GenericObject foundCharm = ItemLoader.findObjectById(luckyCharmID);
-                    if (foundCharm != null) {
-                        InventoryManager.addLuckCharm(player, (LuckyCharm) foundCharm);
-                        System.out.println("[Load] Equipped lucky charm '" + luckyCharmID + "'.");
+                    if (foundCharm instanceof LuckyCharm charm) {
+                        InventoryManager.addLuckCharm(player, charm);
+                        System.out.println("[Load] Equipped lucky charm '" + luckyCharmID + "' into dedicated slot.");
+                    } else if (foundCharm != null) {
+                        System.err.println("[Load] Warning: Item '" + luckyCharmID + "' is not a LuckyCharm instance!");
+                    } else {
+                        System.err.println("[Load] Warning: LuckyCharm '" + luckyCharmID + "' not found in database.");
                     }
                 }
             }
@@ -221,6 +242,7 @@ public final class PlayerProfileManager
             document.appendChild(root);
 
             root.appendChild(XMLUtil.createTextElement(document, "name", currentPlayer.getName()));
+            root.appendChild(XMLUtil.createTextElement(document, "gender", currentPlayer.getGender().name()));
 
             // Get live values from the Player object in RAM and write them into the XML tags
             root.appendChild(XMLUtil.createTextElement(document, "health", String.valueOf(currentPlayer.getHealth())));
