@@ -5,35 +5,45 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.VBox?>
 
-<!-- MAIN MENU VIEW -->
-<BorderPane prefHeight="720.0" prefWidth="1280.0"
-            style="-fx-background-image: url('/pattern.png'); -fx-background-repeat: repeat; -fx-background-size: auto;"
+<!-- Main Menu View -->
+<BorderPane fx:id="mainMenuPane" prefHeight="720.0" prefWidth="1280.0"
             xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="it.unicam.cs.mpgc.rpg129547.gui.controllers.MainMenuController">
 
-    <center>
-        <VBox alignment="CENTER" spacing="35.0">
+    <!-- Title -->
+    <top>
+        <VBox alignment="BASELINE_CENTER">
             <children>
-                <!-- Title -->
-                <Label style="-fx-font-size: 100px; -fx-text-fill: #4e4f51; -fx-font-weight: bold;" text="The Hungover" />
+                <Label style="-fx-font-size: 85px; -fx-text-fill: linear-gradient(to bottom, #ffe875, #d4af37, #aa7c11); -fx-font-weight: bold; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.9), 20, 0, 0, 8);"
+                       text="The Hungover" />
+            </children>
+        </VBox>
+    </top>
 
-                <!-- Menu Options -->
+    <!-- Center layout holding the buttons -->
+    <center>
+        <VBox alignment="CENTER" spacing="22.0">
+            <children>
+                <!-- New Game Button -->
                 <Button fx:id="newGameButton" onAction="#handleNewGame"
-                        style="-fx-font-size: 25px; -fx-text-fill: white; -fx-background-color: #3c3c3c; -fx-pref-width: 250px; -fx-pref-height: 60px; -fx-background-radius: 5px; -fx-border-color: #4e4f51; -fx-border-width: 2px; -fx-cursor: hand;"
-                        text="New Game" />
+                        style="-fx-font-size: 22px; -fx-text-fill: #fff3cd; -fx-background-color: linear-gradient(to bottom, rgba(45, 12, 18, 0.92), rgba(20, 5, 8, 0.95)); -fx-pref-width: 310px; -fx-pref-height: 58px; -fx-background-radius: 10px; -fx-border-color: linear-gradient(to bottom, #ffe066, #b8860b); -fx-border-width: 2px; -fx-border-radius: 10px; -fx-cursor: hand; -fx-font-weight: bold; -fx-effect: dropshadow(three-pass-box, rgba(212, 175, 55, 0.35), 12, 0, 0, 3);"
+                        text="♠  NEW GAME  ♠" />
 
+                <!-- Continue Button -->
                 <Button fx:id="continueButton" onAction="#handleContinue"
-                        style="-fx-font-size: 25px; -fx-text-fill: white; -fx-background-color: #3c3c3c; -fx-pref-width: 250px; -fx-pref-height: 60px; -fx-background-radius: 5px; -fx-border-color: #4e4f51; -fx-border-width: 2px; -fx-cursor: hand;"
-                        text="Continue" />
+                        style="-fx-font-size: 22px; -fx-text-fill: #fff3cd; -fx-background-color: linear-gradient(to bottom, rgba(45, 12, 18, 0.92), rgba(20, 5, 8, 0.95)); -fx-pref-width: 310px; -fx-pref-height: 58px; -fx-background-radius: 10px; -fx-border-color: linear-gradient(to bottom, #ffe066, #b8860b); -fx-border-width: 2px; -fx-border-radius: 10px; -fx-cursor: hand; -fx-font-weight: bold; -fx-effect: dropshadow(three-pass-box, rgba(212, 175, 55, 0.35), 12, 0, 0, 3);"
+                        text="♦  CONTINUE  ♦" />
 
+                <!-- Credits Button -->
                 <Button fx:id="creditsButton" onAction="#handleCredits"
-                        style="-fx-font-size: 25px; -fx-text-fill: white; -fx-background-color: #3c3c3c; -fx-pref-width: 250px; -fx-pref-height: 60px; -fx-background-radius: 5px; -fx-border-color: #4e4f51; -fx-border-width: 2px; -fx-cursor: hand;"
-                        text="Credits" />
+                        style="-fx-font-size: 22px; -fx-text-fill: #fff3cd; -fx-background-color: linear-gradient(to bottom, rgba(45, 12, 18, 0.92), rgba(20, 5, 8, 0.95)); -fx-pref-width: 310px; -fx-pref-height: 58px; -fx-background-radius: 10px; -fx-border-color: linear-gradient(to bottom, #ffe066, #b8860b); -fx-border-width: 2px; -fx-border-radius: 10px; -fx-cursor: hand; -fx-font-weight: bold; -fx-effect: dropshadow(three-pass-box, rgba(212, 175, 55, 0.35), 12, 0, 0, 3);"
+                        text="♣  CREDITS  ♣" />
 
+                <!-- Exit Button -->
                 <Button fx:id="exitButton" onAction="#handleExit"
-                        style="-fx-font-size: 25px; -fx-text-fill: white; -fx-background-color: #3c3c3c; -fx-pref-width: 250px; -fx-pref-height: 60px; -fx-background-radius: 5px; -fx-border-color: #4e4f51; -fx-border-width: 2px; -fx-cursor: hand;"
-                        text="Exit" />
+                        style="-fx-font-size: 22px; -fx-text-fill: #f8d7da; -fx-background-color: linear-gradient(to bottom, rgba(50, 10, 10, 0.92), rgba(20, 0, 0, 0.95)); -fx-pref-width: 310px; -fx-pref-height: 58px; -fx-background-radius: 10px; -fx-border-color: linear-gradient(to bottom, #ff4d4d, #8b0000); -fx-border-width: 2px; -fx-border-radius: 10px; -fx-cursor: hand; -fx-font-weight: bold; -fx-effect: dropshadow(three-pass-box, rgba(139, 0, 0, 0.4), 12, 0, 0, 3);"
+                        text="♥  EXIT  ♥" />
             </children>
         </VBox>
     </center>

@@ -27,6 +27,7 @@ public class PathsConfig
     // ============================================================
     // ROOM BACKGROUND ASSET PATHS
     // ============================================================
+    public static final String MAIN_MENU_BG      = "/assets/images/rooms/main_menu.jpg";
     public static final String ROOM_EXIT_BG      = "/assets/images/rooms/exit.jpg";
     public static final String ROOM_LOBBY_BG     = "/assets/images/rooms/lobby.jpg";
     public static final String ROOM_GAMES_BG     = "/assets/images/rooms/games_area.jpg";
