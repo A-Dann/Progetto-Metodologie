@@ -1,5 +1,6 @@
 package it.unicam.cs.mpgc.rpg129547.casinoservices.blackjack;
 
+import it.unicam.cs.mpgc.rpg129547.casinoservices.casinointefaces.Paytable;
 import it.unicam.cs.mpgc.rpg129547.casinoservices.core.*;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 import it.unicam.cs.mpgc.rpg129547.models.casino.Card;
@@ -28,7 +29,7 @@ public class Blackjack extends MultiBetCasinoGame {
     private enum Phase { BETTING, PLAYING }
 
     private final Random random = new Random();
-    private final BlackjackPaytable payTable;
+    private final Paytable<BlackjackOutcome> payTable;
     private final CasinoLuckEngine luckEngine; // Injected Engine
     private final CardsShoe shoe = new CardsShoe(DECKS);
     private final BlackjackHandsManager handsManager = new BlackjackHandsManager(MAX_HANDS);
@@ -54,7 +55,7 @@ public class Blackjack extends MultiBetCasinoGame {
      * @param payTable    the external payTable containing the payout rules.
      * @param luckEngine  the centralized engine managing casino luck configurations.
      */
-    public Blackjack(Tier initialTier, BlackjackPaytable payTable, CasinoLuckEngine luckEngine) {
+    public Blackjack(Tier initialTier, Paytable<BlackjackOutcome> payTable, CasinoLuckEngine luckEngine) {
         super(initialTier.getTierName() + " Blackjack", initialTier);
 
         this.payTable = Objects.requireNonNull(payTable, "payTable cannot be null");
@@ -273,10 +274,11 @@ public class Blackjack extends MultiBetCasinoGame {
             long wager = wagers.get(hand);
 
             // Payout and win evaluation is delegated to the Paytable
-            BlackjackPaytable.Outcome outcome = evaluate(hand);
-            totalPayout += payTable.getTotalReturn(outcome, wager);
+            BlackjackOutcome outcome = evaluate(hand);
+            long payout = payTable.getPayout(outcome, wager);
+            totalPayout += payout;
 
-            long profit = payTable.getNetProfit(outcome, wager);
+            long profit = payout - wager;
             summary.append("   -> Hand #").append(i).append(" ")
                     .append(describe(hand.getHandCards()))
                     .append(" (").append(hand.getHandScore()).append("): ")
@@ -347,31 +349,31 @@ public class Blackjack extends MultiBetCasinoGame {
     /**
      * Compares a hand with the dealer hand.
      */
-    private BlackjackPaytable.Outcome evaluate(BlackjackHand hand) {
+    private BlackjackOutcome evaluate(BlackjackHand hand) {
         if (hand.isBust()) {
-            return BlackjackPaytable.Outcome.LOSS;
+            return BlackjackOutcome.LOSS;
         }
 
         boolean playerNatural = isNatural(hand);
         boolean dealerNatural = dealerHand.isBlackjack();
 
         if (playerNatural && dealerNatural) {
-            return BlackjackPaytable.Outcome.PUSH;
+            return BlackjackOutcome.PUSH;
         }
         if (playerNatural) {
-            return BlackjackPaytable.Outcome.BLACKJACK;
+            return BlackjackOutcome.BLACKJACK;
         }
         if (dealerNatural) {
-            return BlackjackPaytable.Outcome.LOSS;
+            return BlackjackOutcome.LOSS;
         }
 
         if (dealerHand.isBust() || hand.getHandScore() > dealerHand.getHandScore()) {
-            return BlackjackPaytable.Outcome.WIN;
+            return BlackjackOutcome.WIN;
         }
         if (hand.getHandScore() == dealerHand.getHandScore()) {
-            return BlackjackPaytable.Outcome.PUSH;
+            return BlackjackOutcome.PUSH;
         }
-        return BlackjackPaytable.Outcome.LOSS;
+        return BlackjackOutcome.LOSS;
     }
 
     /**

@@ -1,18 +1,11 @@
 package it.unicam.cs.mpgc.rpg129547.casinoservices.blackjack;
 
+import it.unicam.cs.mpgc.rpg129547.casinoservices.casinointefaces.Paytable;
+
 /**
  * Manages the payout rules and configurations for Blackjack.
- * Provides separate methods to calculate Net Profit (for UI text messages)
- * and Total Return (for updating the player's chip balance).
  */
-public class BlackjackPaytable {
-
-    /**
-     * The result of a hand compared with the dealer.
-     */
-    public enum Outcome {
-        BLACKJACK, WIN, PUSH, LOSS
-    }
+public class BlackjackPaytable implements Paytable<BlackjackOutcome> {
 
     private final double blackjackMultiplier;  // 1.5 for standard 3:2 profit
     private final double standardWinMultiplier; // 1.0 for standard 1:1 profit
@@ -39,30 +32,20 @@ public class BlackjackPaytable {
     }
 
     /**
-     * Calculates the profit of a hand: positive for a win, 0 for a push, negative for a loss.
-     *
-     * @param outcome the result of the hand.
-     * @param wager   the chips bet on the hand.
-     * @return the net profit.
-     */
-    public long getNetProfit(Outcome outcome, long wager) {
-        return switch (outcome) {
-            case BLACKJACK -> (long) Math.floor(wager * blackjackMultiplier);
-            case WIN -> (long) Math.floor(wager * standardWinMultiplier);
-            case PUSH -> 0L;
-            case LOSS -> -wager;
-        };
-    }
-
-    /**
      * Calculates the chips given back to the player: the wager plus the profit,
-     * or 0 if the hand lost.
+     * the wager alone for a push, or 0 if the hand lost.
      *
      * @param outcome the result of the hand.
      * @param wager   the chips bet on the hand.
-     * @return the total return.
+     * @return the chips paid.
      */
-    public long getTotalReturn(Outcome outcome, long wager) {
-        return (outcome == Outcome.LOSS) ? 0L : wager + getNetProfit(outcome, wager);
+    @Override
+    public long getPayout(BlackjackOutcome outcome, long wager) {
+        return switch (outcome) {
+            case BLACKJACK -> wager + (long) Math.floor(wager * blackjackMultiplier);
+            case WIN -> wager + (long) Math.floor(wager * standardWinMultiplier);
+            case PUSH -> wager;
+            case LOSS -> 0L;
+        };
     }
 }
