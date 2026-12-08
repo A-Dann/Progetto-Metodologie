@@ -33,12 +33,13 @@ public class CasinoBalancingConfig
     public static final int ROULETTE_HIGH_SINGLE_BET_CHANCE = 20;
     public static final int ROULETTE_HIGH_GROUP_BET_CHANCE  = 50;
 
-    // BLACKJACK: DEACTIVATION GAPS AND DEALER TRIGGER CHANCES
-    public static final int BJ_LOW_DEACTIVATE_GAP    = 2;
-    public static final int BJ_MED_DEACTIVATE_GAP    = 1;
+    // BLACKJACK: GAP FROM 21 UNDER WHICH THE LUCK STOPS HELPING,
+    // AND CHANCE OF THE LUCK TRIGGERING ON EACH HIT OF THE PLAYER
+    public static final int BJ_LOW_DEACTIVATE_GAP    = 4;
+    public static final int BJ_MED_DEACTIVATE_GAP    = 3;
     public static final int BJ_HIGH_DEACTIVATE_GAP   = 0;
 
-    public static final int BJ_LOW_CHANCE            = 75;
-    public static final int BJ_MED_CHANCE            = 65;
-    public static final int BJ_HIGH_CHANCE           = 60;
+    public static final int BJ_LOW_CHANCE            = 15;
+    public static final int BJ_MED_CHANCE            = 30;
+    public static final int BJ_HIGH_CHANCE           = 50;
 }
