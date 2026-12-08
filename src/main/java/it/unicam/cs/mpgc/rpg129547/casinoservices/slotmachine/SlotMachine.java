@@ -83,20 +83,18 @@ public class SlotMachine extends SingleBetCasinoGame {
     protected GameResult runGameLogic(Player player, LuckManager.LuckOutcome luck) {
         SpinResult spinResult = this.spin(luck);
 
-        // Let the Paytable evaluate the spin result to get the multiplier
-        int multiplier = payTable.getMultiplier(spinResult);
-
-        // Calculates the payout using the standardized roundBet parameter
-        long payoutAmount = getCurrentSelectedBet() * multiplier;
+        // Let the Paytable evaluate the spin result to get the payout
+        long bet = getCurrentSelectedBet();
+        long payoutAmount = payTable.getPayout(spinResult, bet);
 
         // Generates a win/loss description depending on the result.
-        String description = generateDescription(spinResult, multiplier);
+        String description = generateDescription(spinResult, payoutAmount / bet);
 
         // Returns the core record type defined in CasinoGame
         return new GameResult(payoutAmount, description);
     }
 
-    private static String generateDescription(SpinResult spinResult, int multiplier) {
+    private static String generateDescription(SpinResult spinResult, long multiplier) {
         String description;
 
         // If won, update description
@@ -113,7 +111,7 @@ public class SlotMachine extends SingleBetCasinoGame {
                     + "[" + spinResult.reelSnapshot()[2].getSymbol() + "] - Better luck next time!";
         }
 
-            return description;
+        return description;
     }
 
     // ====================================================================================

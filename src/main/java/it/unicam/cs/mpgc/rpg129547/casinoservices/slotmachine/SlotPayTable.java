@@ -45,12 +45,14 @@ public class SlotPayTable implements Paytable<SlotMachine.SpinResult>
     }
 
     /**
-     * Calculates the multiplier based on the spin result.
+     * Calculates the chips paid for a spin: the wager times the multiplier of the winning symbol.
      *
      * @param spinResult the result of the slot machine spin.
-     * @return the winning multiplier (0 if lost).
+     * @param wager      the chips bet.
+     * @return the chips paid (0 if lost).
      */
-    public int getMultiplier(SlotMachine.SpinResult spinResult) {
-        return spinResult.isWin() ? PAYTABLE.getOrDefault(spinResult.winningSymbol(), 0) : 0;
+    @Override
+    public long getPayout(SlotMachine.SpinResult spinResult, long wager) {
+        return spinResult.isWin() ? wager * PAYTABLE.getOrDefault(spinResult.winningSymbol(), 0) : 0L;
     }
 }
