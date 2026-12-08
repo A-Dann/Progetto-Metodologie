@@ -4,7 +4,7 @@ import it.unicam.cs.mpgc.rpg129547.models.Player;
 import it.unicam.cs.mpgc.rpg129547.services.player.GamblingManager;
 
 /**
- * Base class for games with multiple bets (Roulette, Blackjack, etc).
+ * Base class for games with multiple bets (Roulette, Blackjack, etc.).
  * Manages chip accumulation on the layout, instant wallet charge, and refunds.
  */
 public abstract class MultiBetCasinoGame extends CasinoGame {
@@ -48,6 +48,11 @@ public abstract class MultiBetCasinoGame extends CasinoGame {
      * Refunds the player's wallet and resets the in-Game bets.
      */
     public final void clearMultiBetsAndRefund(Player player) {
+        // Games with a multistep round can lock the bets once the round has started.
+        if (!canClearBets()) {
+            return;
+        }
+
         // Refund only if there are actual chips on the board
         if (this.totalAccumulatedChipsOnTable > 0) {
             refundPlayer(player,  this.totalAccumulatedChipsOnTable);
@@ -79,6 +84,25 @@ public abstract class MultiBetCasinoGame extends CasinoGame {
 
         // Starts the game round.
         return executeGameRound(player, finalRoundBet);
+    }
+
+    // ====================================================================================
+    // HOOKS FOR GAMES WITH A MULTI-STEP ROUND
+    // ====================================================================================
+
+    /**
+     * Tells if the bets can still be refunded and cleared. Always true by default.
+     */
+    protected boolean canClearBets() {
+        return true;
+    }
+
+    /**
+     * Adds chips wagered during the round (double down, split) to the round total,
+     * so the net outcome is calculated on the real amount bet.
+     */
+    protected final void addToRoundBet(long extraChips) {
+        this.totalAccumulatedChipsOnTable += extraChips;
     }
 
     // ====================================================================================
