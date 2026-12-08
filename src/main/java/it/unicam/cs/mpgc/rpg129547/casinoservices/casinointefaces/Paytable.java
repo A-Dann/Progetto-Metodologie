@@ -2,13 +2,16 @@ package it.unicam.cs.mpgc.rpg129547.casinoservices.casinointefaces;
 
 /**
  * A generic Paytable interface for any casino game.
- * @param <T> The type of the game result this paytable evaluates.
+ * @param <T> The type of the outcome this paytable evaluates.
  */
 public interface Paytable<T> {
     /**
-     * Evaluates the game outcome and returns the corresponding winning multiplier.
-     * @param outcome The outcome of the game round.
-     * @return the winning multiplier (0 if lost).
+     * Calculates the chips given back to the player for a wager with the given outcome.
+     * The wager is included in the payout, so a lost wager pays 0.
+     *
+     * @param outcome the outcome of the wager.
+     * @param wager   the chips bet.
+     * @return the chips paid to the player (0 if lost).
      */
-    int getMultiplier   (T outcome);
+    long getPayout(T outcome, long wager);
 }
