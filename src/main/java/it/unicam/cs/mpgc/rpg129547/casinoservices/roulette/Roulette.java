@@ -22,7 +22,7 @@ public class Roulette extends MultiBetCasinoGame {
     private final Random random = new Random();
     private final RoulettePayTable payTable;
     private final CasinoLuckEngine luckEngine; // Injected Engine
-    
+
     // Container for active bets placed on the table
     private final List<Bet<RouletteBetOption>> activeBets = new ArrayList<>();
 
@@ -213,21 +213,18 @@ public class Roulette extends MultiBetCasinoGame {
             RouletteBetOption betType = bet.getGameType();
 
             // Payout and win evaluation is entirely delegated to the Paytable
-            boolean isWin = (payTable != null) && payTable.evaluateBet(bet, winningNumber);
+            long payout = payTable.getPayout(new RoulettePayTable.Outcome(betType, winningNumber), bet.getChipsPlaced());
 
             String betDetails = (betType.type() == RouletteBetOption.BetType.SINGLE_NUMBER)
                     ? "Single Number #" + betType.chosenNumber()
                     : betType.type().getDescription();
 
-            if (isWin) {
-                // Calculate the specific winning amount of this bet
-                long winAmount = bet.getChipsPlaced() * payTable.getMultiplier(bet);
-
+            if (payout > 0) {
                 // Update the cumulative payout
-                totalPayout = addPayoutToTotal(bet, totalPayout);
+                totalPayout += payout;
 
                 summary.append("   -> WIN: ").append(bet.getChipsPlaced()).append(" chips on [")
-                        .append(betDetails).append("] paid ").append(winAmount).append(" chips!\n");
+                        .append(betDetails).append("] paid ").append(payout).append(" chips!\n");
             } else {
                 summary.append("   -> LOSS: ").append(bet.getChipsPlaced()).append(" chips on [")
                         .append(betDetails).append("]\n");
@@ -237,20 +234,6 @@ public class Roulette extends MultiBetCasinoGame {
         clearRegisteredBets();
 
         return new GameResult(totalPayout, summary.toString().trim());
-    }
-
-    /**
-     * Calculates the payout for a winning bet and adds it to the running total.
-     *
-     * @param bet         the bet placed by the player.
-     * @param totalPayout the current accumulated payout.
-     * @return the updated total payout.
-     */
-    private long addPayoutToTotal(Bet<RouletteBetOption> bet, long totalPayout) {
-        if (payTable == null) return totalPayout;
-        int multiplier = payTable.getMultiplier(bet);
-        long winAmount = bet.getChipsPlaced() * multiplier;
-        return totalPayout + winAmount;
     }
 
     /**
@@ -303,7 +286,7 @@ public class Roulette extends MultiBetCasinoGame {
             if (random.nextInt(100) < nudgeChance) {
                 List<RouletteNumber> winningOptions = new ArrayList<>();
                 for (RouletteNumber num : numbers) {
-                    if (payTable.evaluateBet(targetBet, num)) {
+                    if (payTable.isWin(targetBet.getGameType(), num)) {
                         winningOptions.add(num);
                     }
                 }

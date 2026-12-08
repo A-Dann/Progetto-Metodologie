@@ -1,6 +1,5 @@
 package it.unicam.cs.mpgc.rpg129547.casinoservices.roulette;
 
-import it.unicam.cs.mpgc.rpg129547.casinoservices.core.Bet;
 import it.unicam.cs.mpgc.rpg129547.casinoservices.casinointefaces.Paytable;
 
 import java.util.EnumMap;
@@ -10,7 +9,7 @@ import java.util.Map;
  * Handles the payout rules and multipliers for the Roulette game.
  * Implements the Paytable interface tailored for generic roulette Bets using RouletteBetOption.
  */
-public class RoulettePayTable implements Paytable<Bet<RouletteBetOption>>
+public class RoulettePayTable implements Paytable<RoulettePayTable.Outcome>
 {
 
     /**
@@ -61,32 +60,36 @@ public class RoulettePayTable implements Paytable<Bet<RouletteBetOption>>
     }
 
     /**
-     * Calculates the multiplier based on the generic bet placed.
+     * The outcome of one bet: the bet itself and the number the ball landed on.
+     */
+    public record Outcome(RouletteBetOption betOption, RouletteNumber winningNumber) {}
+
+    /**
+     * Calculates the chips paid for a bet: the wager times the multiplier if the bet won.
      *
-     * @param bet the player's generic bet.
-     * @return the winning multiplier.
+     * @param outcome the bet and the winning number.
+     * @param wager   the chips bet.
+     * @return the chips paid (0 if the bet lost).
      */
     @Override
-    public int getMultiplier(Bet<RouletteBetOption> bet) {
-        // Extract the bet type from our unified RouletteBetOption
-        RouletteBetOption.BetType betType = bet.getGameType().type();
-        return PAYTABLE.getOrDefault(betType, 0);
+    public long getPayout(Outcome outcome, long wager) {
+        if (!isWin(outcome.betOption(), outcome.winningNumber())) {
+            return 0L;
+        }
+        return wager * PAYTABLE.getOrDefault(outcome.betOption().type(), 0);
     }
 
     /**
-     * Evaluates if a specific generic bet is a win based on the physical spin result.
+     * Evaluates if a specific bet is a win based on the physical spin result.
      *
-     * @param bet           the player's generic roulette bet.
+     * @param betOption     the bet placed by the player.
      * @param winningNumber the winning RouletteNumber enum constant.
      * @return true if the bet won, false otherwise.
      */
-    public boolean evaluateBet(Bet<RouletteBetOption> bet, RouletteNumber winningNumber) {
-        if (bet == null || winningNumber == null || bet.getGameType() == null) {
+    public boolean isWin(RouletteBetOption betOption, RouletteNumber winningNumber) {
+        if (betOption == null || winningNumber == null) {
             return false;
         }
-
-        // Extract the bet option selected by the player.
-        RouletteBetOption betOption = bet.getGameType();
 
         // Extract the category of the bet.
         RouletteBetOption.BetType betType = betOption.type();
