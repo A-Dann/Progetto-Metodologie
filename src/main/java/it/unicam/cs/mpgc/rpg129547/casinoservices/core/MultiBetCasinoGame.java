@@ -3,11 +3,20 @@ package it.unicam.cs.mpgc.rpg129547.casinoservices.core;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 import it.unicam.cs.mpgc.rpg129547.services.player.GamblingManager;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 /**
- * Base class for games with multiple bets (Roulette, Blackjack, etc.).
- * Manages chip accumulation on the layout, instant wallet charge, and refunds.
+ * Base class for games with multiple bets (Roulette, Blackjack, etc).
+ * Manages the bets on the table, the instant wallet charge, and refunds.
+ *
+ * @param <T> the type of the betting options of the game.
  */
-public abstract class MultiBetCasinoGame extends CasinoGame {
+public abstract class MultiBetCasinoGame<T> extends CasinoGame {
+
+    // Bets currently placed on the table
+    private final List<Bet<T>> activeBets = new ArrayList<>();
 
     // Total value of all chips currently sitting on the table board
     private long totalAccumulatedChipsOnTable = 0;
@@ -18,25 +27,29 @@ public abstract class MultiBetCasinoGame extends CasinoGame {
 
     /**
      * UI ACTION: Player clicks/drags a chip onto a table option (e.g., "Red" or a number).
-     * Deducts chips from wallet. If the layout rejects the placement, refunds the player instantly.
+     * Deducts chips from wallet. If the table rejects the placement, refunds the player instantly.
      */
-    public final boolean placeMultiBet(Player player, Object betOption, long chips) {
-        // Stop if the player is broke.
+    public final boolean placeMultiBet(Player player, Object rawBetData, long chips) {
+        // 1. Convert the raw data into the betting option of the game.
+        T betOption = parseBetOption(rawBetData);
+        if (betOption == null || chips <= 0 || !canPlaceBets()) {
+            return false;
+        }
+
+        // 2. Stop if the player is broke.
         if (!GamblingManager.removeChips(player, chips)) {
             return false;
         }
 
-        // Tells the game to register the bet.
-        long chipsAccepted = this.registerBetOnBoard(betOption, chips);
+        // 3. Registers the bet on the table.
+        long chipsAccepted = this.registerBet(betOption, chips);
 
-        // ROLLBACK: If the game can't register the bet, refunds the player immediately.
+        // ROLLBACK: If the table can't register the bet, refunds the player immediately.
         if (chipsAccepted <= 0) {
             GamblingManager.addChips(player, chips);
             return false;
-        } else if (chipsAccepted != chips)
-        {
-            long chipsNotAccepted = chips - chipsAccepted;
-            GamblingManager.addChips(player, chipsNotAccepted);
+        } else if (chipsAccepted != chips) {
+            GamblingManager.addChips(player, chips - chipsAccepted);
         }
 
         this.totalAccumulatedChipsOnTable += chipsAccepted;
@@ -44,22 +57,66 @@ public abstract class MultiBetCasinoGame extends CasinoGame {
     }
 
     /**
+     * Registers the chips on the bet of the option, handling the table limits.
+     * A new bet must reach the minimum of the tier, and the total of a bet is clamped to the maximum.
+     *
+     * @return the exact amount of chips accepted on the table (0 if rejected).
+     */
+    private long registerBet(T betOption, long chips) {
+        // 1. Check if this specific bet option already exists on the table
+        Bet<T> matchingBet = searchBet(betOption);
+        long chipsAlreadyBet = (matchingBet != null) ? matchingBet.getChipsPlaced() : 0L;
+
+        // 2. If it's a new bet placement, it MUST meet the minimum Tier bet
+        if (matchingBet == null && chips < currentTier.getMinBet()) {
+            System.out.println("[" + getGameName() + "] Bet rejected: New placement must be at least " + currentTier.getMinBet());
+            return 0L;
+        }
+
+        // 3. Accept only the chips that fit under the table max limit
+        long acceptedChips = Math.min(chips, currentTier.getMaxBet() - chipsAlreadyBet);
+        if (acceptedChips <= 0) {
+            return 0L;
+        }
+
+        // 4. Create the bet or update the existing one
+        if (matchingBet == null) {
+            activeBets.add(new Bet<>(betOption, acceptedChips));
+        } else {
+            matchingBet.addChips(acceptedChips);
+        }
+        return acceptedChips;
+    }
+
+    /**
+     * Searches for an active bet matching the option.
+     * @return the matching bet or null if there isn't one.
+     */
+    private Bet<T> searchBet(T betOption) {
+        for (Bet<T> bet : activeBets) {
+            if (bet.getGameType().equals(betOption)) {
+                return bet;
+            }
+        }
+        return null;
+    }
+
+    /**
      * UI ACTION: Player clicks "CLEAR BETS".
-     * Refunds the player's wallet and resets the in-Game bets.
+     * Refunds the player's wallet and removes the bets from the table.
      */
     public final void clearMultiBetsAndRefund(Player player) {
-        // Games with a multistep round can lock the bets once the round has started.
+        // Games with a multi-step round can lock the bets once the round has started.
         if (!canClearBets()) {
             return;
         }
 
-        // Refund only if there are actual chips on the board
+        // Refund only if there are actual chips on the table
         if (this.totalAccumulatedChipsOnTable > 0) {
-            refundPlayer(player,  this.totalAccumulatedChipsOnTable);
+            refundPlayer(player, this.totalAccumulatedChipsOnTable);
             this.totalAccumulatedChipsOnTable = 0;
         }
-        // Clears the in-Game bets.
-        this.clearRegisteredBets();
+        this.activeBets.clear();
     }
 
     public void refundPlayer(Player player, long amount) {
@@ -72,7 +129,7 @@ public abstract class MultiBetCasinoGame extends CasinoGame {
      */
     @Override
     public final boolean play(Player player) {
-        // Block execution if the player hasn't placed any chips on the board
+        // Block execution if the player hasn't placed any chips on the table
         if (this.totalAccumulatedChipsOnTable == 0) {
             System.out.println("[" + getGameName() + "] Cannot play: No chips on the table!");
             return false;
@@ -82,13 +139,29 @@ public abstract class MultiBetCasinoGame extends CasinoGame {
         long finalRoundBet = this.totalAccumulatedChipsOnTable;
         this.totalAccumulatedChipsOnTable = 0;
 
-        // Starts the game round.
-        return executeGameRound(player, finalRoundBet);
+        // Starts the game round, then clears the table for the next one.
+        boolean played = executeGameRound(player, finalRoundBet);
+        this.activeBets.clear();
+        return played;
+    }
+
+    /**
+     * @return the bets currently on the table, for the game logic.
+     */
+    protected final List<Bet<T>> getActiveBets() {
+        return Collections.unmodifiableList(activeBets);
     }
 
     // ====================================================================================
     // HOOKS FOR GAMES WITH A MULTI-STEP ROUND
     // ====================================================================================
+
+    /**
+     * Tells if new bets can still be placed. Always true by default.
+     */
+    protected boolean canPlaceBets() {
+        return true;
+    }
 
     /**
      * Tells if the bets can still be refunded and cleared. Always true by default.
@@ -106,16 +179,13 @@ public abstract class MultiBetCasinoGame extends CasinoGame {
     }
 
     // ====================================================================================
-    // ABSTRACT METHODS FOR THE ACTUAL GAME
+    // ABSTRACT METHOD FOR THE ACTUAL GAME
     // ====================================================================================
 
     /**
-     * Tell the actual game to save this bet.
+     * Converts the raw data of the UI into the betting option of the game.
+     *
+     * @return the betting option, or null if the data is not valid.
      */
-    protected abstract long registerBetOnBoard(Object betOption, long chips);
-
-    /**
-     * Tell the actual game to clear its bets.
-     */
-    protected abstract void clearRegisteredBets();
+    protected abstract T parseBetOption(Object rawBetData);
 }

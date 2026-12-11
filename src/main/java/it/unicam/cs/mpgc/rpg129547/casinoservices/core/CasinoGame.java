@@ -73,7 +73,7 @@ public abstract class CasinoGame
      */
     public final boolean changeTableTier(Player player, Tier targetTier) {
         // 1. Safety reset: Refund and clear active layout bets if it's a multi-bet game
-        if (this instanceof MultiBetCasinoGame multiGame) {
+        if (this instanceof MultiBetCasinoGame<?> multiGame) {
             multiGame.clearMultiBetsAndRefund(player);
         }
 
