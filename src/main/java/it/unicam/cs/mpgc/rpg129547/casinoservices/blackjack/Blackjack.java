@@ -15,7 +15,7 @@ import java.util.*;
  * Acts as the core game engine, coordinating the bet, hands, dealer turn, and payouts.
  * A round starts with startRound and ends with play, which also deals the cards if needed.
  */
-public class Blackjack extends MultiBetCasinoGame {
+public class Blackjack extends MultiBetCasinoGame<BlackjackBetOption> {
 
     // ====================================================================================
     // 1. GAME CONFIGURATION & STATE
@@ -33,9 +33,6 @@ public class Blackjack extends MultiBetCasinoGame {
     private final CasinoLuckEngine luckEngine; // Injected Engine
     private final CardsShoe shoe = new CardsShoe(DECKS);
     private final BlackjackHandsManager handsManager = new BlackjackHandsManager(MAX_HANDS);
-
-    // Chips placed on the table for the next round
-    private long mainBet = 0L;
 
     // Current wager of every hand of the round
     private final Map<BlackjackHand, Long> wagers = new LinkedHashMap<>();
@@ -67,44 +64,19 @@ public class Blackjack extends MultiBetCasinoGame {
     // ====================================================================================
 
     /**
-     * Registers chips on the single bet of the table, handling the table limits.
-     * Bets are rejected once the cards have been dealt.
-     * Blackjack has only one bet area, so the bet option is ignored.
-     *
-     * @param ignoredBetOption not used, there is only one bet area.
-     * @param chipsBet         the amount of chips to add to the bet.
-     * @return the exact amount of chips successfully registered and accepted on the board (0 if rejected).
+     * Blackjack has only the main bet, so any data is converted to it.
      */
     @Override
-    protected long registerBetOnBoard(Object ignoredBetOption, long chipsBet) {
-        // 1. No new bets while a round is running
-        if (phase != Phase.BETTING || chipsBet <= 0L) {
-            return 0L;
-        }
-
-        // 2. The first placement MUST meet the minimum Tier bet
-        if (mainBet == 0L && chipsBet < currentTier.getMinBet()) {
-            System.out.println("[" + getGameName() + "] Bet rejected: The bet must be at least " + currentTier.getMinBet());
-            return 0L; // Complete rejection, MultiBetCasinoGame will handle the refund
-        }
-
-        // 3. Accept only the chips that fit under the table max limit
-        long acceptedChips = Math.min(chipsBet, currentTier.getMaxBet() - mainBet);
-        if (acceptedChips <= 0) {
-            return 0L;
-        }
-
-        // 4. Update the bet on the board
-        mainBet += acceptedChips;
-        return acceptedChips;
+    protected BlackjackBetOption parseBetOption(Object rawBetData) {
+        return BlackjackBetOption.MAIN_BET;
     }
 
     /**
-     * Clears the bet placed on the table.
+     * Bets can be placed only before the cards are dealt.
      */
     @Override
-    public void clearRegisteredBets() {
-        this.mainBet = 0L;
+    protected boolean canPlaceBets() {
+        return phase == Phase.BETTING;
     }
 
     /**
@@ -249,7 +221,7 @@ public class Blackjack extends MultiBetCasinoGame {
     @Override
     protected GameResult runGameLogic(Player player, LuckManager.LuckOutcome luck) {
         // Check to ensure that bets are placed
-        if (mainBet <= 0L) {
+        if (getActiveBets().isEmpty()) {
             return new GameResult(0L, "Error: No bet was placed on the table!");
         }
 
@@ -309,14 +281,14 @@ public class Blackjack extends MultiBetCasinoGame {
         if (phase != Phase.BETTING) {
             throw new IllegalStateException("A round is already in progress.");
         }
-        if (mainBet <= 0L) {
+        if (getActiveBets().isEmpty()) {
             throw new IllegalStateException("Cannot start a round without a bet.");
         }
 
         this.currentLuck = (luck != null) ? luck : LuckManager.LuckOutcome.NONE;
         this.dealerHand = new BlackjackHand(false);
 
-        wagers.put(handsManager.createHand(false), mainBet);
+        wagers.put(handsManager.createHand(false), getActiveBets().getFirst().getChipsPlaced());
 
         for (BlackjackHand hand : handsManager.getHands()) {
             hand.addCard(shoe.extractCard());
@@ -418,7 +390,6 @@ public class Blackjack extends MultiBetCasinoGame {
         handsManager.clearHands();
         wagers.clear();
         splitHands.clear();
-        clearRegisteredBets();
         dealerHand = new BlackjackHand(false);
         currentLuck = LuckManager.LuckOutcome.NONE;
         phase = Phase.BETTING;
