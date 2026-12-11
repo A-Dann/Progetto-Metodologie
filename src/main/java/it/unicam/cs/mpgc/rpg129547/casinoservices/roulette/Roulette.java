@@ -13,7 +13,7 @@ import java.util.Random;
  * Acts solely as the core game engine, coordinating bets, spins, and payouts.
  * It is completely decoupled from concrete betting categories and delegates luck to CasinoLuckEngine.
  */
-public class Roulette extends MultiBetCasinoGame {
+public class Roulette extends MultiBetCasinoGame<RouletteBetOption> {
 
     // ====================================================================================
     // 1. GAME CONFIGURATION & STATE
@@ -22,9 +22,6 @@ public class Roulette extends MultiBetCasinoGame {
     private final Random random = new Random();
     private final RoulettePayTable payTable;
     private final CasinoLuckEngine luckEngine; // Injected Engine
-
-    // Container for active bets placed on the table
-    private final List<Bet<RouletteBetOption>> activeBets = new ArrayList<>();
 
     /**
      * Constructor initializing the Roulette engine with its tier configuration,
@@ -46,60 +43,11 @@ public class Roulette extends MultiBetCasinoGame {
     // ====================================================================================
 
     /**
-     * Registers a validated bet on the active board, automatically handling table limit restrictions.
-     * This method wraps the raw bet info into standard RouletteBetOption records,
-     * checks if an identical bet already exists, and adds the chip bet to it.
-     * If the new total exceeds the maximum table limit allowed, the bet is clamped to the limit.
-     *
-     * @param rawBetData the raw data of the bet.
-     * @param chipsBet      the amount of chips of this bet.
-     * @return the exact amount of chips successfully registered and accepted on the board (0 if rejected).
-     */
-    @Override
-    protected long registerBetOnBoard(Object rawBetData, long chipsBet) {
-        // 1. Wrap the data in the official RouletteBetOption
-        RouletteBetOption currentBetOption = wrapBetOption(rawBetData);
-
-        // Reject the bet if it couldn't bet wrapped (raw data was wrong)
-        if(currentBetOption == null)
-            return 0L;
-
-        // 2. Check if this specific bet option already exists on the board
-        Bet<RouletteBetOption> matchingBet = searchBet(currentBetOption);
-        long chipsAlreadyBet = (matchingBet != null) ? matchingBet.getChipsPlaced() : 0L;
-
-        // 3. If it's a new bet placement, it MUST meet the minimum Tier bet
-        if (matchingBet == null && chipsBet < currentTier.getMinBet()) {
-            System.out.println("[" + getGameName() + "] Bet rejected: New placement on this option must be at least " + currentTier.getMinBet());
-            return 0L; // Complete rejection, MultiBetCasinoGame will handle the refund
-        }
-
-        // 4. Calculate accepted chips via helper and reject if limit is hit
-        long acceptedChips = calculateAcceptedChips(matchingBet, chipsBet);
-        if (acceptedChips <= 0) {
-            return 0L;
-        }
-
-        // 5. Register or update the bet on the board
-        if (matchingBet == null) {
-            matchingBet = createActiveBet(currentBetOption, acceptedChips);
-        }else
-        {
-            applyChipsToBet(matchingBet, acceptedChips);
-        }
-
-        return acceptedChips;
-    }
-
-    // ====================================================================================
-    // PRIVATE HELPER METHODS
-    // ====================================================================================
-
-    /**
      * Validates and converts the raw data into a structured RouletteBetOption record.
      * @return the BetOption type or Null in case of errors.
      */
-    private RouletteBetOption wrapBetOption(Object rawBetData) {
+    @Override
+    protected RouletteBetOption parseBetOption(Object rawBetData) {
         // Validate if the data is a valid Roulette number
         if (rawBetData instanceof Integer chosenNumber) {
             try {
@@ -119,67 +67,6 @@ public class Roulette extends MultiBetCasinoGame {
         return null;
     }
 
-    /**
-     * Searches for an active bet matching the BetOption
-     * @return the matching bet or null if there isn't one.
-     */
-    private Bet<RouletteBetOption> searchBet(RouletteBetOption betOption) {
-        for (Bet<RouletteBetOption> bet : this.activeBets)
-        {
-            if (bet.getGameType().equals(betOption))
-            {
-                return bet;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Creates and returns a new empty bet.
-     */
-    private Bet<RouletteBetOption> createActiveBet(RouletteBetOption betOption, long chips) {
-        Bet<RouletteBetOption> newBet = new Bet<>(betOption, chips);
-        this.activeBets.add(newBet);
-        return newBet;
-    }
-
-    /**
-     * Calculates how many of the chips bet can be accepted based on the table's max limit.
-     *
-     * @param activeBet the bet to update.
-     * @param chips     the amount of chips the player is trying to add.
-     * @return the exact amount of chips successfully accepted.
-     */
-    private long calculateAcceptedChips(Bet<RouletteBetOption> activeBet, long chips) {
-        long oldBetChips = (activeBet != null) ? activeBet.getChipsPlaced() : 0L;
-        long currentChips = oldBetChips + chips;
-
-        // If the current total of chips surpasses the limit, clamp it and calculate the accepted amount of chips
-        if (currentChips > currentTier.getMaxBet()) {
-            return currentTier.getMaxBet() - oldBetChips;
-        }
-
-        // If it doesn't exceed the limit, we accept all the chips
-        return chips;
-    }
-
-    /**
-     * Updates the bet data structure, forcing a clamp if the limit is hit.
-     */
-    private void applyChipsToBet(Bet<RouletteBetOption> betSelected, long amount){
-        betSelected.addChips(amount);
-    }
-
-    //------------------------------------------------------------------------------//
-
-    /**
-     * Clears all currently placed bets from the table.
-     */
-    @Override
-    public void clearRegisteredBets() {
-        this.activeBets.clear();
-    }
-
     // ====================================================================================
     // 3. CORE GAME LOOP (THE SPIN)
     // ====================================================================================
@@ -191,7 +78,7 @@ public class Roulette extends MultiBetCasinoGame {
     @Override
     protected GameResult runGameLogic(Player player, LuckManager.LuckOutcome luck) {
         // Check to ensure that bets are placed
-        if (activeBets.isEmpty()) {
+        if (getActiveBets().isEmpty()) {
             return new GameResult(0L, "Error: No bets were placed on the table!");
         }
 
@@ -209,7 +96,7 @@ public class Roulette extends MultiBetCasinoGame {
         long totalPayout = 0L;
 
         // Process every individual bet on the table
-        for (Bet<RouletteBetOption> bet : activeBets) {
+        for (Bet<RouletteBetOption> bet : getActiveBets()) {
             RouletteBetOption betType = bet.getGameType();
 
             // Payout and win evaluation is entirely delegated to the Paytable
@@ -230,8 +117,6 @@ public class Roulette extends MultiBetCasinoGame {
                         .append(betDetails).append("]\n");
             }
         }
-
-        clearRegisteredBets();
 
         return new GameResult(totalPayout, summary.toString().trim());
     }
@@ -254,6 +139,7 @@ public class Roulette extends MultiBetCasinoGame {
         RouletteNumber[] numbers = RouletteNumber.values();
 
         // If there are no active bets on the table, perform a 100% fair spin
+        List<Bet<RouletteBetOption>> activeBets = getActiveBets();
         if (activeBets.isEmpty()) {
             return numbers[random.nextInt(numbers.length)];
         }
