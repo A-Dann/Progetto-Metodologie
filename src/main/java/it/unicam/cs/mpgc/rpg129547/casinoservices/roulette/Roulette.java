@@ -4,14 +4,9 @@ import it.unicam.cs.mpgc.rpg129547.casinoservices.core.*;
 import it.unicam.cs.mpgc.rpg129547.models.Player;
 import it.unicam.cs.mpgc.rpg129547.services.player.LuckManager;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
-
 /**
  * European Roulette (0-36) supporting multiple simultaneous bets.
- * Acts solely as the core game engine, coordinating bets, spins, and payouts.
- * It is completely decoupled from concrete betting categories and delegates luck to CasinoLuckEngine.
+ * Coordinates bets and payouts, delegating the spin and the luck to RouletteLuck.
  */
 public class Roulette extends MultiBetCasinoGame<RouletteBetOption> {
 
@@ -19,12 +14,11 @@ public class Roulette extends MultiBetCasinoGame<RouletteBetOption> {
     // 1. GAME CONFIGURATION & STATE
     // ====================================================================================
 
-    private final Random random = new Random();
     private final RoulettePayTable payTable;
-    private final CasinoLuckEngine luckEngine; // Injected Engine
+    private final RouletteLuck croupier;
 
     /**
-     * Constructor initializing the Roulette engine with its tier configuration,
+     * Constructor initializing the Roulette with its tier configuration,
      * its dedicated external payTable, and the centralized luck engine.
      *
      * @param initialTier the tier in which the game opens on.
@@ -35,7 +29,7 @@ public class Roulette extends MultiBetCasinoGame<RouletteBetOption> {
         super(initialTier.getTierName() + " Roulette", initialTier);
 
         this.payTable = payTable;
-        this.luckEngine = luckEngine;
+        this.croupier = new RouletteLuck(luckEngine, payTable);
     }
 
     // ====================================================================================
@@ -122,71 +116,12 @@ public class Roulette extends MultiBetCasinoGame<RouletteBetOption> {
     }
 
     /**
-     * Spins the wheel using a double-filter luck system loaded from {@link CasinoLuckEngine}.
-     * The luck mechanic is applied through two sequential filters:
-     * Croupier Intervention: Determines if the croupier attempts to nudge the ball.
-     * Precision:             Determines if the nudge succeeds based on the bet type
-     * (single numbers are harder to hit than group bets like Red/Black).
-     * If the intervention succeeds, the croupier randomly targets one of the player's active bets.
-     * This self-balancing mechanic ensures that players cannot guarantee massive wins by spamming
-     * multiple different bets on the table.
-     * If no bets are placed, or if any filter fails, a 100% fair random spin is executed.
+     * Asks the croupier to spin the wheel.
      *
-     * @param luck the player's luck outcome from {@link LuckManager}.
-     * @return the winning {@link RouletteNumber}.
+     * @param luck the player's luck outcome.
+     * @return the winning RouletteNumber.
      */
     public RouletteNumber spin(LuckManager.LuckOutcome luck) {
-        RouletteNumber[] numbers = RouletteNumber.values();
-
-        // If there are no active bets on the table, perform a 100% fair spin
-        List<Bet<RouletteBetOption>> activeBets = getActiveBets();
-        if (activeBets.isEmpty()) {
-            return numbers[random.nextInt(numbers.length)];
-        }
-
-        // Safety check, if something didn't load spins normally
-        if (payTable == null || luckEngine == null) {
-            return numbers[random.nextInt(numbers.length)];
-        }
-
-        // 1. Fetch the specific luck configuration for Roulette
-        RouletteLuckConfig config = luckEngine.getRouletteConfig(luck);
-        int interventionChance = config.interventionChance();
-
-        // ==========================================
-        // FILTER 1: Croupier Intervention Decision
-        // ==========================================
-        if (interventionChance > 0 && random.nextInt(100) <= interventionChance) {
-
-            // Randomly selects one of the active bets to manipulate
-            Bet<RouletteBetOption> targetBet = activeBets.get(random.nextInt(activeBets.size()));
-            RouletteBetOption betOption = targetBet.getGameType();
-
-            // ==========================================
-            // FILTER 2: Precision (Nudge Chance)
-            // ==========================================
-            int nudgeChance = (betOption.type() == RouletteBetOption.BetType.SINGLE_NUMBER) ?
-                    config.singleNumberPrecision() : config.otherBetsPrecision();
-
-            // The Croupier attempts the precision nudge; if successful, forces a win on the target bet
-            if (random.nextInt(100) < nudgeChance) {
-                List<RouletteNumber> winningOptions = new ArrayList<>();
-                for (RouletteNumber num : numbers) {
-                    if (payTable.isWin(targetBet.getGameType(), num)) {
-                        winningOptions.add(num);
-                    }
-                }
-
-                // Selects one of the winning numbers associated with the targeted bet
-                if (!winningOptions.isEmpty()) {
-                    return winningOptions.get(random.nextInt(winningOptions.size()));
-                }
-            }
-        }
-
-        // ==========================================
-        // DEFAULT CASE: 100% Fair Spin
-        // ==========================================
-        return numbers[random.nextInt(numbers.length)];
+        return croupier.spin(luck, getActiveBets());
     }
 }
